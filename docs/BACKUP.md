@@ -1,7 +1,7 @@
 # Backups and restore
 
-The live database has no backups of its own (Render's free Postgres keeps none, and it expires
-about 30 days after it was created). FAITH makes its own, in two independent ways.
+The live database has no backups of its own (Supabase's free plan keeps none). FAITH makes its
+own, in two independent ways.
 
 ## 1. The API's nightly backup (on by default)
 
@@ -80,37 +80,41 @@ the end.
 
 5. Point the API at the new database (below) and keep the same `APP_ENCRYPTION_KEY` on Render.
 
-## Moving off Render's free Postgres (before about 9 December 2026)
+## Moving to a new database
 
-**Where to:** Supabase's free plan, region Frankfurt (`eu-central-1`, next to the API on Render).
-It stays on around the clock with no monthly compute limit, and gives 500 MB. Neon's free plan
-gives 100 compute hours a month, and the API's worker touches the database every few seconds, so
-a Neon database would never sleep and would run out of hours in the middle of each month.
+The live database is on Supabase's free plan: it stays on around the clock with no monthly compute
+limit, and gives 500 MB. (Neon's free plan gives 100 compute hours a month, and the API's worker
+touches the database every few seconds, so a Neon database would run out in the middle of each
+month.) Render's free Postgres, used before, expired on 9 December 2026.
 
-1. Supabase: **New project**, region **Central EU (Frankfurt)**, a long database password.
-   Then **Connect** > **Session pooler** and copy the URI (put the password into it). Do not use
-   the "Direct connection": it is IPv6 only, and Render cannot reach it.
-2. Render: `faith-db` > **Connect** > **External Database URL**.
-3. Put both into `.env.migrate` at the root of this repository (ignored by Git):
+**From the newest backup (the old database is gone or unreachable).** On every start, after the
+migrations, `scripts/restore-latest-backup.mjs` looks at the database. If it holds no rows at all,
+it restores the newest backup from object storage before the API starts. So:
 
-   ```
-   SOURCE_DATABASE_URL=<Render's External Database URL>
-   TARGET_DATABASE_URL=<Supabase's Session pooler URI>
-   ```
+1. Supabase: **New project**, region **Central EU (Frankfurt)**, next to the API on Render, with a
+   long database password. Then **Connect** > **Session pooler** and copy the URI, with the password
+   in it. Do not use the "Direct connection": it is IPv6 only, and Render cannot reach it.
+2. Render: `faith-api` > **Environment** > `DATABASE_URL`: paste it, then **Save, rebuild, and
+   deploy**. Keep the same `APP_ENCRYPTION_KEY`: the backups open only with it.
+3. The log says `[restore] backup made ..., 131 tables, ... rows restored`, and the API starts.
 
-4. Copy everything, in one consistent snapshot, with every row counted on both sides:
+If a backup exists but cannot be read, the start fails on purpose, so an empty platform never
+replaces the old one. `RESTORE_BACKUP=faith-YYYYMMDDTHHMMSSZ.faithbk` picks another backup;
+`RESTORE_BACKUP=off` starts empty. A database that already holds rows is never touched.
 
-   ```bash
-   pnpm --filter @faith/database build
-   node scripts/move-database.mjs --env .env.migrate
-   ```
+**From a database that still answers.** This copies the newest state instead of last night's. Put
+`SOURCE_DATABASE_URL` and `TARGET_DATABASE_URL` into `.env.migrate` (ignored by Git) and run the
+commands below while few people use the site; then paste the new address on Render as above and
+delete `.env.migrate`.
 
-   It applies the migrations to the new database first and refuses one that already holds rows.
-   Anything written to the old database after the copy is not in the new one, so do it when few
-   people use the site, and switch right after.
-5. In `render.yaml`, replace the `DATABASE_URL` entry's `fromDatabase` block with `sync: false`,
-   push, and paste the Supabase URI on Render (Environment tab, `DATABASE_URL`). The API restarts
-   on the new database; its nightly backups continue there. Delete `.env.migrate`.
+```bash
+pnpm --filter @faith/database build
+node scripts/move-database.mjs --env .env.migrate
+```
+
+Connections: the session pooler allows 15 clients on the free plan, so the API's pool is 6 there
+(`DATABASE_POOL_MAX` overrides it). Supabase's own Data API has no access to FAITH's tables: a
+migration takes back the rights Supabase grants to it.
 
 TLS: the API checks Supabase's server certificate against Supabase's published root CA (bundled
 in `packages/database/src/tls.ts`), so nothing about certificates needs to be set.

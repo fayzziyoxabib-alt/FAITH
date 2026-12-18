@@ -3,8 +3,9 @@
  * Start command for the public demo on Render (see render.yaml).
  *
  * 1. Applies database migrations, before anything serves traffic.
- * 2. Starts the API, which also runs the worker loop (RUN_WORKER=true).
- * 3. In the background, makes sure the reference data exists (roles, plans, categories). With
+ * 2. If the database is brand new, restores the newest backup into it (restore-latest-backup.mjs).
+ * 3. Starts the API, which also runs the worker loop (RUN_WORKER=true).
+ * 4. In the background, makes sure the reference data exists (roles, plans, categories). With
  *    SEED_DEMO=true it also fills the demo world: the main seed, the showcase account, covers.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -15,7 +16,16 @@ const root = resolve(import.meta.dirname, '..');
 const prisma = createRequire(join(root, 'packages/database/package.json')).resolve('prisma/build/index.js');
 
 if (!process.env.DATABASE_URL) {
-  console.error('[faith] DATABASE_URL is not set. Add the Neon connection string in the service Environment tab, then deploy again.');
+  console.error('[faith] DATABASE_URL is not set. Add the Supabase Session pooler address in the service Environment tab, then deploy again.');
+  process.exit(1);
+}
+
+// The two easy mistakes when the address is pasted by hand, told plainly instead of a driver error.
+try {
+  if (/\[[^\]]*password[^\]]*\]/i.test(decodeURIComponent(process.env.DATABASE_URL))) throw new Error('it still has the password placeholder in it');
+  new URL(process.env.DATABASE_URL);
+} catch (err) {
+  console.error(`[faith] DATABASE_URL is not usable: ${/placeholder/.test(err.message) ? err.message : 'it is not a valid address (special characters in the password must be percent-encoded)'}.`);
   process.exit(1);
 }
 
@@ -37,6 +47,10 @@ const migrate = spawnSync(process.execPath, [prisma, 'migrate', 'deploy'], {
   env: { ...process.env, DATABASE_URL: migrateUrl },
 });
 if (migrate.status !== 0) process.exit(migrate.status ?? 1);
+
+// A brand-new database gets the newest backup before anything else writes to it.
+const restore = spawnSync(process.execPath, ['scripts/restore-latest-backup.mjs'], { cwd: root, stdio: 'inherit' });
+if (restore.status !== 0) process.exit(restore.status ?? 1);
 
 const api = spawn(process.execPath, ['apps/api/dist/main.js'], { cwd: root, stdio: 'inherit' });
 api.on('exit', (code) => process.exit(code ?? 1));

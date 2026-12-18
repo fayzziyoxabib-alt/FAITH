@@ -1,8 +1,7 @@
-# FAITH public demo: the API (with its worker loop) and its Postgres, both on Render's free plan.
+# FAITH public demo: the API (with its worker loop) on Render's free plan, its Postgres on Supabase.
 # Payments go to FAITH's own card (set by a founder in /admin/payments) and FAITH's staff confirm
 # each receipt; until the card is set, checkout says so and nothing is created. Email is sent
 # once SMTP_URL is set.
-# The database is Render's free Postgres, wired in automatically; nothing has to be pasted.
 services:
   - type: web
     name: faith-api
@@ -25,11 +24,10 @@ services:
         value: "2"
       - key: API_PORT
         value: "10000"
-      # Render creates the database below and hands its address to the API itself.
+      # Supabase > Connect > Session pooler, pasted on Render by the owner. An empty database is
+      # filled from the newest backup on the first start (scripts/restore-latest-backup.mjs).
       - key: DATABASE_URL
-        fromDatabase:
-          name: faith-db
-          property: connectionString
+        sync: false
       # The web app on Vercel. The API's own address comes from Render (RENDER_EXTERNAL_URL).
       - key: WEB_ORIGIN
         value: https://faith-platform-green.vercel.app
@@ -75,6 +73,8 @@ services:
       # (LiveKit Cloud > Settings > Keys; the free Build plan needs no card) under the Environment tab.
       # Without them chat stays live and calls say they are not switched on yet. See docs/LIVE.md.
 
+# The old Render Postgres, expired on 2026-12-09 and no longer used. Remove this block once the
+# data on Supabase has been checked.
 databases:
   - name: faith-db
     plan: free

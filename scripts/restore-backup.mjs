@@ -94,8 +94,16 @@ async function check(path) {
 
 async function restore(path, url) {
   const root = resolve(import.meta.dirname, '..');
-  const { Client } = createRequire(join(root, 'packages/database/package.json'))('pg');
-  const db = new Client({ connectionString: url });
+  const requireDb = createRequire(join(root, 'packages/database/package.json'));
+  const { Client } = requireDb('pg');
+  // TLS as the API uses it: without this a Supabase connection would not be encrypted at all.
+  let poolTarget;
+  try {
+    ({ poolTarget } = requireDb('./dist/tls.js'));
+  } catch {
+    throw new Error('Build the database package first: pnpm --filter @faith/database build');
+  }
+  const db = new Client(poolTarget(url));
   await db.connect();
   try {
     const migrated = await db.query(`SELECT migration_name FROM "_prisma_migrations" WHERE finished_at IS NOT NULL`).catch(() => null);
