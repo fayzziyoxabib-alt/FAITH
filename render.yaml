@@ -8,7 +8,8 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm run build:packages && pnpm --filter @faith/api build
+    # Render's system folders are read-only, so corepack puts pnpm in a folder of ours.
+    buildCommand: mkdir -p "$HOME/.pnpm-bin" && corepack enable --install-directory "$HOME/.pnpm-bin" && export PATH="$HOME/.pnpm-bin:$PATH" && pnpm install --frozen-lockfile --prod=false && pnpm run build:packages && pnpm --filter @faith/api build
     startCommand: node scripts/render-start.mjs
     healthCheckPath: /v1/health
     envVars:
