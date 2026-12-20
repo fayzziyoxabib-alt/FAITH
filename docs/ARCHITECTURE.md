@@ -8,7 +8,7 @@ apps/api       NestJS 11 modular monolith, prefix /v1, OpenAPI at /docs
 apps/worker    Outbox drain, webhook delivery, subscription expiry, cleanup
 packages/
   config         Locales, roles, permissions, plans, flags, scopes, webhook events
-  money          Integer money, 3.5% commission, allocation and refund reversal
+  money          Integer money, 30% commission, allocation and refund reversal
   validators     Every request body as a zod schema, shared by API and web
   design-tokens  Colours, radii, motion; rendered to CSS custom properties
   database       Prisma 7 schema, migrations, client factory, reference data

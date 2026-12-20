@@ -1052,7 +1052,7 @@
       "languages": "¿Qué idiomas admite FAITH?"
     },
     "a": {
-      "fee": "FAITH cobra el 3,5% de las ventas completadas, calculado sobre el total de productos tras descuentos y antes de impuestos. Las tarifas de procesamiento de pagos y los impuestos van aparte.",
+      "fee": "FAITH cobra el 30% de las ventas completadas, calculado sobre el total de productos tras descuentos y antes de impuestos. Las tarifas de procesamiento de pagos y los impuestos van aparte.",
       "refund": "Solicita un reembolso desde tu pedido. Cuando el vendedor lo aprueba, el acceso al producto termina y la comisión correspondiente se revierte.",
       "payout": "Tu saldo se registra en el libro de FAITH. Solicita un pago desde Ganancias. El equipo de finanzas revisa la solicitud y transfiere el dinero.",
       "verify": "Algunas plataformas solo comparten cifras con permiso del creador. Hasta que exista una conexión oficial, un revisor coteja las cifras con tus pruebas.",
@@ -1066,7 +1066,7 @@
     "termsTitle": "Términos del servicio",
     "privacyTitle": "Política de privacidad",
     "terms1": "FAITH conecta compradores, vendedores, creadores, empleadores y desarrolladores. Cada persona es responsable de lo que publica y vende.",
-    "terms2": "FAITH cobra una comisión del 3,5% sobre las ventas completadas elegibles. Las tarifas de procesamiento de pagos y los impuestos van aparte.",
+    "terms2": "FAITH cobra una comisión del 30% sobre las ventas completadas elegibles. Las tarifas de procesamiento de pagos y los impuestos van aparte.",
     "terms3": "Por ahora los pagos se hacen por transferencia y se confirman con el comprobante. FAITH no es un banco y no acepta depósitos.",
     "privacy1": "Guardamos lo que nos das para operar tu cuenta: correo, perfil y lo que haces en la plataforma.",
     "privacy2": "Los vendedores ven tu nombre y tus compras en su tienda, nunca tu correo. Los empleadores ven tu perfil solo con tu consentimiento.",

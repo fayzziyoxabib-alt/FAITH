@@ -704,7 +704,7 @@ describe('administration', () => {
     await root.agent.put('/v1/admin/settings/finance.commissionBps').send({ value: 500, confirm: true }).expect(200);
     await buyer.agent.post(`/v1/payments/${c.payment.paymentId}/simulate`).send({ outcome: 'success' }).expect(200);
     const so = await t.db.sellerOrder.findFirstOrThrow({ where: { orderId: c.orderId } });
-    expect(so.commissionMinor).toBe(350n);
+    expect(so.commissionMinor).toBe(3000n);
     await t.db.platformSetting.delete({ where: { key: 'finance.commissionBps' } });
   });
 
@@ -725,9 +725,9 @@ describe('administration', () => {
     const over = await creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '999999', idempotencyKey: t.unique('key'), destination: payoutCard });
     expect(over.body.error.code).toBe('INSUFFICIENT_BALANCE');
 
-    const race = await Promise.all(Array.from({ length: 4 }, (_, i) => creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '9000', idempotencyKey: `race-key-${i}-${store.id}`, destination: payoutCard })));
+    const race = await Promise.all(Array.from({ length: 4 }, (_, i) => creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '6500', idempotencyKey: `race-key-${i}-${store.id}`, destination: payoutCard })));
     expect(race.filter((r) => r.status === 201)).toHaveLength(1);
-    expect(await t.ledgerBalance(accountKey)).toBe(650n);
+    expect(await t.ledgerBalance(accountKey)).toBe(500n);
 
     const payout = race.find((r) => r.status === 201)!.body;
     await finance.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'mark_paid', confirm: true }).expect(409);
@@ -790,8 +790,8 @@ describe('affiliates and trust', () => {
     await buyer.agent.post('/v1/cart/items').send({ variantId, quantity: 1 }).expect(201);
     const c = (await buyer.agent.post('/v1/checkout').send({ idempotencyKey: t.unique('aff'), affiliateCode: link.code }).expect(201)).body;
     await buyer.agent.post(`/v1/payments/${c.payment.paymentId}/simulate`).send({ outcome: 'success' }).expect(200);
-    expect(await t.ledgerBalance(`user:${affiliate.id}:earnings:USD`)).toBe(965n);
-    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(9650n - 965n);
+    expect(await t.ledgerBalance(`user:${affiliate.id}:earnings:USD`)).toBe(700n);
+    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(7000n - 700n);
   });
 
   it('shows a checkable trust record with no opaque score', async () => {

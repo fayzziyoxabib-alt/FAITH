@@ -1052,7 +1052,7 @@
       "languages": "Which languages does FAITH support?"
     },
     "a": {
-      "fee": "FAITH charges 3.5% on completed sales, calculated on the item subtotal after discounts, excluding tax. Payment processing fees and taxes are separate.",
+      "fee": "FAITH charges 30% on completed sales, calculated on the item subtotal after discounts, excluding tax. Payment processing fees and taxes are separate.",
       "refund": "Request a refund from your order. When the seller approves it, access to the product ends and the matching commission is reversed.",
       "payout": "Your balance is recorded in the FAITH ledger. Request a payout from your earnings page. The finance team checks the request and transfers the money.",
       "verify": "Some platforms only share numbers with the creator's permission. Until an official connection exists, a reviewer checks the numbers against your evidence.",
@@ -1066,7 +1066,7 @@
     "termsTitle": "Terms of Service",
     "privacyTitle": "Privacy Policy",
     "terms1": "FAITH connects buyers, sellers, creators, employers and developers. Each person is responsible for what they publish and sell.",
-    "terms2": "FAITH charges a 3.5% commission on eligible completed sales. Payment processing fees and taxes are separate.",
+    "terms2": "FAITH charges a 30% commission on eligible completed sales. Payment processing fees and taxes are separate.",
     "terms3": "Payments are currently made by transfer and confirmed by receipt. FAITH is not a bank and does not take deposits.",
     "privacy1": "We store the information you give us to run your account: your email, profile and activity on the platform.",
     "privacy2": "Sellers see your display name and purchases from their store, never your email address. Employers see your profile only if you opt in.",

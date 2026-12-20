@@ -68,7 +68,7 @@ describe('identity', () => {
 });
 
 describe('commerce', () => {
-  it('sells a digital product, takes 3.5%, grants access and updates seller earnings', async () => {
+  it('sells a digital product, takes 30%, grants access and updates seller earnings', async () => {
     const seller = await t.signUp(['sell']);
     const buyer = await t.signUp(['discover']);
     const { store, product, variantId } = await createStoreWithProduct(t, seller, { priceMinor: '10000' });
@@ -81,12 +81,12 @@ describe('commerce', () => {
     const order = (await buyer.agent.get(`/v1/orders/${orderId}`).expect(200)).body;
     expect(order.status).toBe('PAID');
     const so = await t.db.sellerOrder.findFirstOrThrow({ where: { orderId } });
-    expect(so.commissionBps).toBe(350);
-    expect(so.commissionMinor).toBe(350n);
-    expect(so.sellerNetMinor).toBe(9650n);
+    expect(so.commissionBps).toBe(3000);
+    expect(so.commissionMinor).toBe(3000n);
+    expect(so.sellerNetMinor).toBe(7000n);
 
-    expect(await t.ledgerBalance('platform:commission:USD')).toBeGreaterThanOrEqual(350n);
-    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(9650n);
+    expect(await t.ledgerBalance('platform:commission:USD')).toBeGreaterThanOrEqual(3000n);
+    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(7000n);
 
     const library = (await buyer.agent.get('/v1/library').expect(200)).body;
     expect(library).toHaveLength(1);
@@ -96,7 +96,7 @@ describe('commerce', () => {
     expect(file.status).toBe(200);
 
     const analytics = (await seller.agent.get(`/v1/seller/stores/${store.id}/analytics`).expect(200)).body;
-    expect(analytics).toMatchObject({ grossMinor: '10000', netEarningsMinor: '9650', orders: 1 });
+    expect(analytics).toMatchObject({ grossMinor: '10000', netEarningsMinor: '7000', orders: 1 });
     expect((await t.db.outboxEvent.count({ where: { type: 'order.paid', payload: { path: ['orderId'], equals: orderId } } }))).toBe(1);
   });
 
@@ -114,8 +114,8 @@ describe('commerce', () => {
     const sellers = await t.db.sellerOrder.findMany({ where: { orderId: c.orderId }, include: { items: true } });
     expect(sellers).toHaveLength(2);
     const byStore = new Map(sellers.map((s) => [s.storeId, s]));
-    expect(byStore.get(pa.store.id)!.commissionMinor).toBe(35n); // 35.035 rounds down
-    expect(byStore.get(pb.store.id)!.commissionMinor).toBe(350n); // 349.965 rounds up
+    expect(byStore.get(pa.store.id)!.commissionMinor).toBe(300n); // 300.3 rounds down
+    expect(byStore.get(pb.store.id)!.commissionMinor).toBe(3000n); // 2999.7 rounds up
     for (const s of sellers) {
       expect(s.items.reduce((sum, i) => sum + i.commissionMinor, 0n)).toBe(s.commissionMinor);
       expect(s.items.reduce((sum, i) => sum + i.netMinor, 0n)).toBe(s.netMinor);
@@ -132,7 +132,7 @@ describe('commerce', () => {
     await buyer.agent.post('/v1/cart/items').send({ variantId, quantity: 1 }).expect(201);
     const c = (await buyer.agent.post('/v1/checkout').send({ idempotencyKey: t.unique('d'), discountCode: 'SAVE20' }).expect(201)).body;
     const so = await t.db.sellerOrder.findFirstOrThrow({ where: { orderId: c.orderId } });
-    expect(so).toMatchObject({ discountMinor: 2000n, netMinor: 8000n, commissionMinor: 280n });
+    expect(so).toMatchObject({ discountMinor: 2000n, netMinor: 8000n, commissionMinor: 2400n });
   });
 
   it('treats a repeated checkout and a replayed webhook as one payment', async () => {
@@ -151,7 +151,7 @@ describe('commerce', () => {
     const send = () => t.http.post('/v1/webhooks/payments/mock').set('content-type', 'application/json').set('x-faith-mock-signature', MockPaymentProvider.sign(body)).send(body);
     expect((await send().expect(200)).body.status).toBe('processed');
     expect((await send().expect(200)).body.status).toBe('duplicate');
-    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(4825n);
+    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(3500n);
     expect(await t.db.digitalEntitlement.count({ where: { userId: buyer.id } })).toBe(1);
   });
 
@@ -193,8 +193,8 @@ describe('commerce', () => {
     await seller.agent.post(`/v1/seller/refunds/${partial.id}/decide`).send({ approve: true }).expect(200);
     await seller.agent.post(`/v1/seller/refunds/${partial.id}/decide`).send({ approve: true }).expect(409);
 
-    expect(await t.ledgerBalance('platform:commission:USD')).toBe(commissionBefore - 88n);
-    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(9650n - (2500n - 88n));
+    expect(await t.ledgerBalance('platform:commission:USD')).toBe(commissionBefore - 750n);
+    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(7000n - (2500n - 750n));
     expect((await t.db.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe('PARTIALLY_REFUNDED');
     expect((await buyer.agent.get('/v1/library')).body).toHaveLength(1);
 
@@ -202,7 +202,7 @@ describe('commerce', () => {
     expect(rest.amountMinor).toBe('7500');
     await seller.agent.post(`/v1/seller/refunds/${rest.id}/decide`).send({ approve: true }).expect(200);
 
-    expect(await t.ledgerBalance('platform:commission:USD')).toBe(commissionBefore - 350n);
+    expect(await t.ledgerBalance('platform:commission:USD')).toBe(commissionBefore - 3000n);
     expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(0n);
     expect((await t.db.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe('REFUNDED');
     expect((await buyer.agent.get('/v1/library')).body).toHaveLength(0);
@@ -231,8 +231,8 @@ describe('commerce', () => {
     const { store, product, variantId } = await createStoreWithProduct(t, seller, { priceMinor: '10000' });
     await seller.agent.post(`/v1/seller/products/${product.id}/revenue-shares`).send({ participantEmail: partner.email, role: 'COLLABORATOR', bps: 2000 }).expect(201);
     const { orderId } = await buy(t, buyer, variantId);
-    expect(await t.ledgerBalance(`user:${partner.id}:earnings:USD`)).toBe(1930n);
-    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(7720n);
+    expect(await t.ledgerBalance(`user:${partner.id}:earnings:USD`)).toBe(1400n);
+    expect(await t.ledgerBalance(`store:${store.id}:payable:USD`)).toBe(5600n);
 
     const item = await t.db.orderItem.findFirstOrThrow({ where: { orderId } });
     const r = (await buyer.agent.post(`/v1/orders/${orderId}/refunds`).send({ orderItemId: item.id, reason: 'Did not fit' }).expect(201)).body;

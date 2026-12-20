@@ -1052,7 +1052,7 @@
       "languages": "FAITH hangi dilleri destekliyor?"
     },
     "a": {
-      "fee": "FAITH tamamlanan satışlardan %3,5 alır; bu, indirim sonrası ürün tutarı üzerinden vergi hariç hesaplanır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
+      "fee": "FAITH tamamlanan satışlardan %30 alır; bu, indirim sonrası ürün tutarı üzerinden vergi hariç hesaplanır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
       "refund": "Siparişinizden iade talep edin. Satıcı onayladığında ürüne erişim sona erer ve ilgili komisyon geri alınır.",
       "payout": "Bakiyeniz FAITH defterinde kayıtlıdır. Kazançlar sayfasından ödeme talep edin. Finans ekibi talebi kontrol edip parayı aktarır.",
       "verify": "Bazı platformlar sayıları yalnızca üreticinin izniyle paylaşır. Resmi bağlantı olana kadar inceleyen sayıları kanıtlarınıza göre kontrol eder.",
@@ -1066,7 +1066,7 @@
     "termsTitle": "Hizmet Koşulları",
     "privacyTitle": "Gizlilik Politikası",
     "terms1": "FAITH alıcıları, satıcıları, içerik üreticilerini, işverenleri ve geliştiricileri buluşturur. Herkes yayınladığından ve sattığından sorumludur.",
-    "terms2": "FAITH uygun tamamlanan satışlardan %3,5 komisyon alır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
+    "terms2": "FAITH uygun tamamlanan satışlardan %30 komisyon alır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
     "terms3": "Ödemeler şu anda havale ile yapılır ve dekontla onaylanır. FAITH bir banka değildir ve mevduat kabul etmez.",
     "privacy1": "Hesabınızı yürütmek için verdiğiniz bilgileri saklarız: e-postanız, profiliniz ve platformdaki etkinliğiniz.",
     "privacy2": "Satıcılar görünen adınızı ve mağazalarındaki alımlarınızı görür, e-postanızı asla görmez. İşverenler profilinizi yalnızca izin verirseniz görür.",

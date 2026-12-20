@@ -82,7 +82,7 @@ export const TERMS: Doc = {
     { title: '3. FAITH nima qiladi', body: ['FAITH xaridorlar, sotuvchilar, ijodkorlar, ish beruvchilar, oʻqituvchilar va dasturchilarni bogʻlaydi. Mahsulot, kurs yoki xizmatning sifati, tavsifi va qonuniyligi uchun uni eʼlon qilgan kishi javobgar.'] },
     { title: '4. Toʻlovlar va komissiya', body: [
       'Toʻlov hozir FAITH koʻrsatgan karta yoki hamyonga, yoki toʻgʻridan-toʻgʻri sotuvchiga oʻtkazma orqali qilinadi. Siz chekni yuklaysiz, toʻlov tekshirilgach mahsulot ochiladi. Soxta chek yuborish akkauntni yopishga sabab boʻladi.',
-      'FAITH mos yakunlangan savdolardan 3,5% komissiya oladi. U chegirmadan keyingi, soliqsiz summadan hisoblanadi. Oʻtkazma xarajatlari alohida. FAITH bank emas va omonat qabul qilmaydi.',
+      'FAITH mos yakunlangan savdolardan 30% komissiya oladi. U chegirmadan keyingi, soliqsiz summadan hisoblanadi. Oʻtkazma xarajatlari alohida. FAITH bank emas va omonat qabul qilmaydi.',
     ] },
     { title: '5. Pulni qaytarish', body: ['Qaytarishni buyurtma sahifasidan soʻraysiz. Soʻrov tasdiqlangach pul qaytariladi, mahsulotga kirish yopiladi va tegishli komissiya bekor qilinadi. Qonun bergan isteʼmolchi huquqlaringiz saqlanib qoladi.'] },
     { title: '6. Sotuvchilar va ijodkorlar', body: ['Faqat oʻzingizga tegishli yoki sotishga huquqingiz bor narsani soting. Mahsulotni rostgoʻy tasvirlang, vaʼda qilinganini yetkazing va oʻz soliqlaringizni toʻlang. Pul yechish soʻrovlarini moliya xodimlari koʻrib chiqadi.'] },
@@ -99,7 +99,7 @@ export const TERMS: Doc = {
     { title: '3. Что делает FAITH', body: ['FAITH связывает покупателей, продавцов, авторов, работодателей, преподавателей и разработчиков. За качество, описание и законность товара, курса или услуги отвечает тот, кто их опубликовал.'] },
     { title: '4. Оплата и комиссия', body: [
       'Сейчас оплата проходит переводом на карту или кошелёк, указанные FAITH, либо напрямую продавцу. Вы загружаете чек, и после проверки товар открывается. За поддельный чек аккаунт закрывается.',
-      'FAITH берёт 3,5% комиссии с завершённых продаж, к которым она применяется. Она считается от суммы после скидок и без налогов. Расходы на перевод оплачиваются отдельно. FAITH не является банком и не принимает вклады.',
+      'FAITH берёт 30% комиссии с завершённых продаж, к которым она применяется. Она считается от суммы после скидок и без налогов. Расходы на перевод оплачиваются отдельно. FAITH не является банком и не принимает вклады.',
     ] },
     { title: '5. Возврат денег', body: ['Возврат запрашивается на странице заказа. После одобрения деньги возвращаются, доступ к товару закрывается, а соответствующая комиссия отменяется. Ваши права потребителя по закону сохраняются.'] },
     { title: '6. Продавцам и авторам', body: ['Продавайте только то, что принадлежит вам или что вы вправе продавать. Описывайте товар честно, выполняйте обещанное и платите свои налоги. Запросы на выплату рассматривают сотрудники финансового отдела.'] },
@@ -116,7 +116,7 @@ export const TERMS: Doc = {
     { title: '3. What FAITH does', body: ['FAITH connects buyers, sellers, creators, employers, teachers and developers. The person who publishes a product, course or service is responsible for its quality, description and legality.'] },
     { title: '4. Payments and commission', body: [
       'Payment is currently made by transfer to a card or wallet shown by FAITH, or directly to the seller. You upload the receipt, and the product opens once the payment is checked. Sending a fake receipt leads to account closure.',
-      'FAITH charges a 3.5% commission on eligible completed sales, calculated after discounts and before tax. Transfer costs are separate. FAITH is not a bank and does not take deposits.',
+      'FAITH charges a 30% commission on eligible completed sales, calculated after discounts and before tax. Transfer costs are separate. FAITH is not a bank and does not take deposits.',
     ] },
     { title: '5. Refunds', body: ['You request a refund from the order page. Once it is approved, the money is returned, access to the product ends and the matching commission is reversed. Your rights as a consumer under the law are not affected.'] },
     { title: '6. Sellers and creators', body: ['Sell only what is yours or what you have the right to sell. Describe it honestly, deliver what you promise and pay your own taxes. Finance staff review payout requests.'] },

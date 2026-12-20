@@ -26,8 +26,8 @@ export const LOCALE_TAGS: Record<Locale, string> = {
   es: 'es-ES',
 };
 
-/** Fixed business rule: 3.5% commission on eligible completed sales, in basis points. */
-export const DEFAULT_COMMISSION_BPS = 350;
+/** Business rule: 30% commission on eligible completed sales, in basis points (3.5% until 20 December 2026). */
+export const DEFAULT_COMMISSION_BPS = 3000;
 
 export const SETTING_KEYS = {
   commissionBps: 'finance.commissionBps',

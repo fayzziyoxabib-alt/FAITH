@@ -426,7 +426,7 @@ Hozir chet ellik xaridor narxni o'z valyutasida **ko'radi**, lekin to'lov UZS yo
 to'lov hamkori kerak (11-bo'lim, 3-bosqich).
 
 ### 5.4. Komissiyalar
-- **Marketplace komissiyasi: 3,5%** (350 bps). Sozlamalarda o'zgaradi, lekin o'zboshimchalik bilan
+- **Marketplace komissiyasi: 30%** (3000 bps, 20-dekabrdan; oldin 3,5%). Sozlamalarda o'zgaradi, lekin o'zboshimchalik bilan
   o'zgartirilmaydi. Qaytarishda komissiya proporsional qaytariladi.
 - **Ilovalar do'koni komissiyasi: hali belgilanmagan** — bu sizning qaroringiz (12-bo'lim).
 - To'lov tizimi xarajatlari va soliqlar komissiyadan alohida.

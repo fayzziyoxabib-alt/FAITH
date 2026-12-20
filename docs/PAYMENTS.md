@@ -6,10 +6,10 @@ is meant to be held and moved by licensed payment partners, with FAITH recording
 
 ## Commission
 
-FAITH's fee is **3.5% (350 basis points)** of completed sales: the product subtotal after
+FAITH's fee is **30% (3000 basis points, since 20 December 2026; 3.5% before)** of completed sales: the product subtotal after
 discounts and before tax. Payment processing fees and tax obligations are separate.
 
-- `commissionFor(amount, 350)` computes it in integer minor units.
+- `commissionFor(amount, 3000)` computes it in integer minor units.
 - `allocate()` splits an order total across sellers and lines with the largest-remainder method,
   so the parts always add up to the whole.
 - `commissionReversal()` returns the commission for a refund cumulatively, so several partial
@@ -26,7 +26,7 @@ needs finance authority and is audited.
    the sale, and an `order.paid` outbox event is written.
 4. Ledger entries: `platform:clearing` (asset) is debited with the total; each `store:…:payable`
    (liability) is credited with the seller net; `platform:commission` (revenue) is credited with
-   the 3.5%; collaborator shares move from the store payable to `user:…:earnings`.
+   the 30%; collaborator shares move from the store payable to `user:…:earnings`.
 5. A refund reverses the same entries proportionally, ends access on a full refund, and emits
    `order.refunded`.
 

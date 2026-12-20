@@ -329,7 +329,7 @@ export class AdminService {
     return this.prisma.db.platformSetting.findMany({ orderBy: { key: 'asc' } });
   }
 
-  /** The 3.5% commission is a fixed business rule, so changing it needs finance authority too. */
+  /** The 30% commission is a fixed business rule, so changing it needs finance authority too. */
   async setSetting(actor: { id: string; permissions: Set<string> }, key: string, value: unknown) {
     if (!Object.values(SETTING_KEYS).includes(key as never)) throw badRequest('UNKNOWN_SETTING');
     // Where FAITH's money goes (its card, its wallet) changes only in Admin > Payments: there a

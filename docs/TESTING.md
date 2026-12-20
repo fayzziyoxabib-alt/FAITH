@@ -13,7 +13,7 @@
 
 `scripts/test-api.mjs` starts an embedded PostgreSQL on a random port, applies migrations and runs
 `apps/api/test/*.test.ts` with fresh secrets. Set `TEST_DATABASE_URL` to use your own server.
-The suites cover auth and sessions, two-factor, roles, checkout, the 3.5% commission, refunds and
+The suites cover auth and sessions, two-factor, roles, checkout, the 30% commission, refunds and
 their reversal, ledger balance, payouts, Pro billing, campaigns from funding to appeal, jobs,
 apps and API keys, webhooks, and server-side admin authorisation.
 

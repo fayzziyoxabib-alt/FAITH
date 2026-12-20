@@ -102,7 +102,7 @@ Transitions with no flash. Details in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM
 | [DATABASE](docs/DATABASE.md) | Schema, migrations, money, database-enforced integrity |
 | [API](docs/API.md) | Conventions, route groups, public API, webhooks |
 | [AUTHORIZATION](docs/AUTHORIZATION.md) | Roles, permissions, ownership, plans, sensitive actions |
-| [PAYMENTS](docs/PAYMENTS.md) | 3.5% commission, ledger, refunds, payouts, what real money needs |
+| [PAYMENTS](docs/PAYMENTS.md) | 30% commission, ledger, refunds, payouts, what real money needs |
 | [REWARDS](docs/REWARDS.md) | Campaign lifecycle, verification labels, risk checks |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Tokens, type, buttons, fields, motion, page transitions |
 | [THREE_JS](docs/THREE_JS.md) | Scenes, fallbacks, quality tiers, cost control |
