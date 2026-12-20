@@ -17,6 +17,6 @@ export const DESKTOP = {
  * only from a campus's private page. Set `available` once its installer is in the latest release.
  */
 export const ADMIN_APP = {
-  available: false,
+  available: true,
   installer: { url: `${releases}/latest/download/FAITH-Admin-Setup-x64.exe`, size: '109 MB' },
 } as const;
