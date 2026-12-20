@@ -7,10 +7,10 @@
 const releases = 'https://github.com/faithydev/FAITH-Mobile/releases';
 
 export const ANDROID = {
-  available: false,
+  available: true,
   version: '1.0.0',
   releases,
-  apk: { url: `${releases}/latest/download/FAITH-Android.apk`, size: '4 MB' },
+  apk: { url: `${releases}/latest/download/FAITH-Android.apk`, size: '1 MB' },
   /** The app's package, for intent:// links that open it (or fall back to the download). */
   package: 'uz.faith.app',
 } as const;
