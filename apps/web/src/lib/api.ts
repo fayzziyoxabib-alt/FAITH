@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import type { Me, PlatformMeta } from './types';
@@ -27,10 +28,31 @@ export async function api<T>(path: string): Promise<T> {
   return parse<T>(res);
 }
 
-/** Public data, cached briefly. Cookies are not sent, so one person's view is never cached. */
+type Answer = { ok: true; data: unknown } | { ok: false; status: number; code: string };
+
+/** The API saying "this is not here (for you)", as opposed to being down or busy. */
+const REFUSED = new Set([401, 403, 404, 410]);
+
+/**
+ * Public data, cached briefly. Cookies are not sent, so one person's view is never cached.
+ *
+ * A refusal is cached like any other answer. Next's own fetch cache keeps only successful responses,
+ * so with it a page that was removed (a deleted account, a product taken down) went on showing its
+ * last good copy for good. When the API is down or busy the last good copy still stays up.
+ */
 export async function publicApi<T>(path: string, revalidate = 30, timeoutMs = REQUIRED_MS): Promise<T> {
-  const res = await fetch(`${BASE}/v1${path}`, { next: { revalidate }, signal: AbortSignal.timeout(timeoutMs) });
-  return parse<T>(res);
+  const load = unstable_cache(async (): Promise<Answer> => {
+    const res = await fetch(`${BASE}/v1${path}`, { cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) });
+    try {
+      return { ok: true, data: await parse<unknown>(res) };
+    } catch (e) {
+      if (e instanceof ApiError && REFUSED.has(e.status)) return { ok: false, status: e.status, code: e.code };
+      throw e;
+    }
+  }, ['public-api', BASE, path], { revalidate });
+  const answer = await load();
+  if (!answer.ok) throw new ApiError(answer.status, answer.code);
+  return answer.data as T;
 }
 
 /** Public data that a page can render without, such as a landing page section. */
