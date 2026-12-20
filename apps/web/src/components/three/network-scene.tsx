@@ -162,7 +162,7 @@ function Dust({ count }: { count: number }) {
   );
 }
 
-function Rig({ graph, quality, scrollProgress, shift }: { graph: Graph; quality: Quality; scrollProgress: React.RefObject<number>; shift: number }) {
+function Rig({ graph, quality, scrollProgress }: { graph: Graph; quality: Quality; scrollProgress: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const { camera, size } = useThree();
@@ -185,7 +185,8 @@ function Rig({ graph, quality, scrollProgress, shift }: { graph: Graph; quality:
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.14 + scroll * 0.5, 2.2, delta);
     g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -pointer.current.x * 0.06, 2.2, delta);
     const wide = size.width >= 900;
-    g.position.x = THREE.MathUtils.damp(g.position.x, (wide ? shift : 0) + pointer.current.x * 0.16, 2.2, delta);
+    // Centred behind the headline, which is centred too, so it suits both reading directions.
+    g.position.x = THREE.MathUtils.damp(g.position.x, pointer.current.x * 0.16, 2.2, delta);
     g.position.y = THREE.MathUtils.damp(g.position.y, wide ? 0 : 1.1, 2.2, delta);
     const scale = (wide ? 1 : 0.72) * (1 + scroll * 0.34);
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 3, delta));
@@ -204,8 +205,6 @@ function Rig({ graph, quality, scrollProgress, shift }: { graph: Graph; quality:
 
 export default function NetworkScene({ quality, active, scrollProgress }: { quality: Quality; active: boolean; scrollProgress: React.RefObject<number> }) {
   const cfg = CONFIG[quality];
-  // Keeps the network clear of the headline, on whichever side the language reads from.
-  const shift = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? -2.7 : 2.7;
   const graph = useMemo(() => buildGraph(cfg.nodes), [cfg.nodes]);
   return (
     <Canvas
@@ -218,7 +217,7 @@ export default function NetworkScene({ quality, active, scrollProgress }: { qual
       <ambientLight intensity={0.5} />
       <directionalLight position={[4, 5, 6]} intensity={2.4} color={PAPER} />
       <pointLight position={[-5, -2, 2]} intensity={26} color={TILE} />
-      <Rig graph={graph} quality={quality} scrollProgress={scrollProgress} shift={shift} />
+      <Rig graph={graph} quality={quality} scrollProgress={scrollProgress} />
       <Dust count={cfg.dust} />
     </Canvas>
   );

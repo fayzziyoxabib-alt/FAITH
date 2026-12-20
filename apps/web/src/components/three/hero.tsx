@@ -11,7 +11,7 @@ function StaticBackdrop() {
   const dots = Array.from({ length: 42 }, (_, i) => {
     const t = i / 42;
     const a = t * Math.PI * 9;
-    return { x: 74 + Math.cos(a) * (12 + 12 * Math.sin(t * Math.PI)), y: 52 + (t - 0.5) * 66, r: i % 7 === 0 ? 0.55 : 0.22 };
+    return { x: 50 + Math.cos(a) * (12 + 12 * Math.sin(t * Math.PI)), y: 52 + (t - 0.5) * 66, r: i % 7 === 0 ? 0.55 : 0.22 };
   });
   return (
     <svg data-testid="hero-fallback" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 h-full w-full">
@@ -39,10 +39,10 @@ export function ThreeDHero({ children }: { children: ReactNode }) {
     <section ref={ref} data-theme="dark" className="section-dark flush-top flex min-h-[100svh] items-end overflow-hidden text-white">
       <div className="absolute inset-0 -z-10 [mask:linear-gradient(180deg,#000_calc(100%-9rem),transparent)]">
         {support.state === 'ready' ? <NetworkScene quality={support.quality} active={active} scrollProgress={scroll} /> : support.state === 'static' ? <StaticBackdrop /> : null}
-        <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-40 [mask:radial-gradient(70%_60%_at_70%_40%,#000,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_55%_at_72%_42%,rgba(0,255,102,0.14),transparent_70%)] rtl:scale-x-[-1]" />
+        <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-40 [mask:radial-gradient(70%_60%_at_50%_45%,#000,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_55%_at_50%_45%,rgba(0,255,102,0.14),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#000000_4%,transparent_42%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#000000_12%,transparent_58%)] rtl:scale-x-[-1]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(46%_36%_at_50%_50%,rgba(0,0,0,0.5),transparent_75%)]" />
       </div>
       {children}
     </section>
