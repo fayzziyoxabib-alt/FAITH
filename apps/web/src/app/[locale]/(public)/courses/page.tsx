@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Approx } from '@/components/money/currency';
 import { Cover } from '@/components/ui/cover';
 import { Badge, EmptyState } from '@/components/ui/primitives';
@@ -10,7 +11,7 @@ type Row = { slug: string; title: string; summary: string; level: string; creato
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('courses.title') };
+  return pageMetadata('/courses', t('courses.title'), t('courses.body'));
 }
 
 export default async function CoursesPage() {
@@ -23,7 +24,7 @@ export default async function CoursesPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((c) => (
             <Link key={c.slug} href={`/courses/${c.slug}`} className="card hover-depth flex flex-col overflow-hidden">
-              <div className="aspect-[16/8]"><Cover seed={c.slug} /></div>
+              <div className="aspect-[16/8]"><Cover seed={c.slug} title={c.title} kind="COURSE" /></div>
               <div className="flex flex-1 flex-col p-4">
                 <p className="text-xs text-subtle">{c.creator.profile?.displayName}</p>
                 <h2 className="mt-1 font-sans font-semibold">{c.title}</h2>

@@ -178,7 +178,7 @@ describe('transfers to FAITH card, confirmed by FAITH staff', () => {
 
   type Queued = { id: string; reference: string; purpose: string; titles: string[] };
   const queue = async (u: User) => (await u.agent.get('/v1/admin/payments/receipts?status=SUBMITTED').expect(200)).body as Queued[];
-  const upgrade = (u: User) => u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'customer' });
+  const upgrade = (u: User) => u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator' });
 
   it('sends nobody to pay before a founder sets the card, and leaves nothing behind', async () => {
     const seller = await t.signUp(['create']);
@@ -412,7 +412,7 @@ describe("crypto to FAITH's TON wallet", () => {
 
     env.TON_PRICE_URL = '';
     try {
-      const pro = (await buyer.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'customer' }).expect(201)).body;
+      const pro = (await buyer.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator' }).expect(201)).body;
       const view = (await buyer.agent.get(`/v1/payments/${pro.paymentId}/direct`).expect(200)).body;
       expect(view.crypto.options.map((o: { asset: string }) => o.asset)).toEqual(['USDT']);
       const bad = await buyer.agent.post(`/v1/payments/${pro.paymentId}/receipt`).send({ uploadId: file.id, method: 'crypto', asset: 'TON' }).expect(409);

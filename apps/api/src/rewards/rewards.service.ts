@@ -325,7 +325,12 @@ export class RewardsService implements OnModuleInit {
 
   /** Estimated is what the numbers would earn; approved is what is actually owed. */
   async earnings(userId: string) {
-    const submissions = await this.mySubmissions(userId);
+    const [submissions, accruals, balances, payouts] = await Promise.all([
+      this.mySubmissions(userId),
+      this.prisma.db.rewardAccrual.groupBy({ by: ['currency', 'status'], where: { creatorId: userId }, _sum: { amountMinor: true } }),
+      this.ledger.balancesFor('user', [userId]),
+      this.prisma.db.payoutRequest.findMany({ where: { requestedById: userId, ownerType: 'user' }, orderBy: { createdAt: 'desc' } }),
+    ]);
     const estimate = new Map<string, bigint>();
     for (const s of submissions) {
       if (s.status === 'REJECTED') continue;
@@ -333,13 +338,6 @@ export class RewardsService implements OnModuleInit {
       const c = s.campaign.currency;
       estimate.set(c, (estimate.get(c) ?? 0n) + est);
     }
-    const accruals = await this.prisma.db.rewardAccrual.groupBy({
-      by: ['currency', 'status'],
-      where: { creatorId: userId },
-      _sum: { amountMinor: true },
-    });
-    const balances = await this.ledger.balancesFor('user', [userId]);
-    const payouts = await this.prisma.db.payoutRequest.findMany({ where: { requestedById: userId, ownerType: 'user' }, orderBy: { createdAt: 'desc' } });
     return {
       estimated: [...estimate].map(([currency, amountMinor]) => ({ currency, amountMinor })),
       accruals: accruals.map((a) => ({ currency: a.currency, status: a.status, amountMinor: a._sum.amountMinor ?? 0n })),

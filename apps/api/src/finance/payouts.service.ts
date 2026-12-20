@@ -34,13 +34,14 @@ export class PayoutsService {
 
   async overview(userId: string) {
     const stores = await this.prisma.db.store.findMany({ where: { ownerId: userId }, select: { id: true, name: true } });
-    const [mine, dev, storeBalances, payouts] = await Promise.all([
+    const [mine, dev, storeBalances, payouts, verified] = await Promise.all([
       this.ledger.balancesFor('user', [userId]),
       this.ledger.balancesFor('developer', [userId]),
       this.ledger.balancesFor('store', stores.map((s) => s.id)),
       this.prisma.db.payoutRequest.findMany({ where: { requestedById: userId }, orderBy: { createdAt: 'desc' }, take: 30 }),
+      this.verified(userId),
     ]);
-    return { balances: [...mine, ...dev, ...storeBalances], payouts, verified: await this.verified(userId) };
+    return { balances: [...mine, ...dev, ...storeBalances], payouts, verified };
   }
 
   /**

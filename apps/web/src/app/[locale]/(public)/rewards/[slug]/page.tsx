@@ -13,7 +13,7 @@ import { recordMetadata } from '@/lib/meta';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<CampaignDetail>(`/rewards/campaigns/${slug}`, (c) => ({ title: c.title, description: c.summary }));
+  return recordMetadata<CampaignDetail>(`/rewards/campaigns/${slug}`, `/rewards/${slug}`, (c) => ({ title: c.title, description: c.summary }));
 }
 
 export default async function CampaignPage({ params }: { params: Promise<{ slug: string }> }) {

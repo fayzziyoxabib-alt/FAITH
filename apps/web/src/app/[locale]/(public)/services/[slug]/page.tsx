@@ -16,7 +16,7 @@ type Detail = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<Detail>(`/services/${slug}`, (s) => ({ title: s.title, description: s.summary }));
+  return recordMetadata<Detail>(`/services/${slug}`, `/services/${slug}`, (s) => ({ title: s.title, description: s.summary }));
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {

@@ -26,7 +26,7 @@ async function load(slug: string, signedIn: boolean) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<ProductDetail>(`/marketplace/products/${slug}`, (p) => ({ title: p.title, description: p.summary }));
+  return recordMetadata<ProductDetail>(`/marketplace/products/${slug}`, `/marketplace/${slug}`, (p) => ({ title: p.title, description: p.summary }));
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ ref?: string }> }) {
@@ -42,9 +42,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('market.title'), href: '/marketplace' }, { label: p.title }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="min-w-0">
-          {gallery.length > 1 ? <Gallery images={gallery} title={p.title} /> : (
+          {gallery.length > 1 ? <Gallery images={gallery} title={p.title} kind={p.type} /> : (
             <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-surface-2">
-              {p.coverKey ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} alt={p.title} fill unoptimized className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" priority /> : <Cover seed={p.slug} label={p.title} />}
+              {p.coverKey ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} title={p.title} kind={p.type} alt={p.title} fill unoptimized className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" priority /> : <Cover seed={p.slug} title={p.title} kind={p.type} label={p.title} />}
             </div>
           )}
           <section className="mt-8">

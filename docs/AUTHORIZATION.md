@@ -33,6 +33,22 @@ Routes declare `@RequirePermission('...')`. The full map lives in `packages/conf
 | finance | admin.access, admin.finance.read, admin.finance.write, admin.audit.read |
 | admin | All admin permissions except admin.finance.write |
 
+## The founder and issued accounts
+
+The `founder` role holds every permission and workspace, counts as Pro, and acts as the owner of any
+organization. `admin.launch.reset` and `admin.accounts.issue` belong to it alone.
+
+`POST /v1/admin/accounts` makes a login for staff or for a campus, after a sign-in within the last two hours.
+The password is shown once and stored as a hash; the address is under `accounts.faith.invalid`, so it can never
+receive mail or be claimed by a sign-up. Only these accounts can have their password reset by the founder.
+
+## Apps only
+
+Routes marked `@AppOnly()` (posting and watching video, chat messages, broadcasts) refuse browsers with
+`APP_REQUIRED` while `security.appOnly` is on; unset, it follows `APP_GATE` (on in production). Meetings have
+their own switch, `security.appOnlyMeetings`, off by default. The apps name themselves with `FAITHApp/<version>`
+or the `faith_app` cookie. Both can be faked: this keeps ordinary browsers out, and is not what decides access.
+
 ## Ownership
 
 Permissions say what kind of action is allowed. Services then check ownership on every row:

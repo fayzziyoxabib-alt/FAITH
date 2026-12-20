@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { VideoTile } from '@/components/campus/cards';
 import { EmptyState, Pagination, fieldClass } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
@@ -10,7 +11,7 @@ type Row = VideoCard & { owner: { profile: { displayName: string; username: stri
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('campus.videosTitle') };
+  return pageMetadata('/videos', t('campus.videosTitle'), t('campus.videosBody'));
 }
 
 /** Public videos from people and organizations on FAITH: lectures, lessons, talks. */

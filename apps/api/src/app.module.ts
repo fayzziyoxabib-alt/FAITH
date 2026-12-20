@@ -52,6 +52,13 @@ import { RealtimeGateway } from './realtime/gateway';
 import { RealtimeHub } from './realtime/hub';
 import { RealtimeController } from './realtime/realtime.controller';
 import { IdentityController } from './identity/identity.controller';
+import { AppOnlyGuard } from './auth/app-only';
+import { AccountsController } from './campus/accounts.controller';
+import { AccountsService } from './campus/accounts.service';
+import { CampusAccessController } from './campus/access.controller';
+import { CampusAccessService } from './campus/access.service';
+import { RecordingsController } from './live/recordings.controller';
+import { RecordingsService } from './live/recordings.service';
 import { BadgesService } from './identity/badges';
 import { IdentityService } from './identity/identity.service';
 import { AdminVerificationController, VerificationController } from './identity/verification.controller';
@@ -109,13 +116,13 @@ export class CreatorModule {}
  * (student logins, teachers), news, events and competitions with application forms.
  */
 @Module({
-  controllers: [CampusController, VerificationController, AdminVerificationController],
-  providers: [CampusService, VerificationService],
+  controllers: [CampusController, VerificationController, AdminVerificationController, CampusAccessController, AccountsController],
+  providers: [CampusService, VerificationService, CampusAccessService, AccountsService],
 })
 export class CampusModule {}
 
 /** Videos anyone can watch: uploads, the feed, members-only videos of an organization. */
-@Module({ controllers: [VideoController], providers: [VideoService, VideoCommentsService] })
+@Module({ imports: [CommerceModule], controllers: [VideoController], providers: [VideoService, VideoCommentsService] })
 export class VideoModule {}
 
 /** The support chat: the assistant first, then a person from the team. */
@@ -124,8 +131,8 @@ export class SupportModule {}
 
 /** Live chat channels, voice rooms, meetings and broadcasts, and the socket that carries their events. */
 @Module({
-  controllers: [SpacesController, MeetingsController, StreamsController, RealtimeController],
-  providers: [ChatService, MeetingsService, StreamsService, RealtimeGateway],
+  controllers: [SpacesController, MeetingsController, StreamsController, RealtimeController, RecordingsController],
+  providers: [ChatService, MeetingsService, StreamsService, RealtimeGateway, RecordingsService],
   exports: [MeetingsService],
 })
 export class LiveModule {}
@@ -171,6 +178,7 @@ export class AdminModule {}
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
+    { provide: APP_GUARD, useClass: AppOnlyGuard },
   ],
 })
 export class AppModule {}

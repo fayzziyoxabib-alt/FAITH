@@ -459,7 +459,7 @@ describe('billing', () => {
     // Another member cannot see, use or remove these cards.
     expect((await other.agent.get('/v1/billing/cards').expect(200)).body).toHaveLength(0);
     await other.agent.delete(`/v1/billing/cards/${humo.id}`).expect(404);
-    await other.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'customer', cardId: humo.id }).expect(404);
+    await other.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator', cardId: humo.id }).expect(404);
 
     const paid = (await u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'seller', cardId: humo.id }).expect(201)).body;
     expect(paid).toMatchObject({ status: 'SUCCEEDED', simulated: true });
@@ -476,7 +476,7 @@ describe('billing', () => {
   it('keeps upgrades closed when no price is configured', async () => {
     await t.db.subscriptionPlan.update({ where: { key: 'pro' }, data: { monthlyMinor: null } });
     const u = await t.signUp();
-    const r = await u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'customer' });
+    const r = await u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator' });
     expect(r.body.error.code).toBe('PLAN_PRICE_NOT_SET');
     await t.db.subscriptionPlan.update({ where: { key: 'pro' }, data: { monthlyMinor: 1900n } });
   });

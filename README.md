@@ -5,9 +5,10 @@ courses and communities, an app marketplace, an AI assistant, automation and a d
 The launch market is Uzbekistan. The interface ships in Uzbek (default), Russian, English, Turkish,
 Kazakh, Arabic (RTL), Chinese and Spanish.
 
-**Status: development build. Not production-ready and not legally reviewed.** Payments run through
-a labelled simulator and no real money moves. See [TASKS.md](TASKS.md) for what is verified and
-what is missing.
+**Version 2** (20 December 2026); the git tag `v1` marks the state before it. The live site takes payments by
+transfer to FAITH's own card or TON wallet, confirmed by staff from the receipt; the payment simulator is for
+local development. The legal texts have not been reviewed by a lawyer. See [TASKS.md](TASKS.md) for what is
+verified, [ROADMAP.md](ROADMAP.md) for what comes next and [docs/MARKET.md](docs/MARKET.md) for the market.
 
 ## Requirements
 

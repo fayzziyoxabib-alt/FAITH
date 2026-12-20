@@ -17,7 +17,9 @@ export type PostCard = {
   _count: { entries: number };
 };
 
-export type VideoCard = { id: string; title: string; thumbKey: string | null; durationSec: number | null; views: number; createdAt: string };
+export type VideoCard = { id: string; title: string; thumbKey: string | null; durationSec: number | null; views: number; createdAt: string; product?: VideoProduct | null };
+/** What a paid video costs and the plan it is bought as. */
+export type VideoProduct = { slug: string; status: string; priceFromMinor: string; currency: string; variants: { id: string }[] };
 
 /** Roles that run the organization (brand, people, codes). */
 export const ORG_MANAGERS = ['OWNER', 'ADMIN'];

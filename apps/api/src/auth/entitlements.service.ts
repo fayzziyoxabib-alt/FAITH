@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Feature } from '@faith/config';
+import { FOUNDER_ROLE, type Feature } from '@faith/config';
 import { PrismaService, Tx } from '../core/prisma.service';
 
 /** Feature access comes from the active plan, computed fresh, never from a client claim. */
@@ -15,6 +15,11 @@ export class EntitlementsService {
       include: { plan: { include: { features: true } } },
     });
     if (sub) return { plan: sub.plan, subscription: sub };
+    const founder = await db.userRole.count({ where: { userId, role: { key: FOUNDER_ROLE } } });
+    if (founder) {
+      const pro = await db.subscriptionPlan.findUnique({ where: { key: 'pro' }, include: { features: true } });
+      if (pro) return { plan: pro, subscription: null };
+    }
     const free = await db.subscriptionPlan.findUnique({ where: { key: 'free' }, include: { features: true } });
     return { plan: free, subscription: null };
   }

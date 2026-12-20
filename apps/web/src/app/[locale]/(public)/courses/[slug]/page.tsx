@@ -27,7 +27,7 @@ type Course = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<Course>(`/courses/${slug}`, (c) => ({ title: c.title, description: c.summary }));
+  return recordMetadata<Course>(`/courses/${slug}`, `/courses/${slug}`, (c) => ({ title: c.title, description: c.summary }));
 }
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {

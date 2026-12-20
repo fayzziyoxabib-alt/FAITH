@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { AutoForm } from '@/components/ui/client';
 import { Card, LinkButton, SectionTitle } from '@/components/ui/primitives';
 import { getMe } from '@/lib/api';
@@ -7,7 +8,7 @@ const FAQ = ['fee', 'refund', 'payout', 'verify', 'languages'] as const;
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('help.title') };
+  return pageMetadata('/help', t('help.title'), t('help.a.fee'));
 }
 
 export default async function HelpPage() {

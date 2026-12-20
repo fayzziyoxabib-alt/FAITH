@@ -230,7 +230,16 @@
     "FOUNDER_PROTECTED": "The founder's account can't be changed here.",
     "FOUNDER_ROLE_LOCKED": "The founder role is never given or taken here.",
     "FOUNDER_EMAIL_UNKNOWN": "The founder's address must be your own, or one the server names as founder (FOUNDER_EMAILS).",
-    "SET_ON_PAYMENTS_PAGE": "Change this on the Payments page."
+    "SET_ON_PAYMENTS_PAGE": "Change this on the Payments page.",
+    "APP_REQUIRED": "This works only in the FAITH app.",
+    "DETAILS_REQUIRED": "Answer every required question.",
+    "CAMPUS_PAYMENT_REQUIRED": "Pay the joining fee first.",
+    "CAMPUS_PRICE_NOT_SET": "No price is set for this kind yet.",
+    "ALREADY_PAID": "This is already paid.",
+    "RECORDING_UNAVAILABLE": "Recording did not start. The monthly recording time may be used up.",
+    "RECORDING_NOT_FOUND": "The recording is not there, or its 48 hours are over.",
+    "VIDEO_REQUIRES_PURCHASE": "This video is paid. Pay for it first.",
+    "VIDEO_HAS_BUYERS": "People have bought this video. Refund them first."
   },
   "status": {
     "DRAFT": "Draft",
@@ -282,7 +291,8 @@
     "REVERSED": "Reversed",
     "AWAITING_CONFIRMATION": "Awaiting confirmation",
     "CONFIRMED": "Confirmed",
-    "DECLINED": "Declined"
+    "DECLINED": "Declined",
+    "VERIFIED": "Verified"
   },
   "nav": {
     "marketplace": "Marketplace",
@@ -370,7 +380,8 @@
       "live": "Live",
       "campus": "Campus",
       "videos": "My videos",
-      "news": "News & events"
+      "news": "News & events",
+      "recordings": "Recordings"
     },
     "toggleMotion": "Animations",
     "leaderboard": "Leaderboard",
@@ -625,7 +636,7 @@
     "emailOrUsername": "Email or username",
     "mustChange": {
       "title": "Set your own password",
-      "body": "You signed in as {username} with a temporary password from your university. Choose a new one that only you know.",
+      "body": "You signed in as {username} with a temporary password. Choose a new one that only you know.",
       "current": "Temporary password",
       "next": "New password",
       "hint": "At least 10 characters. Do not reuse the temporary one.",
@@ -714,7 +725,8 @@
       "SUBSCRIPTION": "Pro subscription",
       "CAMPAIGN_FUNDING": "Campaign budget",
       "ADVERTISING": "Advertising budget",
-      "APP_PURCHASE": "App purchase"
+      "APP_PURCHASE": "App purchase",
+      "CAMPUS_ACCESS": "Joining FAITH"
     }
   },
   "rewards": {
@@ -1042,18 +1054,20 @@
     "a": {
       "fee": "FAITH charges 3.5% on completed sales, calculated on the item subtotal after discounts, excluding tax. Payment processing fees and taxes are separate.",
       "refund": "Request a refund from your order. When the seller approves it, access to the product ends and the matching commission is reversed.",
-      "payout": "Your balance is recorded in the FAITH ledger. Request a payout from your earnings page. Funds are transferred by licensed payment partners.",
+      "payout": "Your balance is recorded in the FAITH ledger. Request a payout from your earnings page. The finance team checks the request and transfers the money.",
       "verify": "Some platforms only share numbers with the creator's permission. Until an official connection exists, a reviewer checks the numbers against your evidence.",
       "languages": "Uzbek, Russian, English, Turkish, Kazakh, Arabic, Chinese and Spanish."
     }
   },
   "legal": {
-    "draft": "This is a working draft for development and has not been reviewed by a lawyer.",
+    "updated": "Last updated: {date}",
+    "short": "In short",
+    "languages": "The full text is available in Uzbek, Russian and English.",
     "termsTitle": "Terms of Service",
     "privacyTitle": "Privacy Policy",
     "terms1": "FAITH connects buyers, sellers, creators, employers and developers. Each person is responsible for what they publish and sell.",
     "terms2": "FAITH charges a 3.5% commission on eligible completed sales. Payment processing fees and taxes are separate.",
-    "terms3": "Funds are held and moved by licensed payment partners. FAITH is not a bank and does not hold deposits.",
+    "terms3": "Payments are currently made by transfer and confirmed by receipt. FAITH is not a bank and does not take deposits.",
     "privacy1": "We store the information you give us to run your account: your email, profile and activity on the platform.",
     "privacy2": "Sellers see your display name and purchases from their store, never your email address. Employers see your profile only if you opt in.",
     "privacy3": "You can turn off recommendations or delete your account in settings. Financial records are kept where the law requires it."
@@ -1235,7 +1249,12 @@
         "verification_rejected": "Verification not approved: {note}",
         "video_moderated": "Your video was taken down: {title}",
         "video_comment": "{name} commented on your video “{title}”",
-        "video_reply": "{name} replied to your comment on “{title}”"
+        "video_reply": "{name} replied to your comment on “{title}”",
+        "campus_access_open": "{name}: payment received. Your private link is open",
+        "campus_logins_due": "{name} has paid. Give them a login within 24 hours",
+        "campus_logins_ready": "{name}: the login and password are ready",
+        "recording_ready": "Recording ready: {title}. Watch it within 48 hours",
+        "recording_failed": "Not recorded: {title}"
       }
     },
     "settings": {
@@ -1365,12 +1384,12 @@
       "body": "Your balance comes straight from the ledger.",
       "available": "Available",
       "requestPayout": "Request a payout",
-      "payoutBody": "Payouts are reviewed by the finance team and sent by a licensed payment partner.",
+      "payoutBody": "The finance team reviews each request and transfers the money once it is approved.",
       "payoutRequested": "Payout requested",
       "amount": "Amount",
       "payouts": "Payouts",
       "noPayouts": "No payouts yet.",
-      "ledgerNote": "Balances record what is owed. FAITH is not a wallet: funds are held by licensed payment partners.",
+      "ledgerNote": "Balances record what is owed. FAITH is not a bank or a wallet.",
       "verificationPending": "Your identity documents are being checked. Withdrawals open once they are approved.",
       "verificationNeeded": "To withdraw money, verify your identity first: a passport or ID card and a selfie.",
       "verifyNow": "Verify identity",
@@ -1803,7 +1822,9 @@
       "payments": "Payments to FAITH",
       "chats": "Live chat",
       "staff": "Team",
-      "videos": "Videos"
+      "videos": "Videos",
+      "accounts": "Accounts",
+      "campuses": "Campuses"
     },
     "streams": {
       "commission": "Commission",
@@ -2142,6 +2163,64 @@
       "hide": "Hide",
       "remove": "Remove",
       "removeBody": "The video disappears for everyone. The owner gets a notification."
+    },
+    "accounts": {
+      "body": "Make logins and passwords for support, the call centre, staff and campuses. Only you have this page.",
+      "new": "New account",
+      "newBody": "Once the login and password are ready, you hand them over yourself.",
+      "kind": "Who is it for?",
+      "kinds": {
+        "staff": "Staff",
+        "campus": "Campus",
+        "newCampus": "New campus"
+      },
+      "name": "Name",
+      "org": "Which organization?",
+      "username": "Login",
+      "usernameHint": "Leave it empty and one is chosen for you. Small letters, digits and _.",
+      "password": "Password",
+      "passwordHint": "Leave it empty for a strong generated one. At least 10 characters.",
+      "mustChange": "Ask for their own password at the first sign-in",
+      "create": "Create login and password",
+      "readyTitle": "Ready for {name}",
+      "forOrg": "Login for {name}",
+      "once": "The password is shown only now. Copy it before you close this.",
+      "copy": "Copy everything",
+      "copied": "Copied",
+      "empty": "You have not made any accounts yet",
+      "does": "What they run",
+      "seen": "Last seen {date}",
+      "never": "Has not signed in yet",
+      "reset": "New password",
+      "resetTitle": "{name}: new password",
+      "resetBody": "The old password stops working at once and every device is signed out."
+    },
+    "campuses": {
+      "body": "Organizations joining FAITH. Those waiting for a login come first.",
+      "issued": "Login given {date}",
+      "hoursLeft": "{n} h left",
+      "overdue": "Overdue",
+      "unpaid": "Waiting for payment",
+      "copyLink": "Copy the private link",
+      "grant": "Open without payment",
+      "grantBody": "{name} joins without paying and its private link opens.",
+      "issue": "Give a login",
+      "open": "Open",
+      "prices": "Joining fees",
+      "pricesBody": "Paid once. A kind left empty is not asked to pay."
+    },
+    "appGate": {
+      "title": "What browsers may do",
+      "content": "Video, chat and broadcasts",
+      "contentBody": "Posting and watching video, writing in chats, hosting and joining broadcasts.",
+      "meetings": "Meetings by link",
+      "meetingsBody": "If closed, guests without the app (iPhone included for now) cannot join.",
+      "appOnly": "Apps only",
+      "everywhere": "Open in browsers too",
+      "open": "Open to browsers",
+      "close": "Move to the apps only",
+      "openBody": "A browser cannot stop screenshots or screen recording.",
+      "closeBody": "People in a browser are sent to download the FAITH app."
     }
   },
   "badges": {
@@ -2400,7 +2479,11 @@
       "removed": "The host removed you from the call",
       "elsewhere": "You joined this call from another tab or device",
       "rejoin": "Rejoin",
-      "shortcuts": "Ctrl+D: microphone · Ctrl+E: camera"
+      "shortcuts": "Ctrl+D: microphone · Ctrl+E: camera",
+      "handShort": "Hand",
+      "chatShort": "Chat",
+      "moreShort": "More",
+      "leaveShort": "Leave"
     },
     "prejoin": {
       "name": "Your name",
@@ -2530,6 +2613,29 @@
     "dm": {
       "call": "Video call",
       "startCall": "Start a video call"
+    },
+    "rec": {
+      "title": "Recordings",
+      "body": "Finished broadcasts and online lessons are kept for 48 hours, then deleted for good.",
+      "empty": "No recordings yet",
+      "unavailable": "Recording is not connected right now.",
+      "status": {
+        "RECORDING": "In progress",
+        "READY": "Ready",
+        "FAILED": "Failed"
+      },
+      "deletedAt": "Deleted for good on {date}",
+      "watch": "Watch",
+      "copy": "Copy the private link",
+      "deleteTitle": "Delete this recording?",
+      "deleteBody": "The video is deleted now for good and cannot be brought back.",
+      "failed": "This broadcast was not recorded.",
+      "processing": "The recording is being prepared. Come back in a few minutes.",
+      "on": "Recording",
+      "notice": "This meeting is recorded and those in charge can watch it for 48 hours.",
+      "start": "Start recording",
+      "stop": "Stop recording",
+      "option": "Record it (kept 48 hours, then deleted)"
     }
   },
   "support": {
@@ -2718,7 +2824,9 @@
         "BRAND": "Brand",
         "AGENCY": "Agency",
         "STUDIO": "Studio",
-        "NONPROFIT": "Non-profit"
+        "NONPROFIT": "Non-profit",
+        "ONLINE_COURSE": "Online school or course",
+        "SOLO_TEACHER": "Independent teacher"
       },
       "typeHints": {
         "UNIVERSITY": "Higher education: a campus with student logins, courses, tests and events.",
@@ -2727,7 +2835,9 @@
         "BRAND": "A brand that works with creators.",
         "AGENCY": "An agency that works for clients.",
         "STUDIO": "A creative or software studio.",
-        "NONPROFIT": "A non-profit organization or foundation."
+        "NONPROFIT": "A non-profit organization or foundation.",
+        "ONLINE_COURSE": "For course founders: students, video lessons, live lessons and payments in one place.",
+        "SOLO_TEACHER": "For people who teach on their own. No company needed: a passport and a selfie are enough."
       },
       "typesPlural": {
         "UNIVERSITY": "Universities",
@@ -2955,7 +3065,8 @@
         "accreditation": "Accreditation",
         "tax": "Tax registration",
         "authority": "Letter of authority",
-        "other": "Other"
+        "other": "Other",
+        "diploma": "Diploma or certificate"
       },
       "required": "Required",
       "optional": "Optional",
@@ -2998,7 +3109,8 @@
       "create": "Create logins ({count})",
       "resetConfirm": "Make a new temporary password for {name}? The old one stops working and their sessions end.",
       "reset": "New password",
-      "resetTitle": "New password for {name}"
+      "resetTitle": "New password for {name}",
+      "fromMoodle": "Load a CSV or Moodle export"
     },
     "posts": {
       "saved": "Saved",
@@ -3065,7 +3177,39 @@
       "filePick": "Attach a file",
       "update": "Update application",
       "send": "Apply",
-      "withdraw": "Withdraw"
+      "withdraw": "Withdraw",
+      "title": "Questions for your application",
+      "prepare": "Have these documents ready",
+      "fields": {
+        "legalName": "Legal name",
+        "tin": "Tax number (STIR or PINFL)",
+        "licenseNumber": "Licence number",
+        "leaderName": "Full name of the head or founder",
+        "studentCount": "Number of students",
+        "facultyCount": "Number of faculties",
+        "currentLms": "Which system do you use now?",
+        "subjects": "Which subjects do you teach?",
+        "branchCount": "Number of branches",
+        "lessonFormat": "How are the lessons given?",
+        "channelUrl": "Link to your site, channel or page",
+        "audience": "How many followers or students you have",
+        "experienceYears": "Years of teaching experience",
+        "industry": "Industry",
+        "teamSize": "How many people are on the team?",
+        "services": "Which services do you offer?",
+        "portfolioUrl": "Portfolio link",
+        "mission": "What does the organization do?"
+      },
+      "options": {
+        "none": "None",
+        "moodle": "Moodle",
+        "hemis": "HEMIS",
+        "other": "Other",
+        "recorded": "Recorded video lessons",
+        "live": "Live lessons",
+        "mixed": "Both"
+      },
+      "pick": "Choose"
     },
     "videos": {
       "tooLarge": "The file is over 300 MB.",
@@ -3085,7 +3229,49 @@
       "org": "Organization channel",
       "noOrg": "My own channel",
       "publish": "Publish",
-      "commentsOn": "Allow comments"
+      "commentsOn": "Allow comments",
+      "priceQuestion": "Is this video paid or free?",
+      "free": "Free",
+      "freeHint": "Everyone watches at once.",
+      "paid": "Paid",
+      "paidHint": "People pay first, then watch.",
+      "price": "Price, {currency}",
+      "choosePrice": "Choose whether the video is paid or free.",
+      "needsPro": "Selling videos needs Pro with the seller or creator role.",
+      "paidTitle": "This video is paid. It opens as soon as you have paid.",
+      "payAndWatch": "Pay and watch",
+      "notOnSale": "This video is not on sale right now.",
+      "makeFree": "Make it free",
+      "makeFreeBody": "Everyone will be able to watch and it stops selling. Earlier payments are not refunded."
+    },
+    "access": {
+      "title": "Joining FAITH",
+      "step1": "Application",
+      "step1Body": "FAITH checks your documents.",
+      "step2": "Payment",
+      "fee": "Joining fee: {amount}",
+      "paid": "Paid on {date}",
+      "receiptSent": "Receipt sent. Wait for FAITH to confirm it.",
+      "receiptRejected": "Receipt not accepted: {note}",
+      "pay": "Pay",
+      "step3": "Admin app",
+      "step3Body": "Your private link opens after payment.",
+      "openLink": "Open the link",
+      "step4": "Login and password",
+      "step4Body": "FAITH gives them within 24 hours of payment.",
+      "due": "Ready by {date}",
+      "welcome": "Welcome. Your admin app is here",
+      "welcomeBody": "Your payment has arrived. Download the app; FAITH will hand you the login and password.",
+      "download": "Download for Windows · {size}",
+      "appSoon": "The app file is being prepared. For now you can sign in from the browser.",
+      "signIn": "Sign in",
+      "get1": "Install the app",
+      "get1Body": "FAITH Admin is a separate app for running your campus.",
+      "get2": "Get your login and password",
+      "ready": "Ready. FAITH will contact you and hand them over.",
+      "get3": "Sign in and start",
+      "get3Body": "You choose your own password at the first sign-in.",
+      "private": "This is a private link. Do not pass it on."
     }
   },
   "videoComments": {
@@ -3144,6 +3330,9 @@
     "whyAccountTitle": "The same account",
     "whyAccountBody": "Sign in with your website account; the app remembers you.",
     "allDownloads": "All downloads",
-    "home": "Home"
+    "home": "Home",
+    "wallTitle": "Open this in the FAITH app",
+    "wallBody": "Video, chat and broadcasts run only in the app, which protects them from screenshots and screen recording.",
+    "wallOpen": "Open in the app"
   }
 }

@@ -24,7 +24,7 @@ type View = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<View>(`/communities/${slug}`, (c) => ({ title: c.name, description: c.description }));
+  return recordMetadata<View>(`/communities/${slug}`, `/communities/${slug}`, (c) => ({ title: c.name, description: c.description }));
 }
 
 export default async function CommunityPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,7 +1,7 @@
 /** Request contracts shared by the API (enforcement) and the web app (form feedback). */
 import { z } from 'zod';
 import { BASE_CURRENCIES, isSupportedCurrency } from '@faith/money';
-import { API_SCOPES, APP_PERMISSIONS, BADGE_KINDS, INVITABLE_ROLES, LOCALES, PERSONAS, WEBHOOK_EVENTS, WORKSPACES } from '@faith/config';
+import { API_SCOPES, APP_PERMISSIONS, BADGE_KINDS, INVITABLE_ROLES, LOCALES, ORG_TYPES, PERSONAS, WEBHOOK_EVENTS, WORKSPACES } from '@faith/config';
 
 // --- Primitives -------------------------------------------------------------
 
@@ -71,7 +71,6 @@ export const addRoleBody = z.object({ persona: z.enum(PERSONAS) });
 
 // --- Organizations ----------------------------------------------------------
 
-export const ORG_TYPES = ['BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'UNIVERSITY', 'LEARNING_CENTER', 'NONPROFIT'] as const;
 /** Left out: unchanged (a partial update keeps it). Empty: cleared to null. */
 const brandText = (max: number) => z.string().trim().max(max).optional().nullable().transform((v) => (v === undefined ? undefined : v || null));
 const socialLinks = z.object({
@@ -96,9 +95,12 @@ export const orgBrandBody = z.object({
   foundedYear: z.number().int().min(1800).max(2100).optional().nullable(),
   socials: socialLinks.optional(),
 });
+/** Answers to the questions ORG_APPLICATION asks this kind of applicant; unknown keys are dropped on the server. */
+const applicationAnswers = z.record(z.string().max(40), z.string().trim().max(1000));
 export const organizationBody = orgBrandBody.extend({
   name: shortText,
   type: z.enum(ORG_TYPES),
+  details: applicationAnswers.optional(),
 });
 export const orgMemberBody = z.object({
   email,
@@ -107,7 +109,7 @@ export const orgMemberBody = z.object({
   department: brandText(120),
 });
 /** Kinds of document a person or an organization can send for verification. */
-export const DOCUMENT_KINDS = ['passport', 'id_card', 'selfie', 'license', 'registration', 'accreditation', 'tax', 'authority', 'other'] as const;
+export const DOCUMENT_KINDS = ['passport', 'id_card', 'selfie', 'license', 'registration', 'accreditation', 'tax', 'authority', 'diploma', 'other'] as const;
 export const verificationBody = z.object({
   kind: z.enum(['SELLER', 'DEVELOPER', 'BRAND', 'IDENTITY', 'ORGANIZATION']),
   orgId: z.string().max(40).optional(),
@@ -126,6 +128,8 @@ export const verificationBody = z.object({
     signerName: brandText(160),
     signerPosition: brandText(120),
   }).partial().default({}),
+  /** For an organization: the answers its kind needs, as on its registration form. */
+  application: applicationAnswers.optional(),
   documents: z.array(z.object({ kind: z.enum(DOCUMENT_KINDS), uploadId: z.string().min(1).max(40) })).max(10).default([]),
 });
 
@@ -627,11 +631,12 @@ export const meetingBody = z.object({
   waitingRoom: z.boolean().optional(),
   allowGuests: z.boolean().optional(),
   muteOnEntry: z.boolean().optional(),
+  record: z.boolean().optional(),
 });
 export const meetingJoinBody = z.object({ name: z.string().max(80).optional() });
 export const knockDecisionBody = z.object({ admit: z.boolean() });
 export const meetingModerationBody = z.object({
-  action: z.enum(['mute', 'remove', 'lock', 'unlock', 'end', 'cohost']),
+  action: z.enum(['mute', 'remove', 'lock', 'unlock', 'end', 'cohost', 'record', 'stopRecord']),
   identity: z.string().min(1).max(80).optional(),
 });
 export const streamBody = z.object({
@@ -639,6 +644,7 @@ export const streamBody = z.object({
   description: z.string().trim().max(2000).optional(),
   communityId: id.optional(),
   scheduledAt: z.coerce.date().optional(),
+  record: z.boolean().optional(),
 });
 export const stageBody = z.object({ userId: id, on: z.boolean() });
 export const liveChatBody = z.object({ body: z.string().trim().min(1).max(500) });
@@ -755,6 +761,27 @@ export const staffInviteBody = z.object({
   roles: z.array(z.enum(INVITABLE_ROLES as unknown as [string, ...string[]])).min(1).max(6),
   note: z.string().trim().max(300).optional(),
 });
+/**
+ * A login the founder makes for someone: staff (support, call centre, moderation…) with their
+ * roles, or the person running an organization, existing or new. The password is the founder's own
+ * choice or a generated one; it is shown once.
+ */
+export const accountIssueBody = z.object({
+  name: z.string().trim().min(2).max(80),
+  username: z.union([z.literal(''), z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, 'invalid_username')]).optional().transform((v) => v || undefined),
+  password: z.union([z.literal(''), password]).optional().transform((v) => v || undefined),
+  /** Ask the person to choose their own password at the first sign-in. */
+  mustChange: z.boolean().default(true),
+  roles: z.array(z.enum(INVITABLE_ROLES as unknown as [string, ...string[]])).max(6).default([]),
+  orgId: z.string().max(40).optional().transform((v) => v || undefined),
+  newOrg: z.object({ name: shortText, type: z.enum(ORG_TYPES) }).optional(),
+}).refine((b) => b.roles.length > 0 || !!b.orgId || !!b.newOrg, { path: ['roles'], message: 'role_or_organization_required' })
+  .refine((b) => !(b.orgId && b.newOrg), { path: ['orgId'], message: 'one_organization' });
+export const campusPricesBody = z.object({
+  currency: z.enum(['UZS', 'USD']).default('UZS'),
+  prices: z.partialRecord(z.enum(ORG_TYPES), minorAmount.nullable()),
+});
+export const campusCheckoutBody = z.object({ idempotencyKey: z.string().min(8).max(100) });
 /** The phrase typed to wipe every account before launch. */
 export const LAUNCH_PHRASE = 'FAITH LAUNCH';
 /**
@@ -904,8 +931,13 @@ export const videoBody = z.object({
   visibility: z.enum(['PUBLIC', 'UNLISTED', 'MEMBERS']).default('PUBLIC'),
   orgId: z.string().max(40).optional().nullable(),
   thumbUploadId: z.string().max(40).optional().nullable(),
+  /** A paid video: people pay this first, then watch. Left out or null: free for everyone who may see it. */
+  priceMinor: minorAmount.optional().nullable(),
+  currency: currency.optional(),
 });
 export const videoUpdateBody = z.object({
+  /** A new price, or null to make the video free. */
+  priceMinor: minorAmount.optional().nullable(),
   title: shortText.optional(),
   description: z.string().trim().max(5000).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED', 'MEMBERS']).optional(),

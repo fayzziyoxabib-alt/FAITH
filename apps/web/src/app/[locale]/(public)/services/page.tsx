@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Approx } from '@/components/money/currency';
 import { Cover } from '@/components/ui/cover';
 import { Button, EmptyState, fieldClass } from '@/components/ui/primitives';
@@ -9,7 +10,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('services.title') };
+  return pageMetadata('/services', t('services.title'), t('services.body'));
 }
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -27,7 +28,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.items.map((s) => (
             <Link key={s.id} href={`/services/${s.slug}`} className="card hover-depth flex flex-col overflow-hidden">
-              <div className="aspect-[16/8]"><Cover seed={s.slug} /></div>
+              <div className="aspect-[16/8]"><Cover seed={s.slug} title={s.title} kind="SERVICE" /></div>
               <div className="flex flex-1 flex-col p-4">
                 <p className="text-xs text-subtle">{s.freelancer.profile?.displayName}</p>
                 <h2 className="mt-1 font-sans font-semibold">{s.title}</h2>

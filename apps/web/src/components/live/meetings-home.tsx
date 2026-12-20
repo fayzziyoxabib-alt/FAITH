@@ -12,14 +12,14 @@ import { CopyLink, type MeetingInfo } from './meeting';
 const CODE = /([a-z]{3}-[a-z]{4}-[a-z]{3})/i;
 
 /** The meetings home: start now, schedule, join by code, and the list of my meetings. */
-export function MeetingsHome({ meetings, locale, communityId }: { meetings: MeetingInfo[]; locale: string; communityId?: string }) {
+export function MeetingsHome({ meetings, locale, communityId, canRecord = false, recordDefault = false }: { meetings: MeetingInfo[]; locale: string; communityId?: string; canRecord?: boolean; recordDefault?: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const errorMessage = useErrorMessage();
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ title: '', when: '', waitingRoom: false, allowGuests: true, muteOnEntry: false });
+  const [form, setForm] = useState({ title: '', when: '', waitingRoom: false, allowGuests: true, muteOnEntry: false, record: recordDefault });
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
 
@@ -58,7 +58,7 @@ export function MeetingsHome({ meetings, locale, communityId }: { meetings: Meet
   const schedule = async () => {
     const m = await create({
       title: form.title || undefined, scheduledAt: form.when ? new Date(form.when).toISOString() : undefined,
-      waitingRoom: form.waitingRoom, allowGuests: form.allowGuests, muteOnEntry: form.muteOnEntry,
+      waitingRoom: form.waitingRoom, allowGuests: form.allowGuests, muteOnEntry: form.muteOnEntry, record: form.record,
     });
     if (!m) return;
     setOpen(false);
@@ -141,7 +141,8 @@ export function MeetingsHome({ meetings, locale, communityId }: { meetings: Meet
             ['waitingRoom', 'live.meet.waitingRoom'],
             ...(communityId ? [] : [['allowGuests', 'live.meet.allowGuests'] as const]),
             ['muteOnEntry', 'live.meet.muteOnEntry'],
-          ] as const satisfies readonly (readonly ['waitingRoom' | 'allowGuests' | 'muteOnEntry', string])[]).map(([k, label]) => (
+            ...(canRecord ? [['record', 'live.rec.option'] as const] : []),
+          ] as const satisfies readonly (readonly ['waitingRoom' | 'allowGuests' | 'muteOnEntry' | 'record', string])[]).map(([k, label]) => (
             <label key={k} className="flex items-center gap-2.5 text-sm">
               <input type="checkbox" checked={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.checked })} className="size-4 accent-[var(--neon)]" />
               {t(label)}

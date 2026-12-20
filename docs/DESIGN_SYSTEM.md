@@ -35,6 +35,14 @@ The previous display face (Manrope) lacked Kazakh letters such as ұ, ү and ғ,
 to another font; that is why it was replaced. Display text uses −0.045em tracking in Latin and
 Cyrillic and none in Arabic and Chinese.
 
+## Covers and app icons
+
+Anything without artwork of its own gets a drawing of what it is. `<Cover seed title kind>` picks one
+of twenty drawings (`cover-motifs.tsx`) from the words of the title, then from the product type
+(`cover-topics.ts`), and lights it from a spot that depends on the seed. `<StoredImage>` keeps that
+cover under every uploaded image, so a slow or lost file never shows as a hole. `<AppIcon>` does the
+same for apps. To add a topic, add a drawing, its name to `Motif` and its words to `WORDS`.
+
 ## Buttons
 
 `buttonClass(variant, size)` in `components/ui/primitives.tsx`, or `<Button>` / `<LinkButton>`

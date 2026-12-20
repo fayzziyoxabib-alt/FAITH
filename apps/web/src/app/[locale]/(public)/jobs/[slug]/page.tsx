@@ -12,7 +12,7 @@ type Detail = Job & { description: string; application: { status: string } | nul
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<Detail>(`/jobs/${slug}`, (j) => ({ title: `${j.title} · ${j.org.name}`, description: j.description }));
+  return recordMetadata<Detail>(`/jobs/${slug}`, `/jobs/${slug}`, (j) => ({ title: `${j.title} · ${j.org.name}`, description: j.description }));
 }
 
 export default async function JobPage({ params }: { params: Promise<{ slug: string }> }) {

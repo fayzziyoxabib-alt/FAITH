@@ -28,10 +28,9 @@ export class IdentityService {
   ) {}
 
   async me(a: AuthContext) {
-    const [profile, plan, features, flags, unread, cartCount, badge] = await Promise.all([
+    const [profile, plan, flags, unread, cartCount, badge] = await Promise.all([
       this.prisma.db.userProfile.findUnique({ where: { userId: a.user.id } }),
       this.entitlements.activePlan(a.user.id),
-      this.entitlements.features(a.user.id),
       this.flags.publicState(a.user.id),
       this.prisma.db.notification.count({ where: { userId: a.user.id, readAt: null } }),
       this.prisma.db.cartItem.count({ where: { cart: { userId: a.user.id } } }),
@@ -56,7 +55,7 @@ export class IdentityService {
       permissions: [...a.permissions],
       workspaces,
       plan: { key: plan.plan?.key ?? 'free', renewsAt: plan.subscription?.currentPeriodEnd ?? null, cancelAtPeriodEnd: plan.subscription?.cancelAtPeriodEnd ?? false },
-      features: [...features.keys()],
+      features: [...new Set(plan.plan?.features.map((f) => f.featureKey))],
       flags,
       unreadNotifications: unread,
       cartCount,
@@ -139,7 +138,7 @@ export class IdentityService {
   }
 
   createOrganization(userId: string, body: Pick<z.infer<typeof organizationBody>, 'name' | 'type'> & Partial<z.infer<typeof organizationBody>>) {
-    const { socials, ...rest } = body;
+    const { socials, details: _details, ...rest } = body;
     return this.prisma.db.organization.create({
       data: { ...rest, socials: (socials ?? {}) as Prisma.InputJsonValue, slug: uniqueSlug(body.name), members: { create: { userId, role: 'OWNER' } } },
     });

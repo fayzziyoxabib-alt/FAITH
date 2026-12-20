@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { EmptyState, LinkButton, cx } from '@/components/ui/primitives';
 import { StoredImage } from '@/components/ui/stored-image';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
@@ -12,7 +13,7 @@ const PERIODS = ['week', 'month', 'all'] as const;
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('leaderboard.title') };
+  return pageMetadata('/leaderboard', t('leaderboard.title'), t('leaderboard.body'));
 }
 
 /** Stores ranked by real paid orders. Nothing here is simulated or sponsored. */

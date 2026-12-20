@@ -10,6 +10,7 @@ import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../a
 import { StorageService } from '../core/adapters';
 import { DrmService } from '../core/drm.service';
 import { forbidden } from '../core/errors';
+import { AppOnly } from '../auth/app-only';
 import { RateLimit } from '../core/rate-limit';
 import { isPlayerRequest, pipeVideo } from '../core/video-stream';
 import { QText, ZBody } from '../core/zod';
@@ -54,12 +55,12 @@ export class CreatorController {
    * as the plain stream. The watermark names the viewer by username, not email: it is drawn by the
    * provider, and FAITH sends it no more personal data than it needs.
    */
-  @Public() @Get('lessons/:id/playback') @RateLimit(60, 60)
+  @Public() @Get('lessons/:id/playback') @AppOnly() @RateLimit(60, 60)
   lessonPlayback(@Param('id') id: string, @OptionalAuth() a?: AuthContext) {
     return this.creator.lessonPlayback(id, a?.user.id);
   }
 
-  @Public() @Get('posts/:id/playback') @RateLimit(60, 60)
+  @Public() @Get('posts/:id/playback') @AppOnly() @RateLimit(60, 60)
   postPlayback(@Param('id') id: string, @OptionalAuth() a?: AuthContext) {
     return this.creator.postPlayback(id, a?.user.id);
   }
@@ -157,7 +158,7 @@ export class CreatorController {
    * site (through its /api rewrite), never cached, and served only to the browser's own video
    * player, so a copied address or a download manager gets nothing.
    */
-  @Public() @Get('lessons/:id/stream') @RateLimit(600, 60)
+  @Public() @Get('lessons/:id/stream') @AppOnly() @RateLimit(600, 60)
   async stream(@Param('id') id: string, @OptionalAuth() a: AuthContext | undefined, @Req() req: Request, @Res() res: Response) {
     if (!isPlayerRequest(req.headers)) throw forbidden('PROTECTED_VIDEO');
     const { key } = await this.creator.lessonVideo(id, a?.user.id);
@@ -165,7 +166,7 @@ export class CreatorController {
   }
 
   /** Video in a VIP community post, for the people who can read that community. */
-  @Public() @Get('posts/:id/stream') @RateLimit(600, 60)
+  @Public() @Get('posts/:id/stream') @AppOnly() @RateLimit(600, 60)
   async postStream(@Param('id') id: string, @OptionalAuth() a: AuthContext | undefined, @Req() req: Request, @Res() res: Response) {
     if (!isPlayerRequest(req.headers)) throw forbidden('PROTECTED_VIDEO');
     const { key } = await this.creator.postVideo(id, a?.user.id);

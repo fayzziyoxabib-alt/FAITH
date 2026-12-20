@@ -57,7 +57,7 @@ export function LiveRefresh({ topic, events }: { topic: string; events: string[]
 }
 
 /** A direct conversation that updates live, with typing, and a button to start a video call. */
-export function LiveThread({ id, initial, me, locale }: { id: string; initial: DirectMessage[]; me: string; locale: string }) {
+export function LiveThread({ id, initial, me, locale, readOnly }: { id: string; initial: DirectMessage[]; me: string; locale: string; readOnly?: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const errorMessage = useErrorMessage();
@@ -120,7 +120,7 @@ export function LiveThread({ id, initial, me, locale }: { id: string; initial: D
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className={cx('mb-4 flex justify-end', readOnly && 'hidden')}>
         <button onClick={() => void call()} disabled={calling} className={buttonClass('secondary', 'sm')}>
           {calling ? <Loader2 size={15} className="animate-spin" /> : <Video size={15} />}{t('live.dm.startCall')}
         </button>
@@ -138,7 +138,7 @@ export function LiveThread({ id, initial, me, locale }: { id: string; initial: D
       </ol>
       <div ref={end} />
       <p className="h-5 text-xs text-muted" aria-live="polite">{typing ? t('live.chat.typingOne', { name: typing.name }) : ''}</p>
-      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
+      {!readOnly && <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2">
         <textarea
           value={text}
           rows={3}
@@ -156,7 +156,7 @@ export function LiveThread({ id, initial, me, locale }: { id: string; initial: D
         <button type="submit" disabled={busy || !text.trim()} className={buttonClass('primary', 'md')}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <SendHorizontal size={15} className="flip-rtl" />}{t('app.messages.send')}
         </button>
-      </form>
+      </form>}
     </div>
   );
 }

@@ -15,9 +15,9 @@ export function NavLinks({ links }: { links: { href: string; label: string }[] }
         const on = pathname === l.href || pathname.startsWith(`${l.href}/`);
         return (
           <li key={l.href}>
-            <Link href={l.href} aria-current={on ? 'page' : undefined} className={cx('group relative rounded-full px-3 py-1.5 text-[0.84rem] transition-colors', on ? 'text-ink' : 'text-muted hover:text-ink')}>
+            <Link href={l.href} aria-current={on ? 'page' : undefined} className={cx('group relative block rounded-full px-2.5 py-1.5 text-[0.84rem] whitespace-nowrap transition-colors min-[1440px]:px-3', on ? 'text-ink' : 'text-muted hover:text-ink')}>
               {l.label}
-              <span aria-hidden className={cx('absolute inset-x-3 -bottom-0.5 h-px origin-center bg-neon shadow-[0_0_10px_var(--neon)] transition-transform duration-500 ease-[var(--ease-out)]', on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-60')} />
+              <span aria-hidden className={cx('absolute inset-x-2.5 -bottom-0.5 min-[1440px]:inset-x-3 h-px origin-center bg-neon shadow-[0_0_10px_var(--neon)] transition-transform duration-500 ease-[var(--ease-out)]', on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-60')} />
             </Link>
           </li>
         );

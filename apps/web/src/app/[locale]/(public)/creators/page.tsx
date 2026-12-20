@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { CreatorCard, CreatorRow } from '@/components/rewards/creator-card';
 import { EmptyState } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
@@ -5,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('creators.title') };
+  return pageMetadata('/creators', t('creators.title'), t('creators.body'));
 }
 
 export default async function CreatorsPage() {

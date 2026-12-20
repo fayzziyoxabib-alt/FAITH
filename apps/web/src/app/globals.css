@@ -300,6 +300,13 @@
   }
   .fx-btn:disabled, .fx-btn[aria-disabled='true'] { opacity: 0.42; pointer-events: none; filter: saturate(0.2); }
   .fx-btn > svg { flex: none; }
+  /* Liquid glass, added over the light: the top edge catches a highlight, the foot a faint caustic. */
+  .fx-btn:not(.fx-ghost)::before {
+    box-shadow:
+      inset 0 1px 1px -0.5px var(--b-hi),
+      inset 0 9px 12px -11px color-mix(in srgb, white 70%, transparent),
+      inset 0 -8px 14px -11px color-mix(in srgb, var(--b-light-2) 60%, transparent);
+  }
   .fx-arrow { transition: translate 0.45s var(--ease-spring); }
   @media (hover: hover) {
     /* The arrow leaves through the end and comes back from the start: a small "go". */
@@ -542,6 +549,84 @@
     backdrop-filter: blur(22px) saturate(1.5);
   }
   :root:not([data-theme='dark']) .glass { background: rgba(255, 255, 255, 0.62); border-color: rgba(0, 0, 0, 0.06); box-shadow: inset 0 1px 0 #fff, 0 24px 60px -36px rgba(0, 0, 0, 0.25); }
+  /* ------------------------------------------------------------------------------------------
+   * Liquid glass. A clear body that bends what is behind it at the rim (the lens, Chromium only,
+   * see LiquidLens), a bright edge where light enters (top left) and a fainter one where it leaves
+   * (bottom right), and a soft caustic inside. Elsewhere the blur alone carries the look.
+   * ------------------------------------------------------------------------------------------ */
+  .lq, .lq-panel {
+    --lq-body: rgba(255, 255, 255, 0.07);
+    --lq-rim: rgba(255, 255, 255, 0.55);
+    --lq-rim-2: rgba(255, 255, 255, 0.2);
+    --lq-blur: 14px;
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(120% 90% at 12% -20%, rgba(255, 255, 255, 0.16), transparent 55%),
+      radial-gradient(90% 80% at 92% 125%, color-mix(in srgb, var(--neon) 12%, transparent), transparent 60%),
+      var(--lq-body);
+    box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.75), inset 0 0 18px -6px rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(var(--lq-blur)) saturate(1.7) brightness(1.06);
+    backdrop-filter: blur(var(--lq-blur)) saturate(1.7) brightness(1.06);
+  }
+  .lq::before, .lq-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from 215deg at 50% 50%, var(--lq-rim-2), transparent 14%, transparent 22%, var(--lq-rim) 34%, var(--lq-rim-2) 46%, transparent 58%, transparent 72%, var(--lq-rim-2) 88%, var(--lq-rim-2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .lq-panel { --lq-body: rgba(18, 18, 18, 0.72); --lq-blur: 26px; color: var(--text); }
+  :root:not([data-theme='dark']) .lq:not([data-theme='dark'] *) { --lq-body: rgba(255, 255, 255, 0.5); --lq-rim: #fff; --lq-rim-2: rgba(0, 0, 0, 0.08); box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.35), inset 0 0 16px -6px #fff; }
+  :root:not([data-theme='dark']) .lq-panel:not([data-theme='dark'] *, [data-theme='dark']) { --lq-body: rgba(255, 255, 255, 0.8); --lq-rim: #fff; --lq-rim-2: rgba(0, 0, 0, 0.08); }
+  :root[data-lens] .lq { --lq-blur: 5px; -webkit-backdrop-filter: url(#lq-lens) blur(var(--lq-blur)) saturate(1.7) brightness(1.06); backdrop-filter: url(#lq-lens) blur(var(--lq-blur)) saturate(1.7) brightness(1.06); }
+
+  /* The call's floating controls. Six fit the narrowest phone (320 px) without scrolling. */
+  .call-screen { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  .call-dock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.15rem, 1.4vw, 0.75rem);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    flex: none;
+    padding: 0.5rem clamp(0.5rem, 2.4vw, 0.9rem) 0.4rem;
+    border-radius: 30px;
+  }
+  .call-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: clamp(2.75rem, 13.2vw, 3.4rem); flex: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+  .call-btn-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(2.6rem, 11.8vw, 3rem);
+    height: clamp(2.6rem, 11.8vw, 3rem);
+    border-radius: 999px;
+    background: radial-gradient(90% 70% at 30% 8%, rgba(255, 255, 255, 0.28), transparent 60%), rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -6px 12px -8px rgba(255, 255, 255, 0.25);
+    transition: transform 0.45s var(--ease-spring), background-color 0.25s var(--ease-standard), box-shadow 0.25s var(--ease-standard), color 0.2s;
+  }
+  .call-btn-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.65rem; line-height: 1.2; letter-spacing: 0; color: rgba(255, 255, 255, 0.72); }
+  .call-btn:active .call-btn-face { transform: scale(0.88); transition-duration: 0.08s; }
+  @media (hover: hover) { .call-btn:hover .call-btn-face { transform: translateY(-2px); background-color: rgba(255, 255, 255, 0.17); } }
+  .call-btn.is-on .call-btn-face { color: #000; background: radial-gradient(90% 70% at 30% 8%, rgba(255, 255, 255, 0.75), transparent 60%), var(--neon); box-shadow: 0 0 22px -6px var(--neon), inset 0 1px 1px rgba(255, 255, 255, 0.7); }
+  .call-btn.is-hand .call-btn-face { background: radial-gradient(90% 70% at 30% 8%, rgba(255, 255, 255, 0.75), transparent 60%), var(--warning); box-shadow: 0 0 22px -6px var(--warning), inset 0 1px 1px rgba(255, 255, 255, 0.7); }
+  .call-btn.is-off .call-btn-face, .call-btn.is-danger .call-btn-face { background: radial-gradient(90% 70% at 30% 8%, rgba(255, 255, 255, 0.4), transparent 60%), #e5484d; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45); }
+  .call-btn.is-danger .call-btn-face { box-shadow: 0 0 22px -8px #ff4d4d, inset 0 1px 1px rgba(255, 255, 255, 0.45); }
+  @media (min-width: 640px) {
+    .call-btn { width: auto; }
+    .call-btn-name { display: none; }
+    .call-btn.is-wide .call-btn-face { width: 4.2rem; }
+    .call-dock { padding: 0.5rem 0.75rem; }
+  }
+  .call-sheet { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); animation: sheet-up 0.42s var(--ease-out) both; }
   .shell .card {
     border-radius: 20px;
     background: linear-gradient(180deg, color-mix(in srgb, var(--text) 5.5%, transparent), color-mix(in srgb, var(--text) 2%, transparent));
@@ -595,6 +680,7 @@
 @keyframes pulse-dot { 50% { opacity: 0.35; } }
 @keyframes bar-rise { from { transform: scaleY(0); } }
 @keyframes donut-draw { from { stroke-dasharray: 0 var(--circ); } }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0; } }
 @keyframes fx-sweep { from { --fx-sweep: 140%; } to { --fx-sweep: -40%; } }
 @keyframes fx-ripple { from { transform: scale(0.4); opacity: 1; } to { transform: scale(26); opacity: 0; } }
 @keyframes arrow-go { 0% { translate: 0 0; opacity: 1; } 42% { translate: 12px 0; opacity: 0; } 43% { translate: -12px 0; opacity: 0; } 100% { translate: 2px 0; opacity: 1; } }

@@ -1,21 +1,27 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { appOnlyState } from './auth/app-only';
 import { Public } from './auth/context';
 import { env } from './core/env';
 import { MediaService } from './core/media.service';
+import { SettingsService } from './core/platform.services';
 import { PrismaService } from './core/prisma.service';
 import { PaymentsService } from './payments/payments.service';
 
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService, private readonly payments: PaymentsService, private readonly media: MediaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly payments: PaymentsService, private readonly media: MediaService, private readonly settings: SettingsService) {}
 
   /** What the interface needs to label honestly: demo data, simulated money, the AI adapter. */
   @Public() @Get('meta')
   async meta() {
-    const demo = await this.prisma.db.platformSetting.findUnique({ where: { key: 'platform.demoData' } });
+    const [demo, appOnly] = await Promise.all([
+      this.prisma.db.platformSetting.findUnique({ where: { key: 'platform.demoData' } }), appOnlyState(this.settings),
+    ]);
     return {
+      /** Which features only the FAITH apps may use now, so pages can say so instead of failing. */
+      appOnly,
       demoData: demo?.value === true,
       mockPayments: this.payments.active().name === 'mock',
       publicDemo: env.PUBLIC_DEMO,

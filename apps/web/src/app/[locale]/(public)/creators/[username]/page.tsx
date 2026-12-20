@@ -17,7 +17,7 @@ type Trust = { verifiedSales: number; verifiedPurchases: number; reviewsReceived
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  return recordMetadata<View>(`/creators/${username}`, (c) => ({ title: c.displayName, description: c.creator.headline || c.bio }));
+  return recordMetadata<View>(`/creators/${username}`, `/creators/${username}`, (c) => ({ title: c.displayName, description: c.creator.headline || c.bio }));
 }
 
 export default async function CreatorPage({ params }: { params: Promise<{ username: string }> }) {

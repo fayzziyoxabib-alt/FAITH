@@ -47,24 +47,13 @@ export class SellerService {
     return product;
   }
 
-  private async storeIds(userId: string) {
-    const orgs = await this.prisma.db.organizationMember.findMany({
-      where: { userId, role: { in: ['OWNER', 'ADMIN', 'MANAGER'] } },
-      select: { orgId: true },
-    });
-    const stores = await this.prisma.db.store.findMany({
-      where: { OR: [{ ownerId: userId }, { orgId: { in: orgs.map((o) => o.orgId) } }] },
-      select: { id: true },
-    });
-    return stores.map((s) => s.id);
-  }
-
+  /** Stores a person runs: their own, and those of organizations where they are more than a member. */
   myStores(userId: string) {
-    return this.storeIds(userId).then((ids) => this.prisma.db.store.findMany({
-      where: { id: { in: ids } },
+    return this.prisma.db.store.findMany({
+      where: { OR: [{ ownerId: userId }, { org: { members: { some: { userId, role: { in: ['OWNER', 'ADMIN', 'MANAGER'] } } } } }] },
       include: { _count: { select: { products: true } } },
       orderBy: { createdAt: 'asc' },
-    }));
+    });
   }
 
   async createStore(userId: string, body: z.infer<typeof storeBody>) {
@@ -360,10 +349,25 @@ export class SellerService {
 
   async analytics(storeId: string, userId: string) {
     const store = await this.ownedStore(storeId, userId);
-    const orders = await this.prisma.db.sellerOrder.findMany({
-      where: { storeId, status: { in: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] } },
-      select: { netMinor: true, sellerNetMinor: true, refundedMinor: true, commissionMinor: true, commissionReversedMinor: true, order: { select: { buyerId: true, paidAt: true, currency: true } } },
-    });
+    const [orders, series, products, views] = await Promise.all([
+      this.prisma.db.sellerOrder.findMany({
+        where: { storeId, status: { in: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] } },
+        select: { netMinor: true, refundedMinor: true, commissionMinor: true, commissionReversedMinor: true, order: { select: { buyerId: true } } },
+      }),
+      this.prisma.db.$queryRaw<{ day: Date; revenue: bigint; orders: bigint }[]>`
+        SELECT date_trunc('day', o."paidAt") AS day, SUM(so."netMinor" - so."refundedMinor")::bigint AS revenue, COUNT(*)::bigint AS orders
+        FROM "SellerOrder" so JOIN "Order" o ON o."id" = so."orderId"
+        WHERE so."storeId" = ${storeId} AND so."status" IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+          AND o."paidAt" >= now() - interval '30 days'
+        GROUP BY day ORDER BY day`,
+      this.prisma.db.product.findMany({
+        where: { storeId },
+        orderBy: { salesCount: 'desc' },
+        take: 8,
+        select: { id: true, title: true, salesCount: true, viewCount: true, ratingCount: true, ratingSum: true },
+      }),
+      this.prisma.db.product.aggregate({ where: { storeId }, _sum: { viewCount: true } }),
+    ]);
     const sum = (f: (o: (typeof orders)[number]) => bigint) => orders.reduce((a, o) => a + f(o), 0n);
     const gross = sum((o) => o.netMinor);
     const refunded = sum((o) => o.refundedMinor);
@@ -371,21 +375,6 @@ export class SellerService {
     const buyers = new Map<string, number>();
     for (const o of orders) buyers.set(o.order.buyerId, (buyers.get(o.order.buyerId) ?? 0) + 1);
     const repeat = [...buyers.values()].filter((n) => n > 1).length;
-
-    const series = await this.prisma.db.$queryRaw<{ day: Date; revenue: bigint; orders: bigint }[]>`
-      SELECT date_trunc('day', o."paidAt") AS day, SUM(so."netMinor" - so."refundedMinor")::bigint AS revenue, COUNT(*)::bigint AS orders
-      FROM "SellerOrder" so JOIN "Order" o ON o."id" = so."orderId"
-      WHERE so."storeId" = ${storeId} AND so."status" IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
-        AND o."paidAt" >= now() - interval '30 days'
-      GROUP BY day ORDER BY day`;
-
-    const products = await this.prisma.db.product.findMany({
-      where: { storeId },
-      orderBy: { salesCount: 'desc' },
-      take: 8,
-      select: { id: true, title: true, salesCount: true, viewCount: true, ratingCount: true, ratingSum: true },
-    });
-    const views = await this.prisma.db.product.aggregate({ where: { storeId }, _sum: { viewCount: true } });
     const viewTotal = views._sum.viewCount ?? 0;
 
     return {

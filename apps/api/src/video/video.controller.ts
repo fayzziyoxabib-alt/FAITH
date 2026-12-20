@@ -4,6 +4,7 @@ import { pageQuery, videoBody, videoCommentBody, videoCommentPinBody, videoUpdat
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { AppOnly } from '../auth/app-only';
 import { StorageService } from '../core/adapters';
 import { forbidden } from '../core/errors';
 import { RateLimit } from '../core/rate-limit';
@@ -12,6 +13,9 @@ import { QEnum, QText, ZBody, ZQuery } from '../core/zod';
 import { VideoCommentsService } from './comments.service';
 import { VideoService } from './video.service';
 
+/** Moderators watch what people report, paid or not. */
+const staff = (a?: AuthContext) => !!a?.permissions.has('admin.marketplace.moderate');
+const maySell = (a: AuthContext) => a.permissions.has('product.manage');
 const moderateBody = z.object({ status: z.enum(['VISIBLE', 'HIDDEN', 'REMOVED']) });
 
 @ApiTags('video')
@@ -29,21 +33,21 @@ export class VideoController {
     return this.videos.mine(a.user.id);
   }
 
-  @Post('videos') @RateLimit(20, 86_400)
+  @Post('videos') @AppOnly() @RateLimit(20, 86_400)
   create(@Auth() a: AuthContext, @ZBody(videoBody) b: z.infer<typeof videoBody>) {
-    return this.videos.create(a.user.id, b);
+    return this.videos.create(a.user.id, b, maySell(a));
   }
 
   @Public() @Get('videos/:id')
   get(@Param('id') id: string, @OptionalAuth() a?: AuthContext) {
-    return this.videos.get(id, a?.user.id);
+    return this.videos.get(id, a?.user.id, staff(a));
   }
 
   /** In slices, to the browser's own player only, like lesson video. */
-  @Public() @Get('videos/:id/stream') @RateLimit(600, 60)
+  @Public() @Get('videos/:id/stream') @AppOnly() @RateLimit(600, 60)
   async stream(@Param('id') id: string, @OptionalAuth() a: AuthContext | undefined, @Req() req: Request, @Res() res: Response) {
     if (!isPlayerRequest(req.headers)) throw forbidden('PROTECTED_VIDEO');
-    const key = await this.videos.streamKey(id, a?.user.id);
+    const key = await this.videos.streamKey(id, a?.user.id, staff(a));
     return pipeVideo(this.storage, key, req, res, 'VIDEO_NOT_FOUND');
   }
 
@@ -77,7 +81,7 @@ export class VideoController {
 
   @Patch('videos/:id')
   update(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(videoUpdateBody) b: z.infer<typeof videoUpdateBody>) {
-    return this.videos.update(id, a.user.id, b);
+    return this.videos.update(id, a.user.id, b, maySell(a));
   }
 
   @Delete('videos/:id')

@@ -16,8 +16,8 @@ export async function ProductCardView({ product: p, sponsored }: { product: Prod
     <Link href={`/marketplace/${p.slug}`} className="card hover-depth group flex flex-col overflow-hidden" data-testid="product-card">
       <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
         {p.coverKey
-          ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className="object-cover" />
-          : <Cover seed={p.slug} />}
+          ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} title={p.title} kind={p.type} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className="object-cover" />
+          : <Cover seed={p.slug} title={p.title} kind={p.type} />}
         {sponsored && <span className="absolute start-2 top-2"><Badge tone="warning" className="bg-surface!">{t('common.sponsored')}</Badge></span>}
       </div>
       <div className="flex flex-1 flex-col p-4">

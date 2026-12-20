@@ -50,6 +50,8 @@ const env = {
   ANTHROPIC_API_KEY: '',
   DRM_PROVIDER: 'fake',
   MEDIA_PROVIDER: 'fake',
+  // Tests talk to the API as browsers do; the ones about the app gate switch it on themselves.
+  APP_GATE: 'off',
   LIVEKIT_API_SECRET: '',
   VDOCIPHER_API_SECRET: '',
   REDIS_URL: '',

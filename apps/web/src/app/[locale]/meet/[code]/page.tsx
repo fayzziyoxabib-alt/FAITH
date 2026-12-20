@@ -1,3 +1,4 @@
+import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { MeetingApp, type MeetingInfo } from '@/components/live/meeting';
 import { api, getMe, publicApi } from '@/lib/api';
@@ -14,6 +15,7 @@ export default async function MeetPage({ params }: { params: Promise<{ code: str
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  if (await needsApp(me, 'meetings')) return <main className="grid min-h-svh place-items-center p-4"><AppWall next={`/meet/${code}`} /></main>;
   return (
     <IntlScope ns={['live']}>
       <MeetingApp meeting={info} me={me ? { id: me.id, name: me.profile?.displayName ?? me.email } : null} />

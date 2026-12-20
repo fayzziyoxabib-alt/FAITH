@@ -348,6 +348,31 @@ ilovaning yangi versiyasi kerak. API bitta nusxada ishlaydi; bir nechta nusxa uc
 
 ---
 
+### 3.20. FAITH v2: ega akkaunti, kampusga ulanish, yozuvlar, pullik video (yangi, 20-dekabr)
+`v1` git belgisi oldingi holatni (ffe9543) saqlaydi, shuning uchun ikkisini solishtirish mumkin.
+
+- **Ariza turga qarab o'zgaradi.** Yangi turlar: *Onlayn maktab yoki kurs* va *Yakka ustoz*. Har tur o'z
+  savollari va hujjatlarini so'raydi (`ORG_APPLICATION`, `packages/config`): yakka ustozga pasport va selfi
+  yetadi, universitetdan litsenziya, STIR va talabalar soni so'raladi. Server ham shu ro'yxat bilan tekshiradi.
+- **Kampusga ulanish:** ariza → FAITH tekshiradi → to'lov → maxsus havola (`/access/…`) va admin ilovasi →
+  24 soat ichida login. Narxni asoschi har tur uchun o'zi qo'yadi (Admin → Kampuslar); narx qo'yilmagan
+  turdan to'lov so'ralmaydi. Oldin tasdiqlangan kampuslar to'lovsiz ishlayveradi.
+- **Ega (asoschi):** hamma ruxsat va ish joylari ochiq, Pro shart emas, istalgan kampusni egasidek boshqaradi.
+  Admin → **Akkauntlar**: support, call-markaz, jamoa va kampuslarga login va parol yaratadi. Faqat unda bor.
+- **FAITH Admin** — alohida Windows ilovasi (`npm run dist:admin`, FAITH-Desktop). Kim kirsa, o'z ishiga tushadi.
+- **Efir va dars yozuvi:** kampus ustozi darsi va har bir efir yoziladi, hammaga "Yozilmoqda" ko'rinadi.
+  Rektor va ustoz maxsus havoladan ko'radi. 48 soatdan keyin fayl, yozuv, efir, chat va uchrashuv bazadan
+  butunlay o'chadi.
+- **Pullik video:** joylashda "pullikmi yoki bepul?" so'raladi. Pullik bo'lsa avval to'lov, keyin ko'rish.
+- **Faqat ilovada:** video, chat va efir brauzerda yopiladi; asoschi buni Admin → Sozlamalar'da yoqib-o'chiradi.
+  Havolali uchrashuvlar alohida tugma bilan, sukut bo'yicha ochiq (iPhone ilovasi hali yo'q).
+- **Xaridorda galochka yo'q.** Galochka faqat sotuvchi, ustoz, yaratuvchi, brend, dasturchi va mutaxassislarda.
+- **Telefon:** qo'ng'iroq paneli 6 ta nomli tugma va "Yana" oynasi; studiya sarlavhasi, savat va pullik video
+  ekranlari tuzatildi. **Liquid glass:** panellar va tugmalarda yorug' chekka, Chromium'da chekka sinishi.
+- **Moodle:** talabalar ro'yxati Moodle'ning CSV faylidan olinadi.
+
+Bozor tahlili va SMM rejasi: [docs/MARKET.md](docs/MARKET.md).
+
 ## 4. Nima haqiqiy, nima hali simulyatsiya
 
 Bu bo'lim muhim: 4-dekabrdan platforma haqiqiy pulni **FAITH kartasiga o'tkazma** va **FAITH kripto hamyoni (TON)** orqali qabul
@@ -548,10 +573,19 @@ Bepul Render serveri 15 daqiqa ishlatilmasa uxlaydi. 16-noyabrdan u uxlamaydi: A
 - **Global resurs** — 8 til va valyutalar tayyor; keyingi qadam: xalqaro karta to'lovi va
   Osiyo bo'ylab kengayish (3-bosqich).
 
+### v2 dan keyingi ishlar (20-dekabr)
+- [ ] Yozib olishni jonli LiveKit bilan sinash. Bepul tarifda oyiga **60 daqiqa** yozuv bor, keyin yangi
+      yozuv boshlanmaydi. Har kuni dars bo'lsa, pullik tarif kerak (narx: daqiqasiga $0.02).
+- [ ] Google Play: yangi shaxsiy akkauntda 12 kishi bilan 14 kunlik yopiq sinov. Fayl tayyor
+      (`npm run aab`, FAITH-Mobile). Ilova ichidagi raqamli xarid uchun do'kon to'lovi masalasini hal qilish.
+- [ ] iOS va macOS: Mac, Xcode va Apple Developer hisobi kerak.
+- [ ] Moodle bilan to'liq ulanish (LTI 1.3): bitta kirish va baholarni qaytarish. Birinchi haqiqiy kampus bilan.
+- [ ] Kampus to'lovini oylik yoki yillik qilish (hozir bir martalik).
+
 ### 0-bosqich — Barqarorlik (eng zarur, 1–2 hafta)
 Maqsad: jonli sayt hech narsani yo'qotmasin va o'zini o'zi kuzatsin.
 
-- [ ] Bazani Neon'ga ko'chirish (9-dekabrdan oldin) va Neon parolini almashtirish.
+- [x] Baza Supabase'da (Irlandiya), 8-dekabr zaxirasidan tiklangan (19-dekabr).
 - [x] Fayllar uchun doimiy saqlash: Cloudflare R2 (`faith-files`).
 - [~] Haqiqiy email yuborish: kod tayyor (17-noyabr). **Sizdan:** Resend akkaunti → Render'da
       `SMTP_URL` (`smtps://resend:API_KALIT@smtp.resend.com:465`), `EMAIL_FROM`; eski

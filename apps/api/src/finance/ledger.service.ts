@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { LedgerAccountType } from '@faith/database';
+import type { LedgerAccountType, Prisma } from '@faith/database';
 import { PrismaService, Tx } from '../core/prisma.service';
 
 export type AccountRef = { key: string; type: LedgerAccountType; ownerType: string; ownerId?: string };
@@ -61,20 +61,19 @@ export class LedgerService {
         memo: input.memo, refType: input.refType, refId: input.refId,
       },
     });
-    const entries = async (legs: Leg[], direction: 'DEBIT' | 'CREDIT') => {
-      for (const leg of legs) {
-        const account = await tx.ledgerAccount.upsert({
-          where: { key: leg.account.key },
-          update: {},
-          create: { ...leg.account, currency: input.currency },
-        });
-        await tx.ledgerEntry.create({
-          data: { transactionId: transaction.id, accountId: account.id, direction, amountMinor: leg.amountMinor },
-        });
-      }
-    };
-    await entries(debit, 'DEBIT');
-    await entries(credit, 'CREDIT');
+    // Three queries however many legs there are. Accounts go in one fixed order, so two payments
+    // that open the same new accounts at the same moment wait for each other instead of deadlocking.
+    const refs = new Map([...debit, ...credit].map((l) => [l.account.key, l.account]));
+    const keys = [...refs.keys()].sort();
+    const existing = await tx.ledgerAccount.findMany({ where: { key: { in: keys } }, select: { id: true, key: true } });
+    const ids = new Map(existing.map((a) => [a.key, a.id]));
+    const absent = keys.filter((k) => !ids.has(k));
+    if (absent.length) {
+      await tx.ledgerAccount.createMany({ data: absent.map((k) => ({ ...refs.get(k)!, currency: input.currency })), skipDuplicates: true });
+      for (const a of await tx.ledgerAccount.findMany({ where: { key: { in: absent } }, select: { id: true, key: true } })) ids.set(a.key, a.id);
+    }
+    const entry = (direction: 'DEBIT' | 'CREDIT') => (l: Leg) => ({ transactionId: transaction.id, accountId: ids.get(l.account.key)!, direction, amountMinor: l.amountMinor });
+    await tx.ledgerEntry.createMany({ data: [...debit.map(entry('DEBIT')), ...credit.map(entry('CREDIT'))] });
     return transaction;
   }
 
@@ -100,10 +99,20 @@ export class LedgerService {
   /** All balances a user or store holds, for earnings pages and payouts. */
   async balancesFor(ownerType: string, ownerIds: string[]) {
     if (ownerIds.length === 0) return [];
-    const accounts = await this.prisma.db.ledgerAccount.findMany({ where: { ownerType, ownerId: { in: ownerIds } } });
-    return Promise.all(accounts.map(async (a) => ({
-      key: a.key, ownerId: a.ownerId, currency: a.currency, balanceMinor: await this.balanceOf(a.id, a.type),
-    })));
+    return this.balancesWhere({ ownerType, ownerId: { in: ownerIds } });
+  }
+
+  /** Balances of every account that matches, added up by the database in one query. */
+  async balancesWhere(where: Prisma.LedgerAccountWhereInput) {
+    const [accounts, sums] = await Promise.all([
+      this.prisma.db.ledgerAccount.findMany({ where, orderBy: { key: 'asc' } }),
+      this.prisma.db.ledgerEntry.groupBy({ by: ['accountId', 'direction'], where: { account: where }, _sum: { amountMinor: true } }),
+    ]);
+    const sum = new Map(sums.map((s) => [`${s.accountId}:${s.direction}`, s._sum.amountMinor ?? 0n]));
+    return accounts.map((a) => {
+      const net = (sum.get(`${a.id}:DEBIT`) ?? 0n) - (sum.get(`${a.id}:CREDIT`) ?? 0n);
+      return { key: a.key, ownerId: a.ownerId, currency: a.currency, balanceMinor: a.type === 'ASSET' || a.type === 'EXPENSE' ? net : -net };
+    });
   }
 
   /** Trial balance per currency. Debits equal credits, or something is badly wrong. */

@@ -11,7 +11,7 @@ import { LIVE_REACTIONS } from '@faith/config';
 import { Hand, Loader2, Lock, LogIn, Maximize2, Radio, SendHorizontal, Trash2, Users, Volume2, VolumeX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MediaToggles, mediaError, Reactions, roomOptions, Stage, StartAudioBanner, type Floating } from './call';
+import { MediaToggles, mediaError, Reactions, RecordingBadge, roomOptions, Stage, StartAudioBanner, type Floating } from './call';
 import { RichText } from './space/chat-view';
 
 export type StreamDetail = {
@@ -141,8 +141,8 @@ export function LiveBadge({ viewers }: { viewers?: number }) {
   const t = useTranslations();
   return (
     <span className="flex items-center gap-2">
-      <span className="flex items-center gap-1.5 rounded-md bg-[#ff3b3b] px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase"><span className="size-1.5 rounded-full bg-white" />{t('live.common.live')}</span>
-      {viewers !== undefined && <span className="flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white"><Users size={12} />{t('live.common.viewers', { count: viewers })}</span>}
+      <span className="flex items-center gap-1.5 rounded-md whitespace-nowrap bg-[#ff3b3b] px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase"><span className="size-1.5 rounded-full bg-white" />{t('live.common.live')}</span>
+      {viewers !== undefined && <span className="flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-xs whitespace-nowrap text-white" title={t('live.common.viewers', { count: viewers })}><Users size={12} className="shrink-0" /><span className="sm:hidden">{viewers}</span><span className="max-sm:hidden">{t('live.common.viewers', { count: viewers })}</span></span>}
     </span>
   );
 }
@@ -244,11 +244,12 @@ export function BroadcastViewer({ stream, me, watermark, locale }: {
           >
             <RoomAudioRenderer volume={volume} />
             <StartAudioBanner />
+            <RecordingBadge className="absolute start-3 bottom-3 z-20" />
             <div className="absolute inset-0 p-1">
               <Stage hands={{}} hideLocal={!pass.onStage} empty={<div className="grid size-full place-items-center"><Loader2 className="animate-spin text-subtle" /></div>} />
             </div>
             {pass.onStage && (
-              <div className="absolute inset-x-0 bottom-3 z-30 flex items-center justify-center gap-2">
+              <div className="absolute inset-x-0 bottom-2 z-30 flex items-center justify-center gap-2 px-2">
                 <MediaToggles />
                 <button onClick={() => void leaveStage()} className="rounded-full bg-[#e5484d] px-4 py-2.5 text-sm font-medium text-white">{t('live.stream.leaveStage')}</button>
               </div>
@@ -279,12 +280,14 @@ export function BroadcastViewer({ stream, me, watermark, locale }: {
       </div>
 
       {status === 'LIVE' && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {LIVE_REACTIONS.slice(0, 8).map((e) => (
-            <button key={e} onClick={() => react(e)} aria-label={e} className="grid size-10 place-items-center rounded-xl border border-line bg-surface-2/60 text-xl transition hover:scale-110 active:scale-95">{e}</button>
-          ))}
+        <div className="lq mt-3 flex flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center">
+          <div className="grid flex-1 grid-cols-8 gap-1 sm:flex sm:flex-none">
+            {LIVE_REACTIONS.slice(0, 8).map((e) => (
+              <button key={e} onClick={() => react(e)} aria-label={e} className="grid h-10 place-items-center rounded-2xl text-xl transition hover:scale-110 hover:bg-white/8 active:scale-90 sm:w-10">{e}</button>
+            ))}
+          </div>
           {me && !pass?.onStage && (
-            <button onClick={toggleHand} className={cx(buttonClass(hand ? 'primary' : 'secondary', 'sm'), 'ms-auto')}>
+            <button onClick={toggleHand} className={cx(buttonClass(hand ? 'primary' : 'secondary', 'md'), 'sm:ms-auto')}>
               <Hand size={15} />{hand ? t('live.stream.handRaised') : t('live.stream.raiseHand')}
             </button>
           )}

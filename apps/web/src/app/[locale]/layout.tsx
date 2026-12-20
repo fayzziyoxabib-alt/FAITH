@@ -5,19 +5,20 @@ import '@fontsource-variable/alexandria/index.css';
 import '@fontsource-variable/google-sans-flex/opsz.css';
 import '../globals.css';
 import { NavProgress, PointerFx } from '@/components/motion/fx';
+import { LiquidLens } from '@/components/motion/liquid-lens';
 import { Toaster } from '@/components/ui/client';
 import { SupportWidget } from '@/components/support/widget';
 import { routing } from '@/i18n/routing';
 import { RTL_LOCALES, Locale } from '@faith/config';
 import type { Metadata, Viewport } from 'next';
 import { CurrencyProvider } from '@/components/money/currency';
+import { SHARE_IMAGE } from '@/lib/meta';
+import { SITE } from '@/lib/site';
 import { getDisplayCurrency, getRates } from '@/lib/currency';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -27,9 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `FAITH: ${t('brand.philosophy')}`, template: '%s · FAITH' },
     description: t('brand.vision'),
     icons: { icon: '/icons/favicon-32.png', apple: '/icons/apple-touch-icon.png' },
-    alternates: {
-      languages: Object.fromEntries(routing.locales.map((l) => [l, l === routing.defaultLocale ? '/' : `/${l}`])),
-    },
+    // Each page's other languages are announced by the middleware in the Link header.
+    openGraph: { siteName: 'FAITH', type: 'website', images: [SHARE_IMAGE] },
+    twitter: { card: 'summary_large_image', images: [SHARE_IMAGE.url] },
   };
 }
 
@@ -62,6 +63,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider messages={clientMessages}>
           <Suspense fallback={null}><NavProgress /></Suspense>
           <PointerFx />
+          <LiquidLens />
           <CurrencyProvider display={display} rates={rates?.rates ?? {}} asOf={rates?.asOf ?? null}>{children}</CurrencyProvider>
           <Toaster />
           <SupportWidget />

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { FaithMark } from '@/components/ui/logo';
 import { buttonClass, Card } from '@/components/ui/primitives';
 import { DESKTOP } from '@/lib/desktop';
@@ -7,7 +8,7 @@ import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('download.title'), description: t('download.body') };
+  return pageMetadata('/download', t('download.title'), t('download.body'));
 }
 
 export default async function DownloadPage() {

@@ -6,6 +6,7 @@ import { money } from '@/lib/format';
 import { ShieldCheck } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { AppIcon } from '@/components/ui/app-icon';
 import { recordMetadata } from '@/lib/meta';
 
 type View = {
@@ -18,7 +19,7 @@ type View = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<View>(`/apps/${slug}`, (a) => ({ title: a.name, description: a.tagline }));
+  return recordMetadata<View>(`/apps/${slug}`, `/apps/${slug}`, (a) => ({ title: a.name, description: a.tagline }));
 }
 
 export default async function AppPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,8 +35,13 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('apps.title'), href: '/apps' }, { label: a.name }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div className="min-w-0">
-          <h1 className="tracking-display text-3xl font-semibold">{a.name}</h1>
-          <p className="mt-1.5 text-muted">{a.tagline}</p>
+          <div className="flex items-center gap-4">
+            <AppIcon name={a.name} category={a.category} size="lg" />
+            <div className="min-w-0">
+              <h1 className="tracking-display text-3xl font-semibold">{a.name}</h1>
+              <p className="mt-1.5 text-muted">{a.tagline}</p>
+            </div>
+          </div>
           <div className="mt-3 flex gap-1.5"><Badge>{t(`apps.categories.${a.category}`)}</Badge>{a.latest && <Badge>{a.latest.version}</Badge>}</div>
           <p className="mt-6 leading-relaxed text-muted">{a.description}</p>
           {a.reviews.length > 0 && (

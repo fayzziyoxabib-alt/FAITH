@@ -5,7 +5,7 @@
  * converted to transparency. Regenerate with `pnpm brand:assets`.
  */
 import sharp from 'sharp';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -97,4 +97,34 @@ await icon(180, 0.2, 'apple-touch-icon.png');
 await icon(192, 0.2, 'icon-192.png');
 await icon(512, 0.2, 'icon-512.png');
 await icon(512, 0.28, 'icon-maskable-512.png');
+
+// /favicon.ico, which browsers and search engines ask for by name: the 32px PNG in an ICO wrapper.
+const png = await sharp(join(icons, 'favicon-32.png')).toBuffer();
+const ico = Buffer.alloc(22);
+ico.writeUInt16LE(1, 2);
+ico.writeUInt16LE(1, 4);
+ico.writeUInt8(32, 6);
+ico.writeUInt8(32, 7);
+ico.writeUInt16LE(1, 10);
+ico.writeUInt16LE(32, 12);
+ico.writeUInt32LE(png.length, 14);
+ico.writeUInt32LE(22, 18);
+writeFileSync(join(root, 'apps/web/public/favicon.ico'), Buffer.concat([ico, png]));
+
+// The picture shown when a link to FAITH is shared. No words but the name, so it suits every language.
+const shareMark = await sharp(join(out, 'faith-mark-white.png')).resize({ height: 210 }).toBuffer();
+const shareWord = await sharp(join(out, 'faith-wordmark-white.png')).resize({ width: 430 }).toBuffer();
+const [markBox, wordBox] = await Promise.all([sharp(shareMark).metadata(), sharp(shareWord).metadata()]);
+const light = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <defs>
+    <radialGradient id="a" cx="0.82" cy="1.02" r="0.75"><stop offset="0" stop-color="#00FF66" stop-opacity="0.62"/><stop offset="0.4" stop-color="#00A844" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="0.1" cy="0" r="0.6"><stop offset="0" stop-color="#00FF66" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <pattern id="d" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#fff" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#000"/><rect width="1200" height="630" fill="url(#d)"/><rect width="1200" height="630" fill="url(#a)"/><rect width="1200" height="630" fill="url(#b)"/>
+</svg>`);
+await sharp(light).composite([
+  { input: shareMark, left: Math.round((1200 - markBox.width) / 2), top: 150 },
+  { input: shareWord, left: Math.round((1200 - wordBox.width) / 2), top: 418 },
+]).png({ compressionLevel: 9 }).toFile(join(out, 'share.png'));
 console.log('done');

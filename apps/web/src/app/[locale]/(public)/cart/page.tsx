@@ -21,17 +21,17 @@ export default async function CartPage() {
       {cart.items.length === 0 ? (
         <EmptyState title={t('cart.emptyTitle')} description={t('cart.emptyBody')} action={<LinkButton href="/marketplace">{t('cart.browse')}</LinkButton>} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_21rem] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_21rem] lg:items-start">
           <ul className="space-y-2.5">
             {cart.items.map((i) => (
-              <li key={i.id} className="card flex items-center gap-3 p-3" data-testid="cart-item">
-                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-sm"><Cover seed={i.product.slug} /></div>
-                <div className="min-w-0 flex-1">
+              <li key={i.id} className="card flex flex-wrap items-center gap-x-3 gap-y-1 p-3" data-testid="cart-item">
+                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-sm"><Cover seed={i.product.slug} title={i.product.title} kind={i.product.type} /></div>
+                <div className="min-w-0 flex-1 basis-32">
                   <Link href={`/marketplace/${i.product.slug}`} className="block truncate text-sm font-medium hover:underline">{i.product.title}</Link>
                   <p className="truncate text-xs text-muted">{i.product.store.name} · {i.variantName}{i.quantity > 1 ? ` × ${i.quantity}` : ''}</p>
                   {!i.available && <p className="text-xs text-negative">{t('cart.unavailable')}</p>}
                 </div>
-                <span className="text-end text-sm font-semibold tabular-nums">{money(BigInt(i.unitPriceMinor) * BigInt(i.quantity), i.product.currency, locale)}<Approx minor={(BigInt(i.unitPriceMinor) * BigInt(i.quantity)).toString()} currency={i.product.currency} /></span>
+                <span className="ms-auto text-end text-sm font-semibold tabular-nums">{money(BigInt(i.unitPriceMinor) * BigInt(i.quantity), i.product.currency, locale)}<Approx minor={(BigInt(i.unitPriceMinor) * BigInt(i.quantity)).toString()} currency={i.product.currency} /></span>
                 <ActionButton endpoint={`/cart/items/${i.id}`} method="DELETE" label={t('common.remove')} variant="ghost" />
               </li>
             ))}

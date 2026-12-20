@@ -61,8 +61,8 @@ test.describe('three.js', () => {
     const backdrop = page.locator('canvas').first();
     await expect(backdrop.locator('xpath=ancestor::*[@aria-hidden="true"][1]')).toHaveCount(1);
     expect(await backdrop.evaluate((c) => getComputedStyle(c.parentElement!).pointerEvents)).toBe('none');
-    await page.getByLabel('Email', { exact: true }).fill('someone@example.com');
-    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('someone@example.com');
+    await page.getByLabel('Email or username').fill('someone@example.com');
+    await expect(page.getByLabel('Email or username')).toHaveValue('someone@example.com');
   });
 
   test('sign-in works without WebGL', async ({ page }) => {

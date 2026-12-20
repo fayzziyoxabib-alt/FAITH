@@ -33,6 +33,19 @@ Migration `20261107000100_hardening` adds triggers that do not depend on applica
 - Every ledger transaction must balance (debits equal credits) when it commits.
 - Every entry in a transaction must use the transaction's currency.
 
+## Distance to the database
+
+The live API is in Frankfurt and its database in Ireland, so every separate query costs about 23 ms
+on top of its own work. What matters is how many queries wait for each other:
+
+- `relationJoins` (schema.prisma) turns an `include` or nested `select` into one SQL query. Without
+  it, checking a session alone took seven queries in a row.
+- Independent queries of one request go into one `Promise.all`.
+- Sums over many rows are one `groupBy`, never a query per row (`LedgerService.balancesWhere`).
+- Ledger legs, and the accounts they open, are written in batches.
+
+Every response carries `Server-Timing: app;dur=...`, the time the API itself spent.
+
 ## Main groups of tables
 
 | Area | Tables |

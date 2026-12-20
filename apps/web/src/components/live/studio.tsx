@@ -9,7 +9,7 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
 import { ArrowLeft, Check, Copy, Eye, EyeOff, Hand, Link2, Loader2, Radio, Square, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DisconnectReason, MediaToggles, mediaError, ReconnectingBanner, Reactions, roomOptions, Stage } from './call';
+import { DisconnectReason, MediaToggles, mediaError, ReconnectingBanner, RecordingBadge, Reactions, roomOptions, Stage } from './call';
 import { NoMedia } from './meeting';
 import { LiveBadge, StreamChat, useFloating, type StreamDetail } from './stream';
 
@@ -167,7 +167,7 @@ export function StudioApp({ stream }: { stream: StreamDetail }) {
 
   const handList = Object.entries(hands);
   return (
-    <div className="flex h-svh flex-col bg-black text-white">
+    <div className="call-screen flex h-dvh flex-col bg-black text-white" data-theme="dark">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-3 sm:px-4">
         <Link href="/app/creator/live" aria-label={t('live.common.back')} className="rounded-md p-1.5 text-subtle hover:text-ink"><ArrowLeft size={18} className="flip-rtl" /></Link>
         <div className="min-w-0 flex-1">
@@ -176,12 +176,12 @@ export function StudioApp({ stream }: { stream: StreamDetail }) {
             {status === 'LIVE' ? <><LiveBadge viewers={viewers} /><Elapsed since={startedAt} /></> : t('live.stream.preview')}
           </p>
         </div>
-        <button onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/live/${stream.id}`).then(() => toast.success(t('live.common.copied')))} className={cx(buttonClass('ghost', 'sm'), 'hidden sm:inline-flex')}>
-          <Link2 size={15} />{t('live.common.copyLink')}
+        <button onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/live/${stream.id}`).then(() => toast.success(t('live.common.copied')))} aria-label={t('live.common.copyLink')} className={cx(buttonClass('ghost', 'sm'), 'max-sm:px-2.5!')}>
+          <Link2 size={15} /><span className="max-sm:hidden">{t('live.common.copyLink')}</span>
         </button>
         <button onClick={() => void openObs()} className={cx(buttonClass('secondary', 'sm'), 'hidden sm:inline-flex')}>{t('live.stream.obs')}</button>
         {status === 'LIVE' ? (
-          <button onClick={() => setEnding(true)} className={buttonClass('danger', 'sm')}><Square size={14} />{t('live.stream.end')}</button>
+          <button onClick={() => setEnding(true)} aria-label={t('live.stream.end')} className={buttonClass('danger', 'sm')}><Square size={14} /><span className="max-sm:hidden">{t('live.stream.end')}</span><span className="sm:hidden">{t('live.call.leaveShort')}</span></button>
         ) : (
           <button onClick={() => void goLive()} disabled={busy} className="flex h-9 items-center gap-2 rounded-full bg-[#ff3b3b] px-4 text-sm font-semibold text-white transition hover:bg-[#ff5252] disabled:opacity-40">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Radio size={15} />}{t('live.stream.goLive')}
@@ -206,11 +206,12 @@ export function StudioApp({ stream }: { stream: StreamDetail }) {
               <RoomAudioRenderer />
               <div className="relative min-h-0 flex-1">
                 <ReconnectingBanner />
+                <RecordingBadge className="absolute end-3 top-3 z-20" />
                 <Stage hands={{}} />
                 <Reactions items={floating.items} />
                 {status !== 'LIVE' && <span className="absolute start-3 top-3 z-20 rounded-md bg-black/70 px-2 py-1 text-xs text-muted">{t('live.stream.preview')}</span>}
               </div>
-              <div className="flex justify-center gap-2 sm:gap-3"><MediaToggles /></div>
+              <div className="call-dock lq"><MediaToggles /></div>
             </LiveKitRoom>
           ) : (
             <div className="grid flex-1 place-items-center"><Loader2 className="animate-spin text-subtle" /></div>

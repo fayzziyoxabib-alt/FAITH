@@ -11,3 +11,12 @@ export const DESKTOP = {
   installer: { url: `${releases}/latest/download/FAITH-Setup-x64.exe`, size: '109 MB' },
   portable: { url: `${releases}/latest/download/FAITH-Portable-x64.exe`, size: '99 MB' },
 } as const;
+
+/**
+ * FAITH Admin: the same shell, opening at /console, for the founder, staff and campuses. Linked
+ * only from a campus's private page. Set `available` once its installer is in the latest release.
+ */
+export const ADMIN_APP = {
+  available: false,
+  installer: { url: `${releases}/latest/download/FAITH-Admin-Setup-x64.exe`, size: '109 MB' },
+} as const;

@@ -29,6 +29,7 @@ export type StartPayment = {
   campaignId?: string;
   adId?: string;
   installationId?: string;
+  orgId?: string;
   /** A provider other than the platform's active one, such as `receipt` for a direct transfer. */
   provider?: string;
 };
@@ -103,7 +104,7 @@ export class PaymentsService {
         id, purpose: input.purpose, provider: provider.name, providerRef: created.providerRef,
         amountMinor: input.amountMinor, currency: input.currency, idempotencyKey: input.idempotencyKey,
         payerId: input.payerId, orderId: input.orderId, subscriptionId: input.subscriptionId,
-        campaignId: input.campaignId, adId: input.adId, installationId: input.installationId,
+        campaignId: input.campaignId, adId: input.adId, installationId: input.installationId, orgId: input.orgId,
       },
     });
     return this.describe(payment);

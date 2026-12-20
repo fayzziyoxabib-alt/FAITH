@@ -6,6 +6,7 @@ import {
 } from '@faith/validators';
 import { z } from 'zod';
 import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { AppOnly } from '../auth/app-only';
 import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody } from '../core/zod';
 import { ChatService } from './chat.service';
@@ -43,7 +44,7 @@ export class SpacesController {
     return this.chat.history(id, a.user.id, before);
   }
 
-  @Post('channels/:id/messages') @RateLimit(120, 60)
+  @Post('channels/:id/messages') @AppOnly() @RateLimit(120, 60)
   send(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(chatMessageBody) b: z.infer<typeof chatMessageBody>) {
     return this.chat.send(id, a.user.id, b);
   }
@@ -68,7 +69,7 @@ export class SpacesController {
     return this.chat.markRead(id, a.user.id);
   }
 
-  @Post('channels/:id/voice') @HttpCode(200) @RateLimit(60, 60)
+  @Post('channels/:id/voice') @AppOnly() @HttpCode(200) @RateLimit(60, 60)
   voice(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.chat.voiceToken(id, a.user.id);
   }
@@ -90,7 +91,7 @@ export class MeetingsController {
     return this.meetings.mine(a.user.id);
   }
 
-  @Post() @RateLimit(30, 3600)
+  @Post() @AppOnly('meetings') @RateLimit(30, 3600)
   create(@Auth() a: AuthContext, @ZBody(meetingBody) b: z.infer<typeof meetingBody>) {
     return this.meetings.create(a.user.id, b);
   }
@@ -100,7 +101,7 @@ export class MeetingsController {
     return this.meetings.info(code, a?.user.id);
   }
 
-  @Public() @Post(':code/join') @HttpCode(200) @RateLimit(30, 60)
+  @Public() @Post(':code/join') @AppOnly('meetings') @HttpCode(200) @RateLimit(30, 60)
   join(@Param('code') code: string, @OptionalAuth() a: AuthContext | undefined, @ZBody(meetingJoinBody) b: z.infer<typeof meetingJoinBody>) {
     return this.meetings.join(code, a?.user.id ?? null, b);
   }
@@ -148,7 +149,7 @@ export class StreamsController {
     return this.streams.mine(a.user.id);
   }
 
-  @Post('streams') @RequirePermission('community.manage') @RateLimit(30, 3600)
+  @Post('streams') @AppOnly() @RequirePermission('community.manage') @RateLimit(30, 3600)
   create(@Auth() a: AuthContext, @ZBody(streamBody) b: z.infer<typeof streamBody>) {
     return this.streams.create(a.user.id, b);
   }
@@ -158,7 +159,7 @@ export class StreamsController {
     return this.streams.detail(id, a?.user.id);
   }
 
-  @Post('streams/:id/start') @HttpCode(200)
+  @Post('streams/:id/start') @AppOnly() @HttpCode(200)
   start(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.streams.start(id, a.user.id);
   }
@@ -168,12 +169,12 @@ export class StreamsController {
     return this.streams.end(id, a.user.id);
   }
 
-  @Post('streams/:id/host-token') @HttpCode(200)
+  @Post('streams/:id/host-token') @AppOnly() @HttpCode(200)
   hostToken(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.streams.hostToken(id, a.user.id);
   }
 
-  @Public() @Post('streams/:id/viewer-token') @HttpCode(200) @RateLimit(60, 60)
+  @Public() @Post('streams/:id/viewer-token') @AppOnly() @HttpCode(200) @RateLimit(60, 60)
   viewerToken(@Param('id') id: string, @OptionalAuth() a?: AuthContext) {
     return this.streams.viewerToken(id, a?.user.id ?? null);
   }
@@ -183,7 +184,7 @@ export class StreamsController {
     return this.streams.setStage(id, a.user.id, b.userId, b.on);
   }
 
-  @Post('streams/:id/ingest') @HttpCode(200) @RateLimit(10, 3600)
+  @Post('streams/:id/ingest') @AppOnly() @HttpCode(200) @RateLimit(10, 3600)
   ingest(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.streams.ingest(id, a.user.id);
   }
@@ -193,7 +194,7 @@ export class StreamsController {
     return this.streams.chat(id, a?.user.id ?? null);
   }
 
-  @Post('streams/:id/chat') @RateLimit(120, 60)
+  @Post('streams/:id/chat') @AppOnly() @RateLimit(120, 60)
   say(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(liveChatBody) b: z.infer<typeof liveChatBody>) {
     return this.streams.say(id, a.user.id, b.body);
   }

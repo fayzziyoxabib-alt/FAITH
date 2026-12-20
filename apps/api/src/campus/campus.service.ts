@@ -7,7 +7,7 @@
  * Its members' own products and services appear together in the organization's catalog.
  */
 import { Injectable } from '@nestjs/common';
-import { CAMPUS_ORG_TYPES, CAMPUS_ROLES } from '@faith/config';
+import { CAMPUS_ORG_TYPES, CAMPUS_ROLES, FOUNDER_ROLE } from '@faith/config';
 import { Prisma, type OrgRole, type Organization } from '@faith/database';
 import type { entryBody, entryDecisionBody, formField, memberUpdateBody, organizationBody, orgBrandBody, orgMemberBody, orgPostBody, studentRow } from '@faith/validators';
 import { hash } from '@node-rs/argon2';
@@ -16,9 +16,10 @@ import { randomBytes, randomInt } from 'node:crypto';
 import type { z } from 'zod';
 import { slugify, uniqueSlug } from '../core/crypto';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
-import { AuditService } from '../core/platform.services';
+import { AuditService, SettingsService } from '../core/platform.services';
 import { PrismaService, Tx } from '../core/prisma.service';
-import { joinCode } from '../identity/verification.service';
+import { applicationAnswers, joinCode } from '../identity/verification.service';
+import { campusFee } from './access.service';
 
 type Field = z.infer<typeof formField>;
 const MANAGERS: OrgRole[] = ['OWNER', 'ADMIN'];
@@ -51,7 +52,7 @@ export async function syncCampusRoles(tx: Tx, userId: string) {
 }
 
 /** A password people can type from a printed sheet: three groups, no look-alike characters. */
-function tempPassword() {
+export function tempPassword() {
   const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const group = () => Array.from({ length: 4 }, () => a[randomInt(a.length)]).join('');
   return `${group()}-${group()}-${group()}`;
@@ -78,20 +79,30 @@ const postCard = {
 
 @Injectable()
 export class CampusService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly settings: SettingsService) {}
 
   // --- Helpers ------------------------------------------------------------------------------
 
   private async membership(orgId: string, userId: string, roles?: OrgRole[]) {
     const m = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId, userId } }, include: { org: true } });
-    if (!m) throw notFound('ORGANIZATION_NOT_FOUND');
+    if (!m) {
+      // The founder runs every organization as its owner would, without being listed among its people.
+      const [org, founder] = await Promise.all([
+        this.prisma.db.organization.findUnique({ where: { id: orgId } }),
+        this.prisma.db.userRole.count({ where: { userId, role: { key: FOUNDER_ROLE } } }),
+      ]);
+      if (!org || !founder) throw notFound('ORGANIZATION_NOT_FOUND');
+      return { orgId, userId, role: 'OWNER' as OrgRole, org, studentNumber: null, department: null, group: null, title: null, createdAt: org.createdAt };
+    }
     if (roles && !roles.includes(m.role)) throw forbidden('ORG_ROLE_REQUIRED');
     return m;
   }
 
-  private assertCampus(org: Organization) {
+  private async assertCampus(org: Organization) {
     if (!isCampus(org.type)) throw badRequest('NOT_A_CAMPUS');
     if (org.status !== 'VERIFIED') throw conflict('ORGANIZATION_NOT_VERIFIED');
+    // Where FAITH charges for joining, logins and join codes start once it has been paid.
+    if (!org.accessPaidAt && (await campusFee(this.settings, org.type))) throw conflict('CAMPUS_PAYMENT_REQUIRED');
   }
 
   private async isMember(orgId: string, userId?: string) {
@@ -103,10 +114,10 @@ export class CampusService {
 
   async create(userId: string, body: z.infer<typeof organizationBody>) {
     // Pictures are set through setImage, from the person's own uploads only.
-    const { socials, logoKey: _logo, coverKey: _cover, ...rest } = body;
+    const { socials, details, logoKey: _logo, coverKey: _cover, ...rest } = body;
     const org = await this.prisma.db.organization.create({
       data: {
-        ...rest, socials: (socials ?? {}) as Prisma.InputJsonValue, slug: uniqueSlug(body.name),
+        ...rest, socials: (socials ?? {}) as Prisma.InputJsonValue, slug: uniqueSlug(body.name), details: applicationAnswers(body.type, details ?? {}),
         members: { create: { userId, role: 'OWNER' } },
       },
     });
@@ -207,7 +218,7 @@ export class CampusService {
 
   async rotateJoinCode(orgId: string, userId: string, off = false) {
     const m = await this.membership(orgId, userId, MANAGERS);
-    this.assertCampus(m.org);
+    await this.assertCampus(m.org);
     return this.prisma.db.organization.update({ where: { id: orgId }, data: { joinCode: off ? null : joinCode() }, select: { joinCode: true } });
   }
 
@@ -297,7 +308,7 @@ export class CampusService {
    */
   async createStudents(orgId: string, actorId: string, rows: z.infer<typeof studentRow>[]) {
     const m = await this.membership(orgId, actorId, MANAGERS);
-    this.assertCampus(m.org);
+    await this.assertCampus(m.org);
     const customer = await this.prisma.db.role.findUniqueOrThrow({ where: { key: 'customer' } });
     const out: { name: string; username: string; password: string | null; status: 'created' | 'existing' }[] = [];
     for (const row of rows) {
@@ -339,7 +350,7 @@ export class CampusService {
   /** Only for logins the organization made itself: a real person's own account is theirs alone. */
   async resetStudentPassword(orgId: string, actorId: string, targetId: string) {
     const m = await this.membership(orgId, actorId, MANAGERS);
-    this.assertCampus(m.org);
+    await this.assertCampus(m.org);
     const target = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId, userId: targetId } }, include: { user: { include: { profile: true } } } });
     if (!target || !target.user.email.endsWith(`@${STUDENT_DOMAIN}`)) throw notFound();
     const password = tempPassword();
@@ -660,10 +671,13 @@ export class CampusService {
 
   /** A member's campus: each verified organization they belong to, with what is new there. */
   async home(userId: string) {
-    const memberships = await this.prisma.db.organizationMember.findMany({
-      where: { userId }, orderBy: { createdAt: 'asc' },
-      include: { org: { select: { ...brandSelect, joinCode: true } } },
-    });
+    const [memberships, entries] = await Promise.all([
+      this.prisma.db.organizationMember.findMany({
+        where: { userId }, orderBy: { createdAt: 'asc' },
+        include: { org: { select: { ...brandSelect, joinCode: true } } },
+      }),
+      this.myEntries(userId),
+    ]);
     const db = this.prisma.db;
     const now = new Date();
     const campuses = await Promise.all(memberships.map(async (m) => {
@@ -690,7 +704,6 @@ export class CampusService {
         }),
       };
     }));
-    const entries = await this.myEntries(userId);
     return { campuses, entries: entries.slice(0, 20) };
   }
 }

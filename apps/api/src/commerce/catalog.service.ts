@@ -73,12 +73,12 @@ export class CatalogService {
       },
     });
     if (!product || product.status !== 'PUBLISHED') throw notFound('PRODUCT_NOT_FOUND');
-    await this.prisma.db.product.update({ where: { id: product.id }, data: { viewCount: { increment: 1 } } });
 
     const [wishlisted, entitlement, reviews] = await Promise.all([
       userId ? this.prisma.db.wishlist.findUnique({ where: { userId_productId: { userId, productId: product.id } } }) : null,
       userId ? this.prisma.db.digitalEntitlement.findFirst({ where: { userId, productId: product.id, status: 'ACTIVE' }, select: { id: true } }) : null,
       this.reviews(product.id),
+      this.prisma.db.product.updateMany({ where: { id: product.id }, data: { viewCount: { increment: 1 } } }),
     ]);
     const { ownerId, owner, ...store } = product.store;
     return {
@@ -160,7 +160,8 @@ export class CatalogService {
       by: ['storeId'],
       where: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] }, store: { status: 'ACTIVE' }, ...(since ? { order: { paidAt: { gte: since } } } : {}) },
       _count: { _all: true },
-      orderBy: { _count: { storeId: 'desc' } },
+      // Equal counts keep one fixed order, so places do not swap between two visits.
+      orderBy: [{ _count: { storeId: 'desc' } }, { storeId: 'asc' }],
       take: 25,
     });
     if (rows.length === 0) return [];

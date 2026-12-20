@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { LiveBadge, type StreamDetail } from '@/components/live/stream';
 import { IntlScope } from '@/components/auth/scope';
 import { Badge, EmptyState, LinkButton } from '@/components/ui/primitives';
@@ -10,7 +11,7 @@ type Row = Omit<StreamDetail, 'access' | 'onStage' | 'media'>;
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('live.stream.discover') };
+  return pageMetadata('/live', t('live.stream.discover'), t('live.stream.body'));
 }
 
 /** Who is live now, and what is coming up. */

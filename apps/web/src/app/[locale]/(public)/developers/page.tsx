@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Card, LinkButton, SectionTitle } from '@/components/ui/primitives';
 import { API_SCOPES, WEBHOOK_EVENTS } from '@/lib/app-permissions';
 import { getTranslations } from 'next-intl/server';
@@ -17,7 +18,7 @@ const event = verifyWebhook({
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('developers.title') };
+  return pageMetadata('/developers', t('developers.title'), t('developers.body'));
 }
 
 export default async function DevelopersPage() {

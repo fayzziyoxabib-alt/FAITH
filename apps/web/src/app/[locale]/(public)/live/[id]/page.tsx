@@ -1,3 +1,4 @@
+import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { BroadcastViewer, StreamChat, type StreamDetail } from '@/components/live/stream';
 import { Badge, Breadcrumbs, LinkButton } from '@/components/ui/primitives';
@@ -20,6 +21,7 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  const wall = stream.access.allowed && await needsApp(me);
   const vip = stream.community?.visibility === 'PRIVATE';
   const watermark = vip && me && !mayCapture(me) ? `${me.email} · ${me.id.slice(-6)}` : null;
   return (
@@ -28,7 +30,7 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
       <IntlScope ns={['live']}>
         <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
           <div className="min-w-0">
-            <BroadcastViewer stream={stream} me={me ? { id: me.id, name: me.profile?.displayName ?? me.email } : null} watermark={watermark} locale={locale} />
+            {wall ? <AppWall next={`/live/${stream.id}`} className="sm:aspect-video" /> : <BroadcastViewer stream={stream} me={me ? { id: me.id, name: me.profile?.displayName ?? me.email } : null} watermark={watermark} locale={locale} />}
             <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h1 className="font-display text-2xl font-semibold tracking-tight">{stream.title}</h1>
@@ -42,7 +44,7 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
               {stream.community && <LinkButton href={`/communities/${stream.community.slug}`} variant="secondary" size="sm">{stream.community.name}</LinkButton>}
             </div>
           </div>
-          {stream.access.allowed && (
+          {stream.access.allowed && !wall && (
             <aside className="card flex h-[32rem] flex-col overflow-hidden p-0 lg:h-[calc(100svh-10rem)]">
               <p className="border-b border-line px-4 py-3 text-sm font-semibold">{t('live.stream.chat')}</p>
               <div className="min-h-0 flex-1">

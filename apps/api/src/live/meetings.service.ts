@@ -9,6 +9,7 @@ import { RealtimeHub } from '../realtime/hub';
 import { logger } from '../core/logger';
 import { LiveAccess } from './access';
 import { cleanText } from './chat.service';
+import { RecordingsService } from './recordings.service';
 
 type Meeting = NonNullable<Awaited<ReturnType<PrismaService['db']['meeting']['findUnique']>>>;
 export type MeetingRole = 'host' | 'cohost' | 'member' | 'guest';
@@ -42,6 +43,7 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
     private readonly access: LiveAccess,
     private readonly hub: RealtimeHub,
     private readonly media: MediaService,
+    private readonly recordings: RecordingsService,
   ) {}
 
   onModuleInit() {
@@ -78,6 +80,7 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
     if (over.size === 0) return rows;
     const endedAt = new Date();
     await this.prisma.db.meeting.updateMany({ where: { id: { in: [...over] }, endedAt: null }, data: { endedAt } });
+    for (const id of over) await this.recordings.stop({ meetingId: id });
     return rows.map((m) => (over.has(m.id) ? { ...m, endedAt } : m));
   }
 
@@ -101,20 +104,22 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async create(userId: string, body: {
-    title?: string; communityId?: string; scheduledAt?: Date; waitingRoom?: boolean; allowGuests?: boolean; muteOnEntry?: boolean;
+    title?: string; communityId?: string; scheduledAt?: Date; waitingRoom?: boolean; allowGuests?: boolean; muteOnEntry?: boolean; record?: boolean;
   }, extra: { cohostIds?: string[] } = {}) {
     const open = await this.prisma.db.meeting.count({ where: { hostId: userId, endedAt: null } });
     if (open >= LIVE_LIMITS.openMeetingsPerHost) throw conflict('TOO_MANY_OPEN_MEETINGS');
     // A community meeting is run by its owner or moderators, for its members only.
     if (body.communityId) await this.access.moderating(body.communityId, userId);
     const title = cleanText(body.title ?? '').slice(0, 120) || (await this.displayName(userId));
+    // Lessons of a campus are kept for its rector to look at, unless the teacher says otherwise.
+    const record = this.media.canRecord && (body.record ?? !!(await this.recordings.campusOf(userId)));
     for (let attempt = 0; ; attempt += 1) {
       try {
         const m = await this.prisma.db.meeting.create({
           data: {
             code: newCode(), title, hostId: userId, communityId: body.communityId ?? null, scheduledAt: body.scheduledAt ?? null,
             waitingRoom: body.waitingRoom ?? false, allowGuests: body.communityId ? false : (body.allowGuests ?? true),
-            muteOnEntry: body.muteOnEntry ?? false, cohostIds: extra.cohostIds ?? [],
+            muteOnEntry: body.muteOnEntry ?? false, record, cohostIds: extra.cohostIds ?? [],
           },
         });
         return this.summary(m, userId);
@@ -131,7 +136,7 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
     ]);
     return {
       code: m.code, title: m.title, scheduledAt: m.scheduledAt, startedAt: m.startedAt, endedAt: m.endedAt, createdAt: m.createdAt,
-      waitingRoom: m.waitingRoom, allowGuests: m.allowGuests, muteOnEntry: m.muteOnEntry, locked: m.locked,
+      waitingRoom: m.waitingRoom, allowGuests: m.allowGuests, muteOnEntry: m.muteOnEntry, locked: m.locked, record: m.record, canRecord: this.media.canRecord,
       host: { id: m.hostId, name: host }, community, role: this.role(m, userId), media: this.media.enabled,
     };
   }
@@ -161,6 +166,7 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
   /** The host removes a meeting: anyone still in it is sent out, and the link stops working. */
   async remove(code: string, userId: string) {
     const m = await this.managing(code, userId, true);
+    await this.recordings.stop({ meetingId: m.id });
     if (!m.endedAt) await this.media.closeRoom(rooms.meeting(m.id));
     await this.prisma.db.meeting.delete({ where: { id: m.id } });
     return { status: 'ok' };
@@ -246,8 +252,8 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
     return { status: 'ok' };
   }
 
-  async moderate(code: string, userId: string, body: { action: 'mute' | 'remove' | 'lock' | 'unlock' | 'end' | 'cohost'; identity?: string }) {
-    const hostOnly = body.action === 'end' || body.action === 'cohost';
+  async moderate(code: string, userId: string, body: { action: 'mute' | 'remove' | 'lock' | 'unlock' | 'end' | 'cohost' | 'record' | 'stopRecord'; identity?: string }) {
+    const hostOnly = body.action === 'end' || body.action === 'cohost' || body.action === 'record' || body.action === 'stopRecord';
     const m = await this.managing(code, userId, hostOnly);
     const room = rooms.meeting(m.id);
     const target = body.identity ?? '';
@@ -272,7 +278,18 @@ export class MeetingsService implements OnModuleInit, OnModuleDestroy {
         if (!m.cohostIds.includes(target)) await this.prisma.db.meeting.update({ where: { id: m.id }, data: { cohostIds: { push: target } } });
         break;
       }
+      case 'record':
+        if (m.endedAt) throw conflict('MEETING_ENDED');
+        await this.recordings.start({ kind: 'meeting', id: m.id, title: m.title, hostId: m.hostId });
+        if (!m.record) await this.prisma.db.meeting.update({ where: { id: m.id }, data: { record: true } });
+        break;
+      case 'stopRecord':
+        // Stays off: coming back into the call must not start it again.
+        await this.recordings.stop({ meetingId: m.id });
+        await this.prisma.db.meeting.update({ where: { id: m.id }, data: { record: false } });
+        break;
       case 'end':
+        await this.recordings.stop({ meetingId: m.id });
         await this.prisma.db.meeting.update({ where: { id: m.id }, data: { endedAt: new Date() } });
         await this.media.closeRoom(room);
         break;

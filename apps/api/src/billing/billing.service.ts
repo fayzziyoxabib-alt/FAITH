@@ -46,13 +46,15 @@ export class BillingService implements OnModuleInit {
   }
 
   async state(userId: string) {
-    const { plan, subscription } = await this.entitlements.activePlan(userId);
-    const history = await this.prisma.db.subscription.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'desc' },
-      take: 12,
-      include: { plan: { select: { key: true, name: true } } },
-    });
+    const [{ plan, subscription }, history] = await Promise.all([
+      this.entitlements.activePlan(userId),
+      this.prisma.db.subscription.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 12,
+        include: { plan: { select: { key: true, name: true } } },
+      }),
+    ]);
     return { plan, subscription, history, payments: this.payments.status() };
   }
 

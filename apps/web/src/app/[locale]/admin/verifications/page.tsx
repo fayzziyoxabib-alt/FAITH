@@ -28,7 +28,8 @@ export default async function AdminVerifications({ searchParams }: { searchParam
   const tab = TABS.includes(sp.status as (typeof TABS)[number]) ? (sp.status as (typeof TABS)[number]) : 'PENDING';
   const { t, d } = await pageContext();
   const rows = await api<Row[]>(`/admin/verifications?status=${tab}`);
-  const label = (k: string) => (t.has(`campus.verify.${k}`) ? t(`campus.verify.${k}`) : k);
+  const label = (k: string) => (t.has(`campus.apply.fields.${k}`) ? t(`campus.apply.fields.${k}`) : t.has(`campus.verify.${k}`) ? t(`campus.verify.${k}`) : k);
+  const answer = (v: string | null) => (v && t.has(`campus.apply.options.${v}`) ? t(`campus.apply.options.${v}`) : v);
   return (
     <>
       <PageHeader title={t('admin.nav.verifications')} description={t('admin.verify.body')} />
@@ -86,7 +87,7 @@ export default async function AdminVerifications({ searchParams }: { searchParam
                 {r.evidence?.details && Object.keys(r.evidence.details).length > 0 && (
                   <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     {Object.entries(r.evidence.details).filter(([, v]) => v).map(([k, v]) => (
-                      <div key={k}><dt className="text-xs text-muted">{label(k)}</dt><dd className="break-words">{v}</dd></div>
+                      <div key={k}><dt className="text-xs text-muted">{label(k)}</dt><dd className="break-words">{answer(v)}</dd></div>
                     ))}
                   </dl>
                 )}

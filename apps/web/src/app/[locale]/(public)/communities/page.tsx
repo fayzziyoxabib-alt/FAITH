@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Badge, EmptyState } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
@@ -7,7 +8,7 @@ type Row = { slug: string; name: string; description: string; visibility: string
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('communities.title') };
+  return pageMetadata('/communities', t('communities.title'), t('communities.body'));
 }
 
 export default async function CommunitiesPage() {

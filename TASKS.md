@@ -1,5 +1,29 @@
 # FAITH status
 
+## Version 2, 2026-12-20
+
+Every result here comes from a command that was run on that day. The sections below it are older.
+
+| Check | Result |
+| --- | --- |
+| API tests on PostgreSQL, 7 of them new (`apps/api/test/v2.test.ts`) | 149/149 |
+| Unit tests | 43/43 |
+| `tsc`, ESLint, `i18n:check` (2,922 keys in 8 languages) | Pass |
+| Next.js production build | Passes |
+| Call controls at 320, 360 and 430 px | Six buttons, all inside the dock, no scrolling |
+| Application to issued login, paid video, recordings, apps-only wall, walked in a browser on a phone size | No page errors, no sideways overflow |
+| Playwright journeys on the production build | 7/7, and 33/33 for widths, languages and accessibility. Three expectations older than 4 December were updated |
+| FAITH Admin for Windows, built and opened against the local site | Opens on `/console`; staff land in `/admin` |
+| Android: signed APK and Play bundle | Both build; never run on a phone |
+
+Not checked:
+- **Recording with the real LiveKit server.** Only the stand-in was used. The free plan records 60 minutes a month.
+- Two people in one call with real video on a phone.
+- iOS and macOS: they need a Mac.
+- Translations other than Uzbek, Russian and English have had no native review.
+
+# Earlier status
+
 Last updated 2026-11-08 (second round). Every result below comes from a command that was actually run.
 
 ## Verified
@@ -90,7 +114,7 @@ and the full page list at 375/768/1440/1920 px are covered by the browser tests,
 
 - S3, SMTP, Google login, the Anthropic adapter.
 - Click, Payme and Stripe are disabled adapters. No real money can move.
-- Legal texts are unreviewed drafts. Translations other than English have had no native review.
+- The legal texts (`apps/web/src/content/legal.ts`) have not been reviewed by a lawyer. Translations other than English have had no native review.
 
 ## Local data
 

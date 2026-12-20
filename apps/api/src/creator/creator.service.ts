@@ -91,14 +91,13 @@ export class CreatorService {
       },
     });
     if (!c || (c.status !== 'PUBLISHED' && c.creatorId !== userId)) throw notFound('COURSE_NOT_FOUND');
-    const why = userId ? await courseAccess(this.prisma.db, c, userId) : null;
+    const [why, enrollment] = userId
+      ? await Promise.all([
+          courseAccess(this.prisma.db, c, userId),
+          this.prisma.db.enrollment.findUnique({ where: { courseId_userId: { courseId: c.id, userId } }, include: { progress: { select: { lessonId: true } } } }),
+        ])
+      : [null, null];
     const access = why !== null;
-    const enrollment = userId
-      ? await this.prisma.db.enrollment.findUnique({
-          where: { courseId_userId: { courseId: c.id, userId } },
-          include: { progress: { select: { lessonId: true } } },
-        })
-      : null;
     const done = new Set(enrollment?.progress.map((p) => p.lessonId));
     return {
       ...c,
@@ -325,8 +324,8 @@ export class CreatorService {
     if (!c) throw notFound('COMMUNITY_NOT_FOUND');
     const member = await this.membership(c.id, userId);
     const canRead = c.visibility === 'PUBLIC' || (member?.status === 'ACTIVE');
-    const rows = canRead
-      ? await this.prisma.db.post.findMany({
+    const [rows, live] = await Promise.all([canRead
+      ? this.prisma.db.post.findMany({
           where: { communityId: c.id, status: 'VISIBLE' },
           orderBy: { createdAt: 'desc' },
           take: 30,
@@ -335,12 +334,12 @@ export class CreatorService {
             comments: { where: { status: 'VISIBLE' }, orderBy: { createdAt: 'asc' }, take: 20, include: { author } },
           },
         })
-      : [];
+      : [],
+    this.prisma.db.liveStream.findMany({
+      where: { communityId: c.id, status: 'LIVE' }, orderBy: { startedAt: 'desc' }, take: 3, select: { id: true, title: true, startedAt: true },
+    })]);
     // Where a video is stored never leaves the server; the page only learns that there is one.
     const posts = rows.map(({ videoKey, drmVideoId, ...p }) => ({ ...p, hasVideo: !!videoKey || !!drmVideoId, drm: !!drmVideoId }));
-    const live = await this.prisma.db.liveStream.findMany({
-      where: { communityId: c.id, status: 'LIVE' }, orderBy: { startedAt: 'desc' }, take: 3, select: { id: true, title: true, startedAt: true },
-    });
     return { ...c, member, canRead, posts, live };
   }
 
@@ -472,14 +471,14 @@ export class CreatorService {
   // --- Dashboard -----------------------------------------------------------
 
   async overview(userId: string) {
-    const [subs, courses, communities, stores] = await Promise.all([
+    const [subs, courses, communities, stores, enrolled, members] = await Promise.all([
       this.prisma.db.campaignSubmission.groupBy({ by: ['status'], where: { creatorId: userId }, _count: true }),
       this.prisma.db.course.count({ where: { creatorId: userId } }),
       this.prisma.db.community.count({ where: { ownerId: userId } }),
       this.prisma.db.store.count({ where: { ownerId: userId } }),
+      this.prisma.db.enrollment.count({ where: { course: { creatorId: userId } } }),
+      this.prisma.db.communityMember.count({ where: { community: { ownerId: userId }, status: 'ACTIVE' } }),
     ]);
-    const enrolled = await this.prisma.db.enrollment.count({ where: { course: { creatorId: userId } } });
-    const members = await this.prisma.db.communityMember.count({ where: { community: { ownerId: userId }, status: 'ACTIVE' } });
     return {
       submissions: Object.fromEntries(subs.map((s) => [s.status, s._count])),
       courses, communities, stores, students: enrolled, members,

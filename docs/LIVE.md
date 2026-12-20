@@ -59,6 +59,13 @@ Kod o'zgarmaydi: LiveKit Cloud va o'z server bir xil ishlaydi.
 | Efirni tomosha qilish | `/live/<id>`; hozir jonli efirlar: `/live` |
 | Shaxsiy xabardan video qo'ng'iroq | `/app/messages/<id>` → "Video qo'ng'iroq qilish" |
 
+### Yozib olish (48 soat)
+Efir (sukut bo'yicha) va kampus ustozining uchrashuvi LiveKit Egress orqali to'g'ridan-to'g'ri R2'ga yoziladi:
+`private/recordings/<token>.mp4`. `STORAGE_DRIVER=s3` shart, lokal diskda yozuv o'chiq. Holat har 5 daqiqada
+tekshiriladi; tugaganiga 48 soat bo'lgach `RecordingsService.sweep` fayl, yozuv, efir (chati bilan) va
+uchrashuvni o'chiradi. Havola: `/recordings/<token>`, kirgan foydalanuvchi uchun. Bepul Build tarifi: oyiga
+60 daqiqa, bir vaqtda 2 ta yozuv; tugasa yozuv boshlanmaydi, efir davom etadi va xostga xabar boradi.
+
 ## 4. Xavfsizlik
 
 - WebSocket faqat `WEB_ORIGIN`dan ochiladi; birinchi xabar — bir daqiqalik HMAC chipta

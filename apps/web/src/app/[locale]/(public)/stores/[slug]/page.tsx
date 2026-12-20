@@ -16,7 +16,7 @@ type StoreView = { slug: string; name: string; tagline: string | null; descripti
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return recordMetadata<StoreView>(`/marketplace/stores/${slug}`, (s) => ({ title: s.name, description: s.tagline ?? s.description }));
+  return recordMetadata<StoreView>(`/marketplace/stores/${slug}`, `/stores/${slug}`, (s) => ({ title: s.name, description: s.tagline ?? s.description }));
 }
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,7 +29,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   return (
     <div>
       <div className="relative h-44 overflow-hidden bg-surface-2 sm:h-64">
-        {store.bannerKey ? <StoredImage src={fileUrl(store.bannerKey)} seed={store.slug} alt="" fill unoptimized priority className="object-cover" /> : <Cover seed={store.slug} />}
+        {store.bannerKey ? <StoredImage src={fileUrl(store.bannerKey)} seed={store.slug} kind="BANNER" alt="" fill unoptimized priority className="object-cover" /> : <Cover seed={store.slug} kind="BANNER" />}
       </div>
       <div className="mx-auto max-w-[92rem] px-4 py-8 sm:px-6 lg:px-8">
         {store.logoKey && (

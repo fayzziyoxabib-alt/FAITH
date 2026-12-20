@@ -4,6 +4,9 @@ generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
   moduleFormat = "cjs"
+  // An include or nested select is one SQL query with joins, not one query per relation: the database
+  // is in another city (Ireland, the API in Frankfurt), so every separate query costs about 23 ms.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
@@ -113,6 +116,7 @@ model User {
   meetingsHosted      Meeting[]
   streamsHosted       LiveStream[]
   liveChat            LiveChatMessage[]
+  recordings          LiveRecording[]
   verificationDocs    VerificationDocument[]
   quizAttempts        QuizAttempt[]
   lessonViews         LessonView[]
@@ -240,6 +244,10 @@ enum OrganizationType {
   STUDIO
   UNIVERSITY
   LEARNING_CENTER
+  /// An online school or course brand.
+  ONLINE_COURSE
+  /// One person teaching on their own.
+  SOLO_TEACHER
   NONPROFIT
 }
 
@@ -296,7 +304,16 @@ model Organization {
   domainVerifiedAt DateTime?
   /// Students join with this code; null switches joining by code off.
   joinCode      String?          @unique
+  /// Answers to the questions this kind of organization is asked (ORG_APPLICATION in @faith/config).
+  details       Json             @default("{}")
 
+  // Joining FAITH: the fee, the private link to the admin app, and the logins handed over by FAITH.
+  accessPaidAt     DateTime?
+  accessToken      String?   @unique
+  loginsDueAt      DateTime?
+  loginsIssuedAt   DateTime?
+
+  payments  Payment[]
   members   OrganizationMember[]
   stores    Store[]
   campaigns BrandCampaign[]
@@ -306,6 +323,7 @@ model Organization {
   courses   Course[]
   posts     OrgPost[]
   videos    Video[]
+  recordings LiveRecording[]
 
   @@index([type, status])
 }
@@ -360,6 +378,7 @@ model VerificationRequest {
 
   @@index([status, kind])
   @@index([userId, kind])
+  @@index([orgId])
 }
 
 /// A document sent for verification: an ID, a selfie with it, a licence, a registration certificate.
@@ -463,6 +482,7 @@ model Subscription {
 
   @@index([userId, status])
   @@index([status, currentPeriodEnd])
+  @@index([planId])
 }
 
 /// A card a member linked, for example at the Pro checkout. Only what a receipt shows is kept:
@@ -523,6 +543,7 @@ model Store {
 
   @@index([ownerId])
   @@index([status])
+  @@index([orgId])
 }
 
 /**
@@ -621,6 +642,7 @@ model Product {
   revenueShares RevenueShare[]
   course       Course?
   community    Community?
+  video        Video?
 
   @@index([storeId, status])
   @@index([status, publishedAt])
@@ -680,6 +702,7 @@ model ProductAsset {
   downloads  DownloadEvent[]
 
   @@index([productId, kind])
+  @@index([versionId])
 }
 
 /// Universal Licensing: reusable terms attached to a product and snapshotted at purchase.
@@ -740,6 +763,7 @@ model CartItem {
   createdAt DateTime       @default(now())
 
   @@unique([cartId, variantId])
+  @@index([variantId])
 }
 
 enum OrderStatus {
@@ -832,6 +856,7 @@ model OrderItem {
   @@index([orderId])
   @@index([sellerOrderId])
   @@index([productId])
+  @@index([variantId])
 }
 
 enum PaymentStatus {
@@ -847,6 +872,7 @@ enum PaymentPurpose {
   CAMPAIGN_FUNDING
   ADVERTISING
   APP_PURCHASE
+  CAMPUS_ACCESS
 }
 
 model Payment {
@@ -868,6 +894,8 @@ model Payment {
   adId           String?
   ad             Advertisement? @relation(fields: [adId], references: [id], onDelete: Restrict)
   installationId String?
+  orgId          String?
+  org            Organization?  @relation(fields: [orgId], references: [id], onDelete: SetNull)
   failureCode    String?
   capturedAt     DateTime?
   createdAt      DateTime       @default(now())
@@ -877,6 +905,10 @@ model Payment {
   @@unique([provider, providerRef])
   @@index([orderId])
   @@index([status, createdAt])
+  @@index([subscriptionId])
+  @@index([campaignId])
+  @@index([adId])
+  @@index([orgId])
 }
 
 /// Every provider webhook we accept, kept verbatim. The unique key stops replays.
@@ -972,6 +1004,7 @@ model Refund {
 
   @@index([orderId])
   @@index([storeId, status])
+  @@index([requestedById])
 }
 
 model RefundItem {
@@ -1048,6 +1081,7 @@ model CustomerReview {
   createdAt   DateTime     @default(now())
 
   @@index([productId, status])
+  @@index([userId])
 }
 
 model Wishlist {
@@ -1058,6 +1092,7 @@ model Wishlist {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@id([userId, productId])
+  @@index([productId])
 }
 
 // ---------------------------------------------------------------------------
@@ -1172,6 +1207,7 @@ model RevenueShare {
   allocations   RevenueAllocation[]
 
   @@unique([productId, participantId, role])
+  @@index([participantId])
 }
 
 model RevenueAllocation {
@@ -1202,6 +1238,7 @@ model AffiliateLink {
   conversions   ReferralConversion[]
 
   @@unique([ownerId, productId])
+  @@index([productId])
 }
 
 model ReferralConversion {
@@ -1214,6 +1251,8 @@ model ReferralConversion {
   reversedMinor BigInt      @default(0)
   currency    String
   createdAt   DateTime      @default(now())
+
+  @@index([linkId])
 }
 
 // ---------------------------------------------------------------------------
@@ -1304,6 +1343,8 @@ model CampaignAsset {
   mime       String
   sizeBytes  Int
   createdAt  DateTime      @default(now())
+
+  @@index([campaignId])
 }
 
 model CampaignRequirement {
@@ -1351,6 +1392,7 @@ model CampaignApplication {
 
   @@unique([campaignId, creatorId])
   @@index([campaignId, status])
+  @@index([creatorId])
 }
 
 enum SubmissionStatus {
@@ -1480,6 +1522,7 @@ model RewardAppeal {
   createdAt    DateTime           @default(now())
 
   @@index([status])
+  @@index([submissionId])
 }
 
 enum FraudKind {
@@ -1586,6 +1629,7 @@ model Job {
 
   @@index([status, publishedAt])
   @@index([orgId, status])
+  @@index([postedById])
 }
 
 enum JobApplicationStatus {
@@ -1744,6 +1788,7 @@ model Project {
 
   @@index([clientId, status])
   @@index([freelancerId, status])
+  @@index([serviceId])
 }
 
 model ProjectMilestone {
@@ -1783,6 +1828,8 @@ model Dispute {
   resolvedAt   DateTime?
 
   @@index([status])
+  @@index([orderId])
+  @@index([projectId])
 }
 
 // ---------------------------------------------------------------------------
@@ -1947,6 +1994,7 @@ model LessonProgress {
   lesson       Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@id([enrollmentId, lessonId])
+  @@index([lessonId])
 }
 
 enum CommunityVisibility {
@@ -1988,6 +2036,7 @@ model Community {
 
   @@index([visibility])
   @@index([grantPlanKey])
+  @@index([ownerId])
 }
 
 enum ChannelKind {
@@ -2051,6 +2100,8 @@ model Post {
   comments    Comment[]
 
   @@index([communityId, createdAt])
+  @@index([authorId])
+  @@index([channelId])
 }
 
 model Comment {
@@ -2129,6 +2180,8 @@ model Meeting {
   waitingRoom       Boolean        @default(false)
   allowGuests       Boolean        @default(true)
   muteOnEntry       Boolean        @default(false)
+  /// Recorded from the moment it starts; everyone is told before they join.
+  record            Boolean        @default(false)
   locked            Boolean        @default(false)
   cohostIds         String[]       @default([])
   /// People the host removed; they cannot come back into this meeting.
@@ -2137,6 +2190,7 @@ model Meeting {
   endedAt           DateTime?
   createdAt         DateTime       @default(now())
   knocks            MeetingKnock[]
+  recordings        LiveRecording[]
 
   @@index([hostId, createdAt])
   @@index([communityId, scheduledAt])
@@ -2191,12 +2245,50 @@ model LiveStream {
   ingressUrl  String?
   /// Encrypted at rest.
   streamKey   String?
+  record      Boolean           @default(true)
   createdAt   DateTime          @default(now())
   chat        LiveChatMessage[]
+  recordings  LiveRecording[]
 
   @@index([status, startedAt])
   @@index([communityId, status])
   @@index([hostId, createdAt])
+}
+
+enum RecordingStatus {
+  RECORDING
+  READY
+  FAILED
+}
+
+/// A finished broadcast or meeting, kept for 48 hours behind a private link, then deleted for good:
+/// the file and this row both go.
+model LiveRecording {
+  id          String          @id @default(cuid())
+  /// The private link: /recordings/<token>.
+  token       String          @unique
+  title       String
+  hostId      String
+  host        User            @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  /// The campus the host teaches at; its owners and administrators see the recording too.
+  orgId       String?
+  org         Organization?   @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  meetingId   String?
+  meeting     Meeting?        @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+  streamId    String?
+  stream      LiveStream?     @relation(fields: [streamId], references: [id], onDelete: SetNull)
+  status      RecordingStatus @default(RECORDING)
+  egressId    String?
+  fileKey     String
+  sizeBytes   BigInt?
+  durationSec Int?
+  startedAt   DateTime        @default(now())
+  endedAt     DateTime?
+  expiresAt   DateTime?
+
+  @@index([hostId, startedAt])
+  @@index([orgId, startedAt])
+  @@index([status, expiresAt])
 }
 
 model LiveChatMessage {
@@ -2324,6 +2416,9 @@ model Video {
   views       Int             @default(0)
   /// The uploader can close a video to new comments; the ones already there stay readable.
   commentsOn  Boolean         @default(true)
+  /// A paid video is sold as this product: whoever owns it may watch. Null: free.
+  productId   String?         @unique
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   comments    VideoComment[]
@@ -2697,6 +2792,7 @@ model Advertisement {
   payments    Payment[]
 
   @@index([placement, status])
+  @@index([createdById])
 }
 
 // ---------------------------------------------------------------------------
@@ -2910,6 +3006,7 @@ model SupportTicket {
   updatedAt  DateTime     @updatedAt
 
   @@index([status])
+  @@index([userId])
 }
 
 /// Development mail sink. Production replaces the adapter; the table stays useful for audits.

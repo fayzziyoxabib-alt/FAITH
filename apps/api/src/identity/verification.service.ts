@@ -9,7 +9,7 @@
  * A reviewer sees the files and every check, and makes the decision.
  */
 import { Injectable } from '@nestjs/common';
-import { CAMPUS_ORG_TYPES } from '@faith/config';
+import { CAMPUS_ORG_TYPES, ORG_APPLICATION, type OrgTypeKey } from '@faith/config';
 import { Prisma, type Organization } from '@faith/database';
 import type { verificationBody } from '@faith/validators';
 import { createHash, randomBytes } from 'node:crypto';
@@ -31,14 +31,29 @@ const DOC_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'application
 const AI_IMAGE_MAX = 5 * 1024 * 1024;
 const AI_PDF_MAX = 20 * 1024 * 1024;
 
-/** Which documents each kind needs: every group must be met by at least one of its kinds. */
+/** Which documents a person's request needs (an organization's are in ORG_APPLICATION): every group must be met by at least one of its kinds. */
 const REQUIRED: Record<string, string[][]> = {
   IDENTITY: [['passport', 'id_card'], ['selfie']],
-  ORGANIZATION: [['registration', 'license', 'accreditation']],
   SELLER: [['passport', 'id_card', 'registration', 'license', 'tax']],
   BRAND: [['registration', 'license', 'tax', 'authority']],
   DEVELOPER: [['passport', 'id_card', 'registration']],
 };
+
+/** The answers this kind of organization is asked for, and nothing else. */
+export function applicationAnswers(type: string, raw: Record<string, unknown>): Record<string, string> {
+  const spec = ORG_APPLICATION[type as OrgTypeKey];
+  const out: Record<string, string> = {};
+  for (const f of spec?.fields ?? []) {
+    const v = raw[f.key];
+    if (f.column || typeof v !== 'string' || !v.trim()) continue;
+    const text = v.trim();
+    if (f.type === 'number' && !/^\d{1,9}$/.test(text)) throw badRequest('FIELD_INVALID', { field: f.key });
+    if (f.type === 'url' && !/^https?:\/\/\S+\.\S+$/i.test(text)) throw badRequest('FIELD_INVALID', { field: f.key });
+    if (f.type === 'select' && !f.options?.includes(text)) throw badRequest('FIELD_INVALID', { field: f.key });
+    out[f.key] = text;
+  }
+  return out;
+}
 
 const isCampus = (type: string) => (CAMPUS_ORG_TYPES as readonly string[]).includes(type);
 
@@ -108,7 +123,21 @@ export class VerificationService {
     const open = await db.verificationRequest.findFirst({ where: { userId, kind: body.kind, status: 'PENDING', orgId: body.orgId ?? null } });
     if (open) throw conflict('VERIFICATION_PENDING');
 
-    const groups = REQUIRED[body.kind] ?? [];
+    // An organization answers the questions and sends the documents its own kind needs.
+    const spec = org && body.kind === 'ORGANIZATION' ? ORG_APPLICATION[org.type as OrgTypeKey] : null;
+    let answers: Record<string, string> = {};
+    let legal: { legalName?: string; tin?: string; licenseNumber?: string } = {};
+    if (org && spec) {
+      answers = { ...applicationAnswers(org.type, (org.details ?? {}) as Record<string, unknown>), ...applicationAnswers(org.type, body.application ?? {}) };
+      const typed = body.details ?? {};
+      legal = {
+        legalName: typed.legalName ?? org.legalName ?? undefined, tin: typed.tin ?? org.tin ?? undefined, licenseNumber: typed.licenseNumber ?? org.licenseNumber ?? undefined,
+      };
+      const missing = spec.fields.filter((f) => f.required && !(f.column ? legal[f.key as keyof typeof legal] : answers[f.key])).map((f) => f.key);
+      if (missing.length) throw badRequest('DETAILS_REQUIRED', { fields: missing });
+    }
+
+    const groups = spec ? spec.documents.filter((d) => d.required).map((d) => [...d.kinds]) : REQUIRED[body.kind] ?? [];
     const kinds = new Set(body.documents.map((d) => d.kind));
     if (groups.some((g) => !g.some((k) => kinds.has(k as never)))) throw badRequest('DOCUMENTS_REQUIRED');
 
@@ -128,14 +157,14 @@ export class VerificationService {
       const r = await tx.verificationRequest.create({
         data: {
           userId, kind: body.kind, orgId: org?.id ?? null,
-          evidence: { note: body.note ?? null, details: body.details } as Prisma.InputJsonValue,
+          evidence: { note: body.note ?? null, details: { ...answers, ...body.details } } as Prisma.InputJsonValue,
           checks: checks as unknown as Prisma.InputJsonValue,
         },
       });
       await tx.verificationDocument.createMany({
         data: docs.map((d) => ({ requestId: r.id, userId, kind: d.kind, fileKey: d.key, fileMime: d.mime, fileName: d.name, sizeBytes: d.size, sha256: d.sha256 })),
       });
-      if (org && body.kind === 'ORGANIZATION') await tx.organization.update({ where: { id: org.id }, data: { status: 'PENDING' } });
+      if (org && body.kind === 'ORGANIZATION') await tx.organization.update({ where: { id: org.id }, data: { status: 'PENDING', details: answers, ...legal } });
       const reviewers = await tx.userRole.findMany({
         where: { role: { permissions: { some: { permission: { key: 'admin.verification.review' } } } }, user: { status: 'ACTIVE' } },
         select: { userId: true }, distinct: ['userId'], take: 50,
@@ -341,7 +370,7 @@ export class VerificationService {
         data: {
           userId: v.userId, kind: approve ? 'verification.approved' : 'verification.rejected',
           params: { kind: v.kind, name: v.org?.name ?? v.user.profile?.displayName ?? '', note: note ?? '' },
-          href: v.org ? '/app/campus' : '/app/settings/verification',
+          href: v.org ? `/app/campus/org/${v.org.id}` : '/app/settings/verification',
         },
       });
       await this.audit.record({ actor: { id: actorId }, action: `verification.${approve ? 'approved' : 'rejected'}`, resourceType: 'VerificationRequest', resourceId: id, metadata: { kind: v.kind, note } }, tx);

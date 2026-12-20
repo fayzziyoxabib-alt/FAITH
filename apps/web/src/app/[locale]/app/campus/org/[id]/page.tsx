@@ -1,4 +1,5 @@
 import { OrgLogo } from '@/components/campus/cards';
+import { AccessSteps } from '@/components/campus/access-steps';
 import { DomainPanel, JoinCodePanel, OrgBrandForm, Panel, type OrgBrand } from '@/components/campus/org';
 import { ImageSlot } from '@/components/commerce/image-slot';
 import { Badge, Breadcrumbs, LinkButton, PageHeader, StatCard, StatusBadge } from '@/components/ui/primitives';
@@ -54,6 +55,8 @@ export default async function ManageOrganization({ params }: { params: Promise<{
           </div>
         )}
       </div>
+
+      {manager && <AccessSteps orgId={org.id} />}
 
       <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label={t('campus.stats.people')} value={people} />

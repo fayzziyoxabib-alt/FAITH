@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { pageContext } from '@/lib/page';
 import { ShieldCheck } from 'lucide-react';
 
-type Org = { id: string; name: string; status: string; legalName: string | null; tin: string | null; licenseNumber: string | null; myRole: string };
+type Org = { id: string; name: string; type: string; details: Record<string, string> | null; status: string; legalName: string | null; tin: string | null; licenseNumber: string | null; myRole: string };
 
 /** The organization proves itself: its registration, licence or accreditation, checked by FAITH. */
 export default async function VerifyOrganization({ params }: { params: Promise<{ id: string }> }) {
@@ -23,8 +23,8 @@ export default async function VerifyOrganization({ params }: { params: Promise<{
       {open && (
         <Card className="mb-8 p-5 sm:p-6">
           <VerificationForm
-            mode="ORGANIZATION" orgId={org.id}
-            defaults={{ legalName: org.legalName, tin: org.tin, licenseNumber: org.licenseNumber, signerName: me.profile?.displayName ?? '' }}
+            mode="ORGANIZATION" orgId={org.id} orgType={org.type}
+            defaults={{ ...org.details, legalName: org.legalName, tin: org.tin, licenseNumber: org.licenseNumber, signerName: me.profile?.displayName ?? '' }}
           />
         </Card>
       )}

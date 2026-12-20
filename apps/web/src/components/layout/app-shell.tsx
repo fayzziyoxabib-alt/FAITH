@@ -5,7 +5,7 @@ import {
   BarChart3, Bell, BookOpen, Bot, Briefcase, Code2, CreditCard, FileCheck2, FolderKanban, Heart, KeyRound, Layers, Library,
   LayoutDashboard, Megaphone, MessageSquare, Package, Plus, Receipt, ScrollText, Search, Settings, ShieldCheck, Sparkles, Store,
   Users, Wallet, Webhook, Workflow, type LucideIcon, FlaskConical, LifeBuoy, Gavel, Radio, Video,
-  BadgeCheck, Clapperboard, GraduationCap, Headset, Landmark, Newspaper, UserCog,
+  BadgeCheck, Building2, Clapperboard, Film, KeySquare, GraduationCap, Headset, Landmark, Newspaper, UserCog,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -62,6 +62,7 @@ const WORKSPACE_ITEMS: Record<string, Item[]> = {
 
 const SHARED: Item[] = [
   { href: '/app/messages', key: 'messages', icon: MessageSquare }, { href: '/app/meetings', key: 'meetings', icon: Video },
+  { href: '/app/recordings', key: 'recordings', icon: Film },
   { href: '/app/campus', key: 'campus', icon: GraduationCap }, { href: '/app/videos', key: 'videos', icon: Clapperboard },
   { href: '/app/notifications', key: 'notifications', icon: Bell },
   { href: '/app/ai', key: 'ai', icon: Sparkles }, { href: '/app/automations', key: 'automations', icon: Workflow },
@@ -70,6 +71,8 @@ const SHARED: Item[] = [
 
 const ADMIN_ITEMS: (Item & { permission: string })[] = [
   { href: '/admin', key: 'overview', icon: LayoutDashboard, exact: true, permission: 'admin.finance.read' },
+  { href: '/admin/accounts', key: 'accounts', icon: KeySquare, permission: 'admin.accounts.issue' },
+  { href: '/admin/campuses', key: 'campuses', icon: Building2, permission: 'admin.accounts.issue' },
   { href: '/admin/users', key: 'users', icon: Users, permission: 'admin.users.read' },
   { href: '/admin/verifications', key: 'verifications', icon: BadgeCheck, permission: 'admin.verification.review' },
   { href: '/admin/payments', key: 'payments', icon: Landmark, permission: 'admin.payments.confirm' },
@@ -89,7 +92,7 @@ const ADMIN_ITEMS: (Item & { permission: string })[] = [
 
 function Topbar({ me, cartLabel, notificationsLabel, drawer }: { me: Me; cartLabel: string; notificationsLabel: string; drawer: ReactNode }) {
   return (
-    <header className="vt-topbar glass sticky top-3 z-40 mx-3 flex h-14 items-center gap-2 rounded-2xl px-2.5 sm:px-3 lg:mx-0">
+    <header className="vt-topbar lq sticky top-3 z-40 mx-3 flex h-14 items-center gap-2 rounded-full px-2.5 sm:px-3 lg:mx-0">
       {drawer}
       <div className="ms-auto flex items-center gap-1">
         <CommandPalette />

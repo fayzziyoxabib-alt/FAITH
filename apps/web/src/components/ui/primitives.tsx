@@ -44,7 +44,7 @@ export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; 
 }
 
 const STATUS_TONES: Record<string, Tone> = {
-  PAID: 'positive', PUBLISHED: 'positive', ACTIVE: 'positive', APPROVED: 'positive', OPEN: 'positive', COMPLETED: 'positive', SUCCEEDED: 'positive', PROCESSED: 'positive', DELIVERED: 'positive', VISIBLE: 'positive', HIRED: 'positive', RESOLVED: 'positive', SHIPPED: 'positive', RUNNING: 'accent', CONFIRMED: 'negative',
+  VERIFIED: 'positive', PAID: 'positive', PUBLISHED: 'positive', ACTIVE: 'positive', APPROVED: 'positive', OPEN: 'positive', COMPLETED: 'positive', SUCCEEDED: 'positive', PROCESSED: 'positive', DELIVERED: 'positive', VISIBLE: 'positive', HIRED: 'positive', RESOLVED: 'positive', SHIPPED: 'positive', RUNNING: 'accent', CONFIRMED: 'negative',
   PENDING: 'warning', PENDING_PAYMENT: 'warning', REQUESTED: 'warning', SUBMITTED: 'warning', IN_REVIEW: 'warning', PENDING_REVIEW: 'warning', APPLIED: 'warning', APPEALED: 'warning', PARTIALLY_REFUNDED: 'warning', REVIEWING: 'warning', SHORTLISTED: 'accent', INTERVIEW: 'accent', OFFER: 'accent', PAUSED: 'warning', PAST_DUE: 'warning', DISPUTED: 'warning', CHANGES_REQUESTED: 'warning',
   REJECTED: 'negative', FAILED: 'negative', PAYMENT_FAILED: 'negative', SUSPENDED: 'negative', REVOKED: 'negative', REVERSED: 'negative', HIGH: 'negative', BANNED: 'negative', ROLLED_BACK: 'negative', DENIED: 'negative',
 };

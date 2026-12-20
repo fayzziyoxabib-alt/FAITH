@@ -4,22 +4,12 @@ import { Modal, toast, useErrorMessage } from '@/components/ui/client';
 import { Button, fieldClass } from '@/components/ui/primitives';
 import { useRouter } from '@/i18n/navigation';
 import { clientApi } from '@/lib/client';
-import { Copy, Download, KeyRound, Loader2, Printer } from 'lucide-react';
+import { parseStudents } from '@/lib/students';
+import { Copy, Download, FileUp, KeyRound, Loader2, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
 
-type Row = { name: string; studentNumber?: string; group?: string; department?: string; email?: string };
 type Credential = { name: string; username: string; password: string | null; status: 'created' | 'existing' };
-
-/** One student per line: name; student number; group; department; email. Commas or tabs work too. */
-function parse(text: string): Row[] {
-  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
-    const parts = line.split(/\t|;|,/).map((p) => p.trim());
-    const email = parts.find((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p));
-    const rest = parts.filter((p) => p !== email);
-    return { name: rest[0] ?? '', studentNumber: rest[1] || undefined, group: rest[2] || undefined, department: rest[3] || undefined, email };
-  }).filter((r) => r.name.length >= 2);
-}
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
@@ -35,7 +25,7 @@ export function StudentsImport({ orgId, orgName, loginUrl }: { orgId: string; or
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<Credential[] | null>(null);
-  const rows = useMemo(() => parse(text), [text]);
+  const rows = useMemo(() => parseStudents(text), [text]);
 
   async function create() {
     if (!rows.length) return;
@@ -117,6 +107,11 @@ export function StudentsImport({ orgId, orgName, loginUrl }: { orgId: string; or
         placeholder={'Dilnoza Rahimova; S-2026-001; CS-21; Computer Science\nJasur Aliyev; S-2026-002; CS-21; ; jasur@mail.uz'} data-testid="students-paste"
       />
       <p className="text-xs text-muted">{t('campus.people.pasteHint')}</p>
+      <label htmlFor={`${id}-csv`} className="fx-btn fx-secondary fx-sm cursor-pointer"><FileUp size={14} />{t('campus.people.fromMoodle')}</label>
+      <input
+        id={`${id}-csv`} type="file" accept=".csv,.txt,text/csv" className="sr-only" data-testid="students-csv"
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then(setText); }}
+      />
       <Button onClick={create} disabled={!rows.length || busy} data-testid="students-create">
         {busy && <Loader2 size={15} className="animate-spin" />}{t('campus.people.create', { count: rows.length })}
       </Button>

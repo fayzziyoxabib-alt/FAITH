@@ -1,10 +1,11 @@
+import { pageMetadata } from '@/lib/meta';
 import { FaithLockup } from '@/components/ui/logo';
 import { LinkButton } from '@/components/ui/primitives';
 import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('about.title') };
+  return pageMetadata('/about', t('about.title'), t('about.p1'));
 }
 
 export default async function AboutPage() {

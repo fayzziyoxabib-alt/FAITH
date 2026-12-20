@@ -51,7 +51,18 @@ export class EventsService {
 
 @Injectable()
 export class SettingsService {
+  private readonly cache = new Map<string, { at: number; value: unknown }>();
+
   constructor(private readonly prisma: PrismaService) {}
+
+  /** For settings read on many requests: up to ten seconds old, and fresh at once after a change here. */
+  async cached<T>(key: string, fallback: T): Promise<T> {
+    const hit = this.cache.get(key);
+    if (hit && Date.now() - hit.at < 10_000) return hit.value as T;
+    const value = await this.get(key, fallback);
+    this.cache.set(key, { at: Date.now(), value });
+    return value;
+  }
 
   async get<T>(key: string, fallback: T, tx?: Tx): Promise<T> {
     const row = await (tx ?? this.prisma.db).platformSetting.findUnique({ where: { key } });
@@ -59,6 +70,7 @@ export class SettingsService {
   }
 
   async set(key: string, value: unknown, actorId: string) {
+    this.cache.delete(key);
     return this.prisma.db.platformSetting.upsert({
       where: { key },
       update: { value: value as Prisma.InputJsonValue, updatedById: actorId },

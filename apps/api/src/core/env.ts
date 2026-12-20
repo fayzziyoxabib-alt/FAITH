@@ -20,6 +20,11 @@ const schema = z.object({
    * sent, while everything else runs in production mode. The development mailbox stays closed.
    */
   PUBLIC_DEMO: bool.default(false),
+  /**
+   * Video, chat and broadcasts only inside the FAITH apps. `off` opens them to browsers, for local
+   * development and tests; the founder's switch in Admin > Settings overrides either.
+   */
+  APP_GATE: z.enum(['on', 'off']).default(process.env.NODE_ENV === 'production' ? 'on' : 'off'),
   /** Runs the outbox and webhook loop inside the API process, for hosts without a worker. */
   RUN_WORKER: bool.default(false),
   /**

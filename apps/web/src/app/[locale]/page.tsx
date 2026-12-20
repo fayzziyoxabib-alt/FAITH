@@ -8,10 +8,12 @@ import { LinkButton } from '@/components/ui/primitives';
 import { Link, redirect } from '@/i18n/navigation';
 import { getMe, tryPublicApi } from '@/lib/api';
 import { money, number, percent } from '@/lib/format';
+import { pageMetadata } from '@/lib/meta';
 import type { Campaign, Job, Paged, ProductCard } from '@/lib/types';
 import { DEFAULT_COMMISSION_BPS, PERSONAS } from '@faith/config';
 import { commissionFor } from '@faith/money';
 import { ArrowUpRight } from 'lucide-react';
+import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 const ECOSYSTEM = ['creators', 'customers', 'developers', 'businesses', 'products', 'communities', 'rewards', 'applications'] as const;
@@ -24,6 +26,12 @@ function splitPhrase(text: string): [string, string] {
 
 /** Tagline words ("Create. Sell. Earn.") for the moving band. */
 const words = (tagline: string) => tagline.split(/(?<=[.。．!！])\s*/u).map((w) => w.replace(/[.。．!！]$/u, '')).filter(Boolean);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  const meta = await pageMetadata('', `FAITH: ${t('brand.philosophy')}`, t('brand.vision'));
+  return { ...meta, title: { absolute: meta.title as string } };
+}
 
 export default async function HomePage() {
   const [t, locale, me] = await Promise.all([getTranslations(), getLocale(), getMe().catch(() => null)]);
@@ -206,7 +214,7 @@ export default async function HomePage() {
                 <div data-theme="dark" className="overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_40px_90px_-40px_rgba(0,255,102,0.35)]">
                   <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
                     <span className="size-2.5 rounded-full bg-white/15" /><span className="size-2.5 rounded-full bg-white/15" /><span className="size-2.5 rounded-full bg-neon shadow-[0_0_10px_var(--neon)]" />
-                    <span className="ms-3 font-mono text-[0.7rem] text-white/40">order-notifier.ts</span>
+                    <span className="ms-3 font-mono text-[0.7rem] text-white/60">order-notifier.ts</span>
                   </div>
                   <pre dir="ltr" className="overflow-x-auto p-5 font-mono text-[0.8125rem] leading-relaxed text-white/75"><code>
                     <span className="text-[#7DFFB2]">import</span>{' { FaithClient, verifyWebhook } '}<span className="text-[#7DFFB2]">from</span> <span className="text-neon">{`'@faith/sdk'`}</span>{';\n\n'}

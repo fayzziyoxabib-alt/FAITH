@@ -6,12 +6,13 @@ import { api } from '@/lib/api';
 import { pageContext } from '@/lib/page';
 
 export default async function MeetingsPage() {
-  const { t, locale } = await pageContext();
-  const meetings = await api<MeetingInfo[]>('/meetings');
+  const { t, locale, me } = await pageContext();
+  const [meetings, recordings] = await Promise.all([api<MeetingInfo[]>('/meetings'), api<{ available: boolean }>('/recordings')]);
+  const teaches = me.roles.includes('university') || me.roles.includes('educator');
   return (
     <>
       <PageHeader title={t('live.meet.title')} description={t('live.meet.body')} />
-      <IntlScope ns={['live']}><MeetingsHome meetings={meetings} locale={locale} /></IntlScope>
+      <IntlScope ns={['live']}><MeetingsHome meetings={meetings} locale={locale} canRecord={recordings.available} recordDefault={teaches} /></IntlScope>
     </>
   );
 }

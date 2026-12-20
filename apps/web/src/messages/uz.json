@@ -230,7 +230,16 @@
     "FOUNDER_PROTECTED": "Asoschining akkauntini bu yerda oʻzgartirib boʻlmaydi.",
     "FOUNDER_ROLE_LOCKED": "Asoschi roli bu yerda berilmaydi va olib qoʻyilmaydi.",
     "FOUNDER_EMAIL_UNKNOWN": "Asoschi manzili oʻzingizniki yoki serverda asoschi deb belgilangan manzil (FOUNDER_EMAILS) boʻlishi kerak.",
-    "SET_ON_PAYMENTS_PAGE": "Buni Toʻlovlar sahifasida oʻzgartiring."
+    "SET_ON_PAYMENTS_PAGE": "Buni Toʻlovlar sahifasida oʻzgartiring.",
+    "APP_REQUIRED": "Bu faqat FAITH ilovasida ishlaydi.",
+    "DETAILS_REQUIRED": "Majburiy savollarning hammasiga javob bering.",
+    "CAMPUS_PAYMENT_REQUIRED": "Avval ulanish toʻlovini qiling.",
+    "CAMPUS_PRICE_NOT_SET": "Bu tur uchun narx hali belgilanmagan.",
+    "ALREADY_PAID": "Toʻlov allaqachon qilingan.",
+    "RECORDING_UNAVAILABLE": "Yozib olish boshlanmadi. Oylik yozish vaqti tugagan boʻlishi mumkin.",
+    "RECORDING_NOT_FOUND": "Yozuv topilmadi yoki 48 soati tugagan.",
+    "VIDEO_REQUIRES_PURCHASE": "Bu video pullik. Avval toʻlang.",
+    "VIDEO_HAS_BUYERS": "Bu videoni sotib olganlar bor. Avval pulini qaytaring."
   },
   "status": {
     "DRAFT": "Qoralama",
@@ -282,7 +291,8 @@
     "REVERSED": "Qaytarib olingan",
     "AWAITING_CONFIRMATION": "Tasdiq kutilmoqda",
     "CONFIRMED": "Tasdiqlangan",
-    "DECLINED": "Rad etilgan"
+    "DECLINED": "Rad etilgan",
+    "VERIFIED": "Tasdiqlangan"
   },
   "nav": {
     "marketplace": "Marketpleys",
@@ -370,7 +380,8 @@
       "live": "Jonli efir",
       "campus": "Kampus",
       "videos": "Mening videolarim",
-      "news": "Yangiliklar va tadbirlar"
+      "news": "Yangiliklar va tadbirlar",
+      "recordings": "Efir yozuvlari"
     },
     "toggleMotion": "Animatsiyalar",
     "leaderboard": "Reyting",
@@ -625,7 +636,7 @@
     "emailOrUsername": "Email yoki login",
     "mustChange": {
       "title": "Oʻz parolingizni qoʻying",
-      "body": "Siz {username} sifatida universitetingiz bergan vaqtinchalik parol bilan kirdingiz. Faqat oʻzingiz biladigan yangi parol tanlang.",
+      "body": "Siz {username} sifatida vaqtinchalik parol bilan kirdingiz. Faqat oʻzingiz biladigan yangi parol tanlang.",
       "current": "Vaqtinchalik parol",
       "next": "Yangi parol",
       "hint": "Kamida 10 ta belgi. Vaqtinchalik parolni qayta ishlatmang.",
@@ -714,7 +725,8 @@
       "SUBSCRIPTION": "Pro obunasi",
       "CAMPAIGN_FUNDING": "Kampaniya byudjeti",
       "ADVERTISING": "Reklama byudjeti",
-      "APP_PURCHASE": "Ilova xaridi"
+      "APP_PURCHASE": "Ilova xaridi",
+      "CAMPUS_ACCESS": "FAITH’ga ulanish"
     }
   },
   "rewards": {
@@ -1042,18 +1054,20 @@
     "a": {
       "fee": "FAITH yakunlangan savdolardan 3,5% oladi. Bu chegirmalardan keyingi mahsulot summasidan, soliqsiz hisoblanadi. Toʻlov xizmati xarajatlari va soliqlar alohida.",
       "refund": "Buyurtmangizdan qaytarish soʻrang. Sotuvchi tasdiqlagach, mahsulotga kirish tugaydi va tegishli komissiya bekor qilinadi.",
-      "payout": "Balansingiz FAITH moliyaviy reestrida qayd etiladi. Daromad sahifasidan pul yechish soʻrang. Mablagʻni litsenziyalangan toʻlov hamkorlari oʻtkazadi.",
+      "payout": "Balansingiz FAITH moliyaviy reestrida qayd etiladi. Daromad sahifasidan pul yechish soʻrang. Moliya xodimlari soʻrovni tekshirib, pulni oʻtkazadi.",
       "verify": "Baʼzi platformalar raqamlarni faqat ijodkor ruxsati bilan beradi. Rasmiy ulanish paydo boʻlguncha tekshiruvchi raqamlarni dalillaringiz asosida tekshiradi.",
       "languages": "Oʻzbek, rus, ingliz, turk, qozoq, arab, xitoy va ispan tillarida."
     }
   },
   "legal": {
-    "draft": "Bu ishlab chiqish uchun ishchi qoralama boʻlib, yurist tomonidan koʻrib chiqilmagan.",
+    "updated": "Yangilangan sana: {date}",
+    "short": "Qisqacha",
+    "languages": "Toʻliq matn oʻzbek, rus va ingliz tillarida mavjud.",
     "termsTitle": "Foydalanish shartlari",
     "privacyTitle": "Maxfiylik siyosati",
     "terms1": "FAITH xaridorlar, sotuvchilar, ijodkorlar, ish beruvchilar va dasturchilarni bogʻlaydi. Har kim oʻzi eʼlon qilgan va sotgan narsa uchun javobgar.",
     "terms2": "FAITH mos yakunlangan savdolardan 3,5% komissiya oladi. Toʻlov xizmati xarajatlari va soliqlar alohida.",
-    "terms3": "Mablagʻlarni litsenziyalangan toʻlov hamkorlari saqlaydi va oʻtkazadi. FAITH bank emas va omonat qabul qilmaydi.",
+    "terms3": "Toʻlov hozircha oʻtkazma orqali qilinadi va chek boʻyicha tasdiqlanadi. FAITH bank emas va omonat qabul qilmaydi.",
     "privacy1": "Akkauntingizni yuritish uchun bergan maʼlumotlaringizni saqlaymiz: email, profil va platformadagi faoliyat.",
     "privacy2": "Sotuvchilar faqat ismingiz va oʻz doʻkonidagi xaridlaringizni koʻradi, emailingizni hech qachon koʻrmaydi. Ish beruvchilar profilingizni faqat rozilik bersangiz koʻradi.",
     "privacy3": "Sozlamalarda tavsiyalarni oʻchirish yoki akkauntni oʻchirish mumkin. Moliyaviy yozuvlar qonun talab qilgan joyda saqlanadi."
@@ -1235,7 +1249,12 @@
         "verification_rejected": "Tasdiqlash maʼqullanmadi: {note}",
         "video_moderated": "Videongiz olib tashlandi: {title}",
         "video_comment": "{name} videongizga izoh qoldirdi: «{title}»",
-        "video_reply": "{name} izohingizga javob berdi: «{title}»"
+        "video_reply": "{name} izohingizga javob berdi: «{title}»",
+        "campus_access_open": "{name}: toʻlov qabul qilindi. Maxsus havolangiz ochildi",
+        "campus_logins_due": "{name} toʻladi. 24 soat ichida login bering",
+        "campus_logins_ready": "{name}: login va parol tayyor",
+        "recording_ready": "Yozuv tayyor: {title}. 48 soat ichida koʻring",
+        "recording_failed": "Efir yozib olinmadi: {title}"
       }
     },
     "settings": {
@@ -1365,12 +1384,12 @@
       "body": "Balansingiz toʻgʻridan-toʻgʻri moliyaviy reestrdan olinadi.",
       "available": "Mavjud",
       "requestPayout": "Pul yechishni soʻrash",
-      "payoutBody": "Soʻrovlarni moliya jamoasi koʻrib chiqadi, pulni litsenziyalangan toʻlov hamkori oʻtkazadi.",
+      "payoutBody": "Soʻrovlarni moliya jamoasi koʻrib chiqadi va tasdiqlangach pulni oʻtkazadi.",
       "payoutRequested": "Pul yechish soʻraldi",
       "amount": "Summa",
       "payouts": "Pul yechishlar",
       "noPayouts": "Hali pul yechilmagan.",
-      "ledgerNote": "Balanslar qarzdorlikni qayd etadi. FAITH hamyon emas: mablagʻlarni litsenziyalangan toʻlov hamkorlari saqlaydi.",
+      "ledgerNote": "Balanslar qarzdorlikni qayd etadi. FAITH bank yoki hamyon emas.",
       "verificationPending": "Shaxsingizni tasdiqlovchi hujjatlar tekshirilmoqda. Ular tasdiqlangach, pul yechish ochiladi.",
       "verificationNeeded": "Pul yechish uchun avval shaxsingizni tasdiqlang: pasport yoki ID karta va selfi.",
       "verifyNow": "Shaxsni tasdiqlash",
@@ -1803,7 +1822,9 @@
       "payments": "FAITH ga toʻlovlar",
       "chats": "Jonli chat",
       "staff": "Jamoa",
-      "videos": "Videolar"
+      "videos": "Videolar",
+      "accounts": "Akkauntlar",
+      "campuses": "Kampuslar"
     },
     "streams": {
       "commission": "Komissiya",
@@ -2142,6 +2163,64 @@
       "hide": "Yashirish",
       "remove": "Olib tashlash",
       "removeBody": "Video hamma uchun yoʻqoladi. Egasiga bildirishnoma keladi."
+    },
+    "accounts": {
+      "body": "Support, call-markaz, jamoa va kampuslar uchun login va parol yarating. Bu sahifa faqat sizda bor.",
+      "new": "Akkaunt ochish",
+      "newBody": "Login va parol tayyor boʻlgach, uni kishiga oʻzingiz berasiz.",
+      "kind": "Kim uchun?",
+      "kinds": {
+        "staff": "Jamoa",
+        "campus": "Kampus",
+        "newCampus": "Yangi kampus"
+      },
+      "name": "Ism",
+      "org": "Qaysi tashkilot?",
+      "username": "Login",
+      "usernameHint": "Boʻsh qoldirsangiz, tizim oʻzi tanlaydi. Kichik harf, raqam va _.",
+      "password": "Parol",
+      "passwordHint": "Boʻsh qoldirsangiz, kuchli parol yaratiladi. Kamida 10 belgi.",
+      "mustChange": "Birinchi kirishda oʻz parolini oʻrnatsin",
+      "create": "Login va parol yaratish",
+      "readyTitle": "{name} uchun tayyor",
+      "forOrg": "{name} uchun login",
+      "once": "Parol faqat hozir koʻrinadi. Yopishdan oldin nusxa oling.",
+      "copy": "Hammasini nusxalash",
+      "copied": "Nusxa olindi",
+      "empty": "Hali akkaunt ochmagansiz",
+      "does": "Vazifasi",
+      "seen": "Oxirgi kirish: {date}",
+      "never": "Hali kirmagan",
+      "reset": "Yangi parol",
+      "resetTitle": "{name}: yangi parol",
+      "resetBody": "Eski parol darhol ishlamay qoladi va barcha qurilmalardan chiqariladi."
+    },
+    "campuses": {
+      "body": "Ulanayotgan tashkilotlar. Login kutayotganlar birinchi turadi.",
+      "issued": "Login berilgan: {date}",
+      "hoursLeft": "{n} soat qoldi",
+      "overdue": "Muddat oʻtdi",
+      "unpaid": "Toʻlov kutilmoqda",
+      "copyLink": "Maxsus havoladan nusxa",
+      "grant": "Toʻlovsiz ochish",
+      "grantBody": "{name} toʻlovsiz ulanadi va maxsus havolasi ochiladi.",
+      "issue": "Login berish",
+      "open": "Ochish",
+      "prices": "Ulanish narxlari",
+      "pricesBody": "Bir martalik toʻlov. Boʻsh qoldirilgan tur uchun toʻlov soʻralmaydi."
+    },
+    "appGate": {
+      "title": "Brauzerda nima mumkin",
+      "content": "Video, chat va jonli efirlar",
+      "contentBody": "Video joylash va koʻrish, chatda yozish, efirga chiqish va qoʻshilish.",
+      "meetings": "Havola orqali uchrashuvlar",
+      "meetingsBody": "Yopilsa, ilovasi yoʻq mehmonlar (hozircha iPhone ham) qoʻshila olmaydi.",
+      "appOnly": "Faqat ilovada",
+      "everywhere": "Brauzerda ham ochiq",
+      "open": "Brauzerga ochish",
+      "close": "Faqat ilovaga oʻtkazish",
+      "openBody": "Brauzer skrinshot va ekran yozishni toʻxtata olmaydi.",
+      "closeBody": "Brauzerdagilar FAITH ilovasini yuklab olishga yoʻnaltiriladi."
     }
   },
   "badges": {
@@ -2400,7 +2479,11 @@
       "removed": "Tashkilotchi sizni qoʻngʻiroqdan chiqardi",
       "elsewhere": "Siz bu qoʻngʻiroqqa boshqa oyna yoki qurilmadan kirdingiz",
       "rejoin": "Qayta kirish",
-      "shortcuts": "Ctrl+D: mikrofon · Ctrl+E: kamera"
+      "shortcuts": "Ctrl+D: mikrofon · Ctrl+E: kamera",
+      "handShort": "Qoʻl",
+      "chatShort": "Chat",
+      "moreShort": "Yana",
+      "leaveShort": "Chiqish"
     },
     "prejoin": {
       "name": "Ismingiz",
@@ -2530,6 +2613,29 @@
     "dm": {
       "call": "Video qoʻngʻiroq",
       "startCall": "Video qoʻngʻiroq qilish"
+    },
+    "rec": {
+      "title": "Efir yozuvlari",
+      "body": "Tugagan efir va onlayn darslar 48 soat saqlanadi, keyin butunlay oʻchiriladi.",
+      "empty": "Hozircha yozuv yoʻq",
+      "unavailable": "Yozib olish hozir ulanmagan.",
+      "status": {
+        "RECORDING": "Tayyorlanmoqda",
+        "READY": "Tayyor",
+        "FAILED": "Yozilmadi"
+      },
+      "deletedAt": "{date} da butunlay oʻchiriladi",
+      "watch": "Koʻrish",
+      "copy": "Maxsus havoladan nusxa",
+      "deleteTitle": "Yozuv oʻchirilsinmi?",
+      "deleteBody": "Video hozir butunlay oʻchadi, uni qaytarib boʻlmaydi.",
+      "failed": "Bu efir yozilmay qolgan.",
+      "processing": "Yozuv tayyorlanmoqda. Bir necha daqiqadan keyin qayting.",
+      "on": "Yozilmoqda",
+      "notice": "Bu uchrashuv yozib olinadi va rahbariyat 48 soat ichida koʻrishi mumkin.",
+      "start": "Yozib olishni boshlash",
+      "stop": "Yozib olishni toʻxtatish",
+      "option": "Yozib olinsin (48 soat saqlanadi, keyin oʻchadi)"
     }
   },
   "support": {
@@ -2718,7 +2824,9 @@
         "BRAND": "Brend",
         "AGENCY": "Agentlik",
         "STUDIO": "Studiya",
-        "NONPROFIT": "Notijorat tashkilot"
+        "NONPROFIT": "Notijorat tashkilot",
+        "ONLINE_COURSE": "Onlayn maktab yoki kurs",
+        "SOLO_TEACHER": "Yakka ustoz"
       },
       "typeHints": {
         "UNIVERSITY": "Oliy taʼlim: talaba loginlari, kurslar, testlar va tadbirlar bilan kampus.",
@@ -2727,7 +2835,9 @@
         "BRAND": "Ijodkorlar bilan ishlaydigan brend.",
         "AGENCY": "Mijozlar uchun ishlaydigan agentlik.",
         "STUDIO": "Ijodiy yoki dasturiy studiya.",
-        "NONPROFIT": "Notijorat tashkilot yoki jamgʻarma."
+        "NONPROFIT": "Notijorat tashkilot yoki jamgʻarma.",
+        "ONLINE_COURSE": "Onlayn kurs asoschilari uchun: oʻquvchilar, video darslar, jonli darslar va toʻlovlar bir joyda.",
+        "SOLO_TEACHER": "Oʻzi dars beradiganlar uchun. Yuridik shaxs shart emas: pasport va selfi yetarli."
       },
       "typesPlural": {
         "UNIVERSITY": "Universitetlar",
@@ -2955,7 +3065,8 @@
         "accreditation": "Akkreditatsiya",
         "tax": "Soliq roʻyxati",
         "authority": "Ishonchnoma",
-        "other": "Boshqa"
+        "other": "Boshqa",
+        "diploma": "Diplom yoki sertifikat"
       },
       "required": "Majburiy",
       "optional": "Ixtiyoriy",
@@ -2998,7 +3109,8 @@
       "create": "Login yaratish ({count})",
       "resetConfirm": "{name} uchun yangi vaqtinchalik parol yaratilsinmi? Eskisi ishlamay qoladi va seanslari yakunlanadi.",
       "reset": "Yangi parol",
-      "resetTitle": "{name} uchun yangi parol"
+      "resetTitle": "{name} uchun yangi parol",
+      "fromMoodle": "CSV yoki Moodle faylidan olish"
     },
     "posts": {
       "saved": "Saqlandi",
@@ -3065,7 +3177,39 @@
       "filePick": "Fayl biriktirish",
       "update": "Arizani yangilash",
       "send": "Ariza berish",
-      "withdraw": "Qaytarib olish"
+      "withdraw": "Qaytarib olish",
+      "title": "Arizangiz uchun savollar",
+      "prepare": "Shu hujjatlarni tayyorlab qoʻying",
+      "fields": {
+        "legalName": "Yuridik nomi",
+        "tin": "STIR (INN) yoki JShShIR",
+        "licenseNumber": "Litsenziya raqami",
+        "leaderName": "Rahbar yoki asoschining F.I.Sh.",
+        "studentCount": "Talaba yoki oʻquvchilar soni",
+        "facultyCount": "Fakultetlar soni",
+        "currentLms": "Hozir qaysi tizimdan foydalanasiz?",
+        "subjects": "Qaysi fan yoki yoʻnalishlarni oʻqitasiz?",
+        "branchCount": "Filiallar soni",
+        "lessonFormat": "Darslar qanday oʻtadi?",
+        "channelUrl": "Sayt, kanal yoki sahifangiz havolasi",
+        "audience": "Obunachi yoki oʻquvchilaringiz soni",
+        "experienceYears": "Necha yillik tajribangiz bor?",
+        "industry": "Faoliyat sohasi",
+        "teamSize": "Jamoada necha kishi bor?",
+        "services": "Qanday xizmatlar koʻrsatasiz?",
+        "portfolioUrl": "Portfolio havolasi",
+        "mission": "Tashkilot nima bilan shugʻullanadi?"
+      },
+      "options": {
+        "none": "Hech qaysi",
+        "moodle": "Moodle",
+        "hemis": "HEMIS",
+        "other": "Boshqa",
+        "recorded": "Yozib olingan video darslar",
+        "live": "Jonli darslar",
+        "mixed": "Ikkalasi ham"
+      },
+      "pick": "Tanlang"
     },
     "videos": {
       "tooLarge": "Fayl 300 MB dan katta.",
@@ -3085,7 +3229,49 @@
       "org": "Tashkilot kanali",
       "noOrg": "Oʻz kanalim",
       "publish": "Eʼlon qilish",
-      "commentsOn": "Izohlarga ruxsat berish"
+      "commentsOn": "Izohlarga ruxsat berish",
+      "priceQuestion": "Bu video pullikmi yoki bepul?",
+      "free": "Bepul",
+      "freeHint": "Hamma darhol koʻradi.",
+      "paid": "Pullik",
+      "paidHint": "Avval toʻlaydi, keyin koʻradi.",
+      "price": "Narxi, {currency}",
+      "choosePrice": "Video pullik yoki bepul ekanini tanlang.",
+      "needsPro": "Video sotish uchun Pro va sotuvchi yoki kreator yoʻnalishi kerak.",
+      "paidTitle": "Bu pullik video. Toʻlovdan keyin darhol ochiladi.",
+      "payAndWatch": "Toʻlash va koʻrish",
+      "notOnSale": "Bu video hozir sotuvda emas.",
+      "makeFree": "Bepul qilish",
+      "makeFreeBody": "Video hammaga ochiladi va sotuvdan olinadi. Oldingi toʻlovlar qaytarilmaydi."
+    },
+    "access": {
+      "title": "FAITH’ga ulanish",
+      "step1": "Ariza",
+      "step1Body": "FAITH hujjatlaringizni tekshiradi.",
+      "step2": "Toʻlov",
+      "fee": "Ulanish toʻlovi: {amount}",
+      "paid": "Toʻlandi: {date}",
+      "receiptSent": "Chek yuborildi. FAITH tasdiqlashini kuting.",
+      "receiptRejected": "Chek qabul qilinmadi: {note}",
+      "pay": "Toʻlash",
+      "step3": "Admin ilovasi",
+      "step3Body": "Toʻlovdan keyin maxsus havolangiz ochiladi.",
+      "openLink": "Havolani ochish",
+      "step4": "Login va parol",
+      "step4Body": "FAITH toʻlovdan keyin 24 soat ichida beradi.",
+      "due": "{date} gacha beriladi",
+      "welcome": "Xush kelibsiz. Admin ilovangiz shu yerda",
+      "welcomeBody": "Toʻlovingiz qabul qilindi. Ilovani yuklab oling, login va parolni FAITH sizga oʻzi yetkazadi.",
+      "download": "Windows uchun yuklab olish · {size}",
+      "appSoon": "Ilova fayli tayyorlanmoqda. Hozircha brauzerdan kirishingiz mumkin.",
+      "signIn": "Kirish",
+      "get1": "Ilovani oʻrnating",
+      "get1Body": "FAITH Admin: kampusni boshqarish uchun alohida ilova.",
+      "get2": "Login va parolni oling",
+      "ready": "Tayyor. FAITH siz bilan bogʻlanib topshiradi.",
+      "get3": "Kiring va ishni boshlang",
+      "get3Body": "Birinchi kirishda oʻz parolingizni oʻrnatasiz.",
+      "private": "Bu shaxsiy havola. Uni begonalarga yubormang."
     }
   },
   "videoComments": {
@@ -3144,6 +3330,9 @@
     "whyAccountTitle": "Bir xil hisob",
     "whyAccountBody": "Saytdagi hisobingiz bilan kirasiz; kirish ilovada eslab qolinadi.",
     "allDownloads": "Barcha yuklamalar",
-    "home": "Bosh sahifa"
+    "home": "Bosh sahifa",
+    "wallTitle": "Buni FAITH ilovasida oching",
+    "wallBody": "Video, chat va jonli efirlar faqat ilovada ishlaydi: u kontentni skrinshot va ekran yozishdan himoya qiladi.",
+    "wallOpen": "Ilovada ochish"
   }
 }

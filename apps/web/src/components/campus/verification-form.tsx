@@ -7,23 +7,17 @@ import { clientApi, uploadFile } from '@/lib/client';
 import { CheckCircle2, FileUp, Loader2, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent } from 'react';
+import { ApplicationQuestions, applicationOf, readApplication } from './application';
 
 type Mode = 'IDENTITY' | 'ORGANIZATION';
-type Slot = { group: string; kinds: string[]; required: boolean };
+type Slot = { group: string; kinds: readonly string[]; required: boolean };
 type Doc = { kind: string; uploadId: string; name: string };
 
-/** Which documents each request needs. Every required group must have a file. */
-const SLOTS: Record<Mode, Slot[]> = {
-  IDENTITY: [
-    { group: 'id', kinds: ['passport', 'id_card'], required: true },
-    { group: 'selfie', kinds: ['selfie'], required: true },
-  ],
-  ORGANIZATION: [
-    { group: 'main', kinds: ['registration', 'license', 'accreditation'], required: true },
-    { group: 'second', kinds: ['license', 'accreditation', 'registration'], required: false },
-    { group: 'extra', kinds: ['tax', 'authority', 'other'], required: false },
-  ],
-};
+/** What a person sends to prove who they are. An organization's documents depend on its kind (ORG_APPLICATION). */
+const IDENTITY_SLOTS: readonly Slot[] = [
+  { group: 'id', kinds: ['passport', 'id_card'], required: true },
+  { group: 'selfie', kinds: ['selfie'], required: true },
+];
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf';
 
@@ -31,12 +25,12 @@ const ACCEPT = 'image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,
  * Documents for verification. Files go to private storage (never a public address), then the
  * request carries what the documents say, so automatic checks can compare the two.
  */
-export function VerificationForm({ mode, orgId, defaults = {} }: { mode: Mode; orgId?: string; defaults?: Record<string, string | null | undefined> }) {
+export function VerificationForm({ mode, orgId, orgType = 'BUSINESS', defaults = {} }: { mode: Mode; orgId?: string; orgType?: string; defaults?: Record<string, string | null | undefined> }) {
   const t = useTranslations();
   const id = useId();
   const router = useRouter();
   const errorMessage = useErrorMessage();
-  const slots = SLOTS[mode];
+  const slots: readonly Slot[] = mode === 'IDENTITY' ? IDENTITY_SLOTS : applicationOf(orgType)?.documents ?? [];
   const [kinds, setKinds] = useState<Record<string, string>>(() => Object.fromEntries(slots.map((s) => [s.group, s.kinds[0]!])));
   const [docs, setDocs] = useState<Record<string, Doc | null>>({});
   const [uploading, setUploading] = useState<string | null>(null);
@@ -64,14 +58,15 @@ export function VerificationForm({ mode, orgId, defaults = {} }: { mode: Mode; o
     const text = (k: string) => String(f.get(k) ?? '').trim() || undefined;
     const details = mode === 'IDENTITY'
       ? { fullName: text('fullName'), birthDate: text('birthDate'), documentNumber: text('documentNumber')?.toUpperCase(), pinfl: text('pinfl'), documentExpiry: text('documentExpiry') }
-      : { legalName: text('legalName'), tin: text('tin'), licenseNumber: text('licenseNumber'), signerName: text('signerName'), signerPosition: text('signerPosition') };
+      : { signerName: text('signerName'), signerPosition: text('signerPosition') };
+    const answers = mode === 'ORGANIZATION' ? readApplication(orgType, f) : null;
     const documents = slots.flatMap((s) => {
       const d = docs[s.group];
       return d ? [{ kind: kinds[s.group] ?? d.kind, uploadId: d.uploadId }] : [];
     });
     setBusy(true);
     try {
-      await clientApi('/verifications', { body: { kind: mode, orgId, note: text('note'), details, documents } });
+      await clientApi('/verifications', { body: { kind: mode, orgId, note: text('note'), details: { ...details, ...answers?.columns }, application: answers?.details, documents } });
       setDone(true);
       toast.success(t('campus.verify.sent'));
       router.refresh();
@@ -118,9 +113,7 @@ export function VerificationForm({ mode, orgId, defaults = {} }: { mode: Mode; o
             </>
           ) : (
             <>
-              {field('legalName', t('campus.verify.legalName'), { required: true })}
-              {field('tin', t('campus.verify.tin'), { inputMode: 'numeric', maxLength: 14, required: true, hint: t('campus.verify.tinHint') })}
-              {field('licenseNumber', t('campus.verify.licenseNumber'), { hint: t('campus.verify.licenseHint') })}
+              <ApplicationQuestions type={orgType} values={defaults} />
               {field('signerName', t('campus.verify.signerName'))}
               {field('signerPosition', t('campus.verify.signerPosition'))}
             </>

@@ -1,7 +1,7 @@
 import { Badge, cx } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { duration, type PostCard, type VideoCard } from '@/lib/campus';
-import { date, fileUrl, numberCompact } from '@/lib/format';
+import { date, fileUrl, money, numberCompact } from '@/lib/format';
 import { CalendarDays, Eye, MapPin, PlayCircle, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -61,6 +61,7 @@ export async function VideoTile({ video, sub }: { video: VideoCard; sub?: string
           // Decorative thumbnail: the title follows.
           ? <img src={fileUrl(video.thumbKey)} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" />
           : <span aria-hidden className="grid h-full place-items-center text-subtle"><PlayCircle size={30} /></span>}
+        {video.product && <span className="absolute start-1.5 top-1.5 rounded-full bg-neon px-2 py-0.5 text-[0.7rem] font-semibold text-black">{money(video.product.priceFromMinor, video.product.currency, locale)}</span>}
         {video.durationSec ? <span className="absolute end-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[0.7rem] text-white">{duration(video.durationSec)}</span> : null}
       </span>
       <span className="mt-2 line-clamp-2 block text-sm font-medium">{video.title}</span>

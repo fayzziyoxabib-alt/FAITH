@@ -1,7 +1,7 @@
 import { FreshDownload } from '@/components/admin/fresh-download';
 import { ActionButton, AutoForm, FormDialog } from '@/components/ui/client';
 import { Badge, Card, PageHeader, SectionTitle } from '@/components/ui/primitives';
-import { api } from '@/lib/api';
+import { api, getMeta } from '@/lib/api';
 import { pageContext } from '@/lib/page';
 import { DEFAULT_COMMISSION_BPS, SETTING_KEYS } from '@/lib/settings-keys';
 import { date, fileSize, percent } from '@/lib/format';
@@ -14,7 +14,8 @@ type Backups = { enabled: boolean; keepDays: number; ownPassphrase: boolean; sto
 
 export default async function AdminSettings() {
   const { t, m, me, locale } = await pageContext();
-  const [plans, settings] = await Promise.all([api<Plan[]>('/admin/plans'), api<Setting[]>('/admin/settings')]);
+  const founder = me.roles.includes('founder');
+  const [plans, settings, meta] = await Promise.all([api<Plan[]>('/admin/plans'), api<Setting[]>('/admin/settings'), founder ? getMeta(0) : null]);
   const canFlags = me.permissions.includes('admin.flags.write');
   const flags = canFlags ? await api<Flag[]>('/admin/flags') : [];
   // Backups hold everyone's data, so only founders (super admins) see this section.
@@ -63,6 +64,25 @@ export default async function AdminSettings() {
           )}
         </Card>
       </div>
+      {founder && (
+        <section className="mt-8" data-testid="app-gate">
+          <SectionTitle title={t('admin.appGate.title')} />
+          <ul className="card divide-y divide-line">
+            {([['content', SETTING_KEYS.appOnly], ['meetings', SETTING_KEYS.appOnlyMeetings]] as const).map(([scope, key]) => {
+              const on = !!meta?.appOnly?.[scope];
+              return (
+                <li key={key} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                  <span className="min-w-0 flex-1 basis-64"><span className="font-medium">{t(`admin.appGate.${scope}`)}</span><span className="block text-xs text-muted">{t(`admin.appGate.${scope}Body`)}</span></span>
+                  <span className="flex items-center gap-2">
+                    <Badge tone={on ? 'positive' : 'warning'}>{on ? t('admin.appGate.appOnly') : t('admin.appGate.everywhere')}</Badge>
+                    <ActionButton endpoint={`/admin/settings/${key}`} method="PUT" body={{ value: !on, confirm: true }} label={on ? t('admin.appGate.open') : t('admin.appGate.close')} success={t('common.saved')} confirm={{ title: t(`admin.appGate.${scope}`), body: on ? t('admin.appGate.openBody') : t('admin.appGate.closeBody') }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {backups && (
         <section className="mt-8" data-testid="backups">
           <SectionTitle

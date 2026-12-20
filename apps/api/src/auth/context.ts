@@ -2,10 +2,11 @@ import {
   CanActivate, createParamDecorator, ExecutionContext, Injectable, SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { CAMPUS_ROLES, FREE_ROLES, STAFF_ROLES, type Feature, type Permission, type RoleKey } from '@faith/config';
+import { CAMPUS_ROLES, FOUNDER_ROLE, FREE_ROLES, STAFF_ROLES, type Feature, type Permission, type RoleKey } from '@faith/config';
 import type { Session, User } from '@faith/database';
 import type { Request } from 'express';
 import { env } from '../core/env';
+import { logger } from '../core/logger';
 import { forbidden, unauthorized } from '../core/errors';
 import { sha256 } from '../core/crypto';
 import { PrismaService } from '../core/prisma.service';
@@ -96,10 +97,14 @@ export class SessionGuard implements CanActivate {
     if (user.status === 'DELETED') return undefined;
 
     if (Date.now() - session.lastSeenAt.getTime() > 60_000) {
-      await this.prisma.db.session.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } });
+      // A note for the devices list; the request does not wait for it. updateMany: the session may
+      // be gone by then, and that is fine.
+      void this.prisma.db.session.updateMany({ where: { id: session.id }, data: { lastSeenAt: new Date() } })
+        .catch((err: unknown) => logger.warn({ err: (err as Error).message }, 'session last-seen not saved'));
     }
     const { roles, subscriptions, ...plainUser } = user;
-    const pro = subscriptions.length > 0;
+    // The founder owns FAITH: nothing waits for a subscription.
+    const pro = subscriptions.length > 0 || roles.some((r) => r.role.key === FOUNDER_ROLE);
     // Campus roles come with a verified organization, not with Pro.
     const open = (key: string) => pro || FREE_ROLES.includes(key as RoleKey) || STAFF_ROLES.includes(key as RoleKey) || CAMPUS_ROLES.includes(key as RoleKey);
     const active = roles.filter((r) => open(r.role.key));

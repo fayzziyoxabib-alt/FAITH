@@ -4,11 +4,12 @@ import { toast, useErrorMessage } from '@/components/ui/client';
 import { Button, cx, fieldClass } from '@/components/ui/primitives';
 import { useRouter } from '@/i18n/navigation';
 import { clientApi } from '@/lib/client';
+import { ORG_TYPES } from '@faith/config';
 import { Check, Copy, Loader2, Lock, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ApplicationQuestions, DocumentsNeeded, readApplication } from './application';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 
-export const ORG_TYPES = ['UNIVERSITY', 'LEARNING_CENTER', 'BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'NONPROFIT'] as const;
 const SOCIALS = ['telegram', 'instagram', 'youtube', 'linkedin', 'facebook', 'x'] as const;
 const LOCKED = ['name', 'legalName', 'tin', 'licenseNumber'] as const;
 
@@ -71,8 +72,10 @@ export function OrgBrandForm({ org, create }: { org?: OrgBrand; create?: boolean
       foundedYear: s('foundedYear') ? Number(s('foundedYear')) : null,
       socials: Object.fromEntries(SOCIALS.map((k) => [k, s(`social_${k}`)])),
     };
-    if (!frozen) for (const k of LOCKED) body[k] = s(k);
-    if (create) body.type = type;
+    if (create) {
+      const answers = readApplication(type, f);
+      Object.assign(body, { type, name: s('name') }, answers.columns, { details: answers.details });
+    } else if (!frozen) for (const k of LOCKED) body[k] = s(k);
     void run(async () => {
       if (create) {
         const made = await clientApi<{ id: string }>('/orgs', { body });
@@ -101,12 +104,19 @@ export function OrgBrandForm({ org, create }: { org?: OrgBrand; create?: boolean
           </div>
         </fieldset>
       )}
-      <section className="grid gap-4 sm:grid-cols-2">
-        <h3 className="font-sans text-sm font-semibold sm:col-span-2">{t('campus.org.identity')}</h3>
+      {create && (
+        <section key={`docs-${type}`} className="lq animate-rise rounded-2xl p-4" data-testid="application-docs">
+          <h3 className="mb-2 font-sans text-sm font-semibold">{t('campus.apply.prepare')}</h3>
+          <DocumentsNeeded type={type} />
+        </section>
+      )}
+      <section className="grid gap-4 sm:grid-cols-2" data-kind={create ? type : undefined}>
+        <h3 className="font-sans text-sm font-semibold sm:col-span-2">{create ? t('campus.apply.title') : t('campus.org.identity')}</h3>
         <Text name="name" label={t('campus.org.name')} value={org?.name} locked={frozen} required max={120} />
+        {create ? <ApplicationQuestions key={type} type={type} values={{}} /> : <>
         <Text name="legalName" label={t('campus.org.legalName')} value={org?.legalName} locked={frozen} max={200} hint={t('campus.org.legalNameHint')} />
         <Text name="tin" label={t('campus.org.tin')} value={org?.tin} locked={frozen} max={14} hint={t('campus.org.tinHint')} />
-        <Text name="licenseNumber" label={t('campus.org.licenseNumber')} value={org?.licenseNumber} locked={frozen} max={80} hint={t('campus.org.licenseHint')} />
+        <Text name="licenseNumber" label={t('campus.org.licenseNumber')} value={org?.licenseNumber} locked={frozen} max={80} hint={t('campus.org.licenseHint')} /></>}
         <Text name="foundedYear" label={t('campus.org.foundedYear')} value={org?.foundedYear} type="number" />
         {frozen && <p className="flex items-center gap-1.5 text-xs text-muted sm:col-span-2"><Lock size={12} />{t('campus.org.lockedNote')}</p>}
       </section>

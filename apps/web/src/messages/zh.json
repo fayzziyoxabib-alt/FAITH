@@ -230,7 +230,16 @@
     "FOUNDER_PROTECTED": "不能在此更改创始人的账号。",
     "FOUNDER_ROLE_LOCKED": "创始人角色不在此授予或撤销。",
     "FOUNDER_EMAIL_UNKNOWN": "创始人邮箱必须是您自己的邮箱，或服务器中设为创始人的邮箱（FOUNDER_EMAILS）。",
-    "SET_ON_PAYMENTS_PAGE": "请在“付款”页面更改此项。"
+    "SET_ON_PAYMENTS_PAGE": "请在“付款”页面更改此项。",
+    "APP_REQUIRED": "此功能仅在 FAITH 应用中可用。",
+    "DETAILS_REQUIRED": "请回答所有必填问题。",
+    "CAMPUS_PAYMENT_REQUIRED": "请先支付加入费。",
+    "CAMPUS_PRICE_NOT_SET": "该类型尚未设置价格。",
+    "ALREADY_PAID": "已付款。",
+    "RECORDING_UNAVAILABLE": "录制未开始。本月录制时长可能已用完。",
+    "RECORDING_NOT_FOUND": "录像不存在或已超过 48 小时。",
+    "VIDEO_REQUIRES_PURCHASE": "这是付费视频，请先付款。",
+    "VIDEO_HAS_BUYERS": "已有人购买该视频，请先退款。"
   },
   "status": {
     "DRAFT": "草稿",
@@ -282,7 +291,8 @@
     "REVERSED": "已冲销",
     "AWAITING_CONFIRMATION": "等待确认",
     "CONFIRMED": "已确认",
-    "DECLINED": "已拒绝"
+    "DECLINED": "已拒绝",
+    "VERIFIED": "已认证"
   },
   "nav": {
     "marketplace": "市场",
@@ -370,7 +380,8 @@
       "live": "直播",
       "campus": "校园",
       "videos": "我的视频",
-      "news": "新闻与活动"
+      "news": "新闻与活动",
+      "recordings": "录像"
     },
     "toggleMotion": "动画",
     "leaderboard": "排行榜",
@@ -625,7 +636,7 @@
     "emailOrUsername": "邮箱或用户名",
     "mustChange": {
       "title": "设置您自己的密码",
-      "body": "您以 {username} 的身份、用学校提供的临时密码登录。请设置一个只有您知道的新密码。",
+      "body": "您已使用临时密码以 {username} 登录。请设置只有您知道的新密码。",
       "current": "临时密码",
       "next": "新密码",
       "hint": "至少 10 个字符。不要再次使用临时密码。",
@@ -714,7 +725,8 @@
       "SUBSCRIPTION": "Pro 订阅",
       "CAMPAIGN_FUNDING": "活动预算",
       "ADVERTISING": "广告预算",
-      "APP_PURCHASE": "应用购买"
+      "APP_PURCHASE": "应用购买",
+      "CAMPUS_ACCESS": "加入 FAITH"
     }
   },
   "rewards": {
@@ -1042,18 +1054,20 @@
     "a": {
       "fee": "FAITH 从已完成的销售中收取 3.5%，按折扣后、税前的商品金额计算。支付处理费和税费另计。",
       "refund": "在订单页面申请退款。卖家批准后，商品访问权结束，相应佣金被冲销。",
-      "payout": "您的余额记录在 FAITH 账本中。在收益页面申请提现，由持牌支付合作方转移资金。",
+      "payout": "您的余额记录在 FAITH 账本中。在收益页面申请提现，财务团队审核后转账。",
       "verify": "部分平台只在创作者授权后才提供数据。在官方连接建立之前，由审核员将数字与您的证据核对。",
       "languages": "乌兹别克语、俄语、英语、土耳其语、哈萨克语、阿拉伯语、中文和西班牙语。"
     }
   },
   "legal": {
-    "draft": "这是开发用工作草稿，尚未经律师审核。",
+    "updated": "最后更新：{date}",
+    "short": "简要说明",
+    "languages": "完整文本提供乌兹别克语、俄语和英语版本。",
     "termsTitle": "服务条款",
     "privacyTitle": "隐私政策",
     "terms1": "FAITH 连接买家、卖家、创作者、雇主和开发者。每个人对自己发布和销售的内容负责。",
     "terms2": "FAITH 对符合条件的已完成销售收取 3.5% 佣金。支付处理费和税费另计。",
-    "terms3": "资金由持牌支付合作方持有和转移。FAITH 不是银行，也不吸收存款。",
+    "terms3": "目前通过转账付款，并凭收据确认。FAITH 不是银行，也不吸收存款。",
     "privacy1": "我们存储您提供的信息以运营您的账户：邮箱、个人资料以及您在平台上的活动。",
     "privacy2": "卖家可看到您的姓名和在其店铺的购买记录，绝不会看到您的邮箱。雇主只有在您同意后才能看到您的资料。",
     "privacy3": "您可以在设置中关闭推荐或删除账户。财务记录按法律要求保留。"
@@ -1235,7 +1249,12 @@
         "verification_rejected": "认证未通过：{note}",
         "video_moderated": "您的视频已被下架：{title}",
         "video_comment": "{name} 评论了你的视频“{title}”",
-        "video_reply": "{name} 回复了你在“{title}”下的评论"
+        "video_reply": "{name} 回复了你在“{title}”下的评论",
+        "campus_access_open": "{name}：已收到付款，您的专属链接已开放",
+        "campus_logins_due": "{name} 已付款，请在 24 小时内交付账号",
+        "campus_logins_ready": "{name}：账号和密码已就绪",
+        "recording_ready": "录像已就绪：{title}，请在 48 小时内观看",
+        "recording_failed": "未录制：{title}"
       }
     },
     "settings": {
@@ -1365,12 +1384,12 @@
       "body": "您的余额直接来自账本。",
       "available": "可用",
       "requestPayout": "申请提现",
-      "payoutBody": "财务团队审核提现，由持牌支付合作方发送。",
+      "payoutBody": "财务团队审核每笔申请，批准后转账。",
       "payoutRequested": "已申请提现",
       "amount": "金额",
       "payouts": "提现",
       "noPayouts": "暂无提现。",
-      "ledgerNote": "余额记录应付款项。FAITH 不是钱包：资金由持牌支付合作方持有。",
+      "ledgerNote": "余额记录应付金额。FAITH 不是银行，也不是钱包。",
       "verificationPending": "您的身份文件正在审核。通过后即可提现。",
       "verificationNeeded": "提现前请先完成身份认证：护照或身份证，以及一张自拍。",
       "verifyNow": "认证身份",
@@ -1803,7 +1822,9 @@
       "payments": "向 FAITH 的付款",
       "chats": "实时对话",
       "staff": "团队",
-      "videos": "视频"
+      "videos": "视频",
+      "accounts": "账号",
+      "campuses": "校园"
     },
     "streams": {
       "commission": "佣金",
@@ -2142,6 +2163,64 @@
       "hide": "隐藏",
       "remove": "移除",
       "removeBody": "视频将对所有人消失。所有者会收到通知。"
+    },
+    "accounts": {
+      "body": "为客服、呼叫中心、团队和校园创建账号和密码。只有您能看到此页面。",
+      "new": "新建账号",
+      "newBody": "账号和密码生成后，由您亲自交给对方。",
+      "kind": "为谁创建？",
+      "kinds": {
+        "staff": "团队",
+        "campus": "校园",
+        "newCampus": "新校园"
+      },
+      "name": "姓名",
+      "org": "哪个组织？",
+      "username": "账号",
+      "usernameHint": "留空则自动生成。仅限小写字母、数字和 _。",
+      "password": "密码",
+      "passwordHint": "留空则生成强密码。至少 10 个字符。",
+      "mustChange": "首次登录时要求设置自己的密码",
+      "create": "生成账号和密码",
+      "readyTitle": "{name} 的账号已就绪",
+      "forOrg": "{name} 的账号",
+      "once": "密码仅显示这一次，关闭前请复制。",
+      "copy": "全部复制",
+      "copied": "已复制",
+      "empty": "尚未创建任何账号",
+      "does": "职责",
+      "seen": "最近登录：{date}",
+      "never": "尚未登录",
+      "reset": "新密码",
+      "resetTitle": "{name}：新密码",
+      "resetBody": "旧密码立即失效，所有设备都会退出登录。"
+    },
+    "campuses": {
+      "body": "正在加入的组织，等待账号的排在最前。",
+      "issued": "账号已交付：{date}",
+      "hoursLeft": "剩余 {n} 小时",
+      "overdue": "已逾期",
+      "unpaid": "等待付款",
+      "copyLink": "复制专属链接",
+      "grant": "免付费开通",
+      "grantBody": "{name} 将免费加入，并开放其专属链接。",
+      "issue": "交付账号",
+      "open": "打开",
+      "prices": "加入费用",
+      "pricesBody": "一次性付款。留空的类型无需付款。"
+    },
+    "appGate": {
+      "title": "浏览器可用功能",
+      "content": "视频、聊天和直播",
+      "contentBody": "发布和观看视频、聊天发言、开播和加入直播。",
+      "meetings": "链接会议",
+      "meetingsBody": "关闭后，没有应用的访客（目前包括 iPhone）无法加入。",
+      "appOnly": "仅限应用",
+      "everywhere": "浏览器也可用",
+      "open": "向浏览器开放",
+      "close": "改为仅限应用",
+      "openBody": "浏览器无法阻止截图或录屏。",
+      "closeBody": "浏览器用户会被引导下载 FAITH 应用。"
     }
   },
   "badges": {
@@ -2400,7 +2479,11 @@
       "removed": "主持人已将你移出通话",
       "elsewhere": "你已从另一个标签页或设备加入此通话",
       "rejoin": "重新加入",
-      "shortcuts": "Ctrl+D：麦克风 · Ctrl+E：摄像头"
+      "shortcuts": "Ctrl+D：麦克风 · Ctrl+E：摄像头",
+      "handShort": "举手",
+      "chatShort": "聊天",
+      "moreShort": "更多",
+      "leaveShort": "离开"
     },
     "prejoin": {
       "name": "你的名字",
@@ -2530,6 +2613,29 @@
     "dm": {
       "call": "视频通话",
       "startCall": "发起视频通话"
+    },
+    "rec": {
+      "title": "录像",
+      "body": "结束的直播和在线课程保留 48 小时，之后永久删除。",
+      "empty": "暂无录像",
+      "unavailable": "录制功能目前未连接。",
+      "status": {
+        "RECORDING": "处理中",
+        "READY": "就绪",
+        "FAILED": "失败"
+      },
+      "deletedAt": "将于 {date} 永久删除",
+      "watch": "观看",
+      "copy": "复制专属链接",
+      "deleteTitle": "删除此录像？",
+      "deleteBody": "视频将立即永久删除，无法恢复。",
+      "failed": "此直播未能录制。",
+      "processing": "录像正在处理，请几分钟后再来。",
+      "on": "录制中",
+      "notice": "本会议将被录制，管理层可在 48 小时内观看。",
+      "start": "开始录制",
+      "stop": "停止录制",
+      "option": "录制（保留 48 小时后删除）"
     }
   },
   "support": {
@@ -2718,7 +2824,9 @@
         "BRAND": "品牌",
         "AGENCY": "代理机构",
         "STUDIO": "工作室",
-        "NONPROFIT": "非营利组织"
+        "NONPROFIT": "非营利组织",
+        "ONLINE_COURSE": "在线学校或课程",
+        "SOLO_TEACHER": "独立教师"
       },
       "typeHints": {
         "UNIVERSITY": "高等教育：带学生账号、课程、测验和活动的校园。",
@@ -2727,7 +2835,9 @@
         "BRAND": "与创作者合作的品牌。",
         "AGENCY": "为客户提供服务的代理机构。",
         "STUDIO": "创意或软件工作室。",
-        "NONPROFIT": "非营利组织或基金会。"
+        "NONPROFIT": "非营利组织或基金会。",
+        "ONLINE_COURSE": "面向课程创办人：学员、视频课、直播课和付款集中管理。",
+        "SOLO_TEACHER": "面向个人授课者。无需公司：护照和自拍即可。"
       },
       "typesPlural": {
         "UNIVERSITY": "大学",
@@ -2955,7 +3065,8 @@
         "accreditation": "认证证书",
         "tax": "税务登记",
         "authority": "授权书",
-        "other": "其他"
+        "other": "其他",
+        "diploma": "文凭或证书"
       },
       "required": "必需",
       "optional": "可选",
@@ -2998,7 +3109,8 @@
       "create": "创建账号（{count}）",
       "resetConfirm": "为 {name} 生成新的临时密码？旧密码将失效，其会话也会结束。",
       "reset": "新密码",
-      "resetTitle": "{name} 的新密码"
+      "resetTitle": "{name} 的新密码",
+      "fromMoodle": "导入 CSV 或 Moodle 文件"
     },
     "posts": {
       "saved": "已保存",
@@ -3065,7 +3177,39 @@
       "filePick": "附加文件",
       "update": "更新申请",
       "send": "报名",
-      "withdraw": "撤回"
+      "withdraw": "撤回",
+      "title": "申请问题",
+      "prepare": "请准备以下文件",
+      "fields": {
+        "legalName": "法定名称",
+        "tin": "税号",
+        "licenseNumber": "许可证编号",
+        "leaderName": "负责人或创始人全名",
+        "studentCount": "学生人数",
+        "facultyCount": "院系数量",
+        "currentLms": "目前使用哪个系统？",
+        "subjects": "您教授哪些科目？",
+        "branchCount": "分校数量",
+        "lessonFormat": "授课形式是什么？",
+        "channelUrl": "您的网站、频道或主页链接",
+        "audience": "您的粉丝或学员人数",
+        "experienceYears": "教学经验年数",
+        "industry": "所属行业",
+        "teamSize": "团队有多少人？",
+        "services": "您提供哪些服务？",
+        "portfolioUrl": "作品集链接",
+        "mission": "该组织从事什么工作？"
+      },
+      "options": {
+        "none": "没有",
+        "moodle": "Moodle",
+        "hemis": "HEMIS",
+        "other": "其他",
+        "recorded": "录播视频课",
+        "live": "直播课",
+        "mixed": "两者都有"
+      },
+      "pick": "请选择"
     },
     "videos": {
       "tooLarge": "文件超过 300 MB。",
@@ -3085,7 +3229,49 @@
       "org": "机构频道",
       "noOrg": "我自己的频道",
       "publish": "发布",
-      "commentsOn": "允许评论"
+      "commentsOn": "允许评论",
+      "priceQuestion": "该视频收费还是免费？",
+      "free": "免费",
+      "freeHint": "所有人可立即观看。",
+      "paid": "付费",
+      "paidHint": "先付款，后观看。",
+      "price": "价格，{currency}",
+      "choosePrice": "请选择视频收费还是免费。",
+      "needsPro": "出售视频需要 Pro 以及卖家或创作者身份。",
+      "paidTitle": "这是付费视频，付款后立即开放。",
+      "payAndWatch": "付款并观看",
+      "notOnSale": "该视频目前未出售。",
+      "makeFree": "设为免费",
+      "makeFreeBody": "视频将对所有人开放并停止销售，之前的付款不退还。"
+    },
+    "access": {
+      "title": "加入 FAITH",
+      "step1": "申请",
+      "step1Body": "FAITH 审核您的文件。",
+      "step2": "付款",
+      "fee": "加入费：{amount}",
+      "paid": "已付款：{date}",
+      "receiptSent": "收据已发送，请等待 FAITH 确认。",
+      "receiptRejected": "收据未通过：{note}",
+      "pay": "付款",
+      "step3": "管理应用",
+      "step3Body": "付款后将开放您的专属链接。",
+      "openLink": "打开链接",
+      "step4": "账号和密码",
+      "step4Body": "FAITH 将在付款后 24 小时内提供。",
+      "due": "将于 {date} 前提供",
+      "welcome": "欢迎。您的管理应用在这里",
+      "welcomeBody": "付款已收到。请下载应用，FAITH 会把账号和密码交给您。",
+      "download": "下载 Windows 版 · {size}",
+      "appSoon": "应用文件正在准备中，目前可从浏览器登录。",
+      "signIn": "登录",
+      "get1": "安装应用",
+      "get1Body": "FAITH Admin 是用于管理校园的独立应用。",
+      "get2": "领取账号和密码",
+      "ready": "已准备好。FAITH 会联系您并交付。",
+      "get3": "登录并开始",
+      "get3Body": "首次登录时设置您自己的密码。",
+      "private": "这是专属链接，请勿转发。"
     }
   },
   "videoComments": {
@@ -3144,6 +3330,9 @@
     "whyAccountTitle": "同一个账户",
     "whyAccountBody": "使用网站账户登录；应用会记住你。",
     "allDownloads": "全部下载",
-    "home": "首页"
+    "home": "首页",
+    "wallTitle": "请在 FAITH 应用中打开",
+    "wallBody": "视频、聊天和直播仅在应用中可用，应用可防止截图和录屏。",
+    "wallOpen": "在应用中打开"
   }
 }

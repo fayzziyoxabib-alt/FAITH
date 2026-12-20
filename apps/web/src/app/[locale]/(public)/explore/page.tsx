@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Link } from '@/i18n/navigation';
 import { ArrowUpRight, BookOpen, Briefcase, Code2, Megaphone, Store, Users, Wrench, Sparkles } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
@@ -11,7 +12,7 @@ const AREAS = [
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('nav.explore') };
+  return pageMetadata('/explore', t('nav.explore'), t('explore.body'));
 }
 
 export default async function ExplorePublicPage() {

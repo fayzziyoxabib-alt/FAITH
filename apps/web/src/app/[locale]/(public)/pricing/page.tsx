@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Approx } from '@/components/money/currency';
 import { PaymentMarks } from '@/components/payments/marks';
 import { Card, LinkButton } from '@/components/ui/primitives';
@@ -10,8 +11,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 type Plan = { key: string; monthlyMinor: string | null; yearlyMinor: string | null; currency: string };
 
 export async function generateMetadata() {
-  const t = await getTranslations();
-  return { title: t('pricing.title') };
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  return pageMetadata('/pricing', t('pricing.title'), t('pricing.body', { rate: percent(DEFAULT_COMMISSION_BPS, locale) }));
 }
 
 export default async function PricingPage() {

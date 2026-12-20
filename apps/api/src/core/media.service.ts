@@ -1,6 +1,6 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import {
-  AccessToken, IngressClient, IngressInput, RoomConfiguration, RoomServiceClient, TrackSource,
+  AccessToken, EgressClient, EgressStatus, EncodedFileOutput, EncodingOptionsPreset, IngressClient, IngressInput, RoomConfiguration, RoomServiceClient, TrackSource,
 } from 'livekit-server-sdk';
 import { env } from './env';
 import { unavailable } from './errors';
@@ -62,6 +62,9 @@ export class MediaService implements OnApplicationBootstrap {
   readonly fakeCalls: { op: string; room: string; identity?: string }[] = [];
   private roomClient?: RoomServiceClient;
   private ingressClient?: IngressClient;
+  private egressClient?: EgressClient;
+  /** Recordings the fake server runs, and whether each was stopped, for tests. */
+  readonly fakeRecordings = new Map<string, { stopped: boolean }>();
   private lastCheck: { at: number; result: Exclude<MediaCheck, 'checking'> } | null = null;
   private probing = false;
 
@@ -201,6 +204,78 @@ export class MediaService implements OnApplicationBootstrap {
       await this.api().deleteRoom(room);
     } catch (err) {
       if (!isNotFound(err)) logger.warn({ err: (err as Error).message, room }, 'media close failed');
+    }
+  }
+
+  /** Recording writes straight to object storage, so it needs S3 (R2) besides the media server. */
+  get canRecord() {
+    return this.provider === 'fake' || (this.provider === 'livekit' && env.STORAGE_DRIVER === 's3');
+  }
+
+  private egress() {
+    const [key, secret] = this.keys();
+    this.egressClient ??= new EgressClient(env.LIVEKIT_URL!.replace(/^ws/, 'http'), key, secret);
+    return this.egressClient;
+  }
+
+  /**
+   * Records a whole room, as people see it, to an MP4 in FAITH's storage. The free LiveKit plan
+   * allows 60 minutes a month and refuses after that, which arrives here as RECORDING_UNAVAILABLE.
+   */
+  async startRecording(room: string, fileKey: string): Promise<string> {
+    if (!this.canRecord) throw unavailable('RECORDING_UNAVAILABLE');
+    if (this.provider === 'fake') {
+      const id = `EG_fake_${this.fakeRecordings.size + 1}`;
+      this.fakeRecordings.set(id, { stopped: false });
+      this.fakeCalls.push({ op: 'record', room });
+      return id;
+    }
+    try {
+      const file = new EncodedFileOutput({
+        filepath: fileKey,
+        output: {
+          case: 's3',
+          value: {
+            accessKey: env.S3_ACCESS_KEY_ID!, secret: env.S3_SECRET_ACCESS_KEY!, region: env.S3_REGION, endpoint: env.S3_ENDPOINT!, bucket: env.S3_BUCKET!, forcePathStyle: true,
+          },
+        },
+      });
+      const info = await this.egress().startRoomCompositeEgress(room, { file }, { layout: 'speaker', encodingOptions: EncodingOptionsPreset.H264_720P_30 });
+      return info.egressId;
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, room }, 'media recording failed to start');
+      throw unavailable('RECORDING_UNAVAILABLE');
+    }
+  }
+
+  async stopRecording(egressId: string) {
+    if (this.provider === 'fake') return void this.fakeRecordings.set(egressId, { stopped: true });
+    if (!this.canRecord) return;
+    try {
+      await this.egress().stopEgress(egressId);
+    } catch (err) {
+      // It may have ended with the room already.
+      logger.info({ err: (err as Error).message, egressId }, 'media recording was not running');
+    }
+  }
+
+  /** `running`, `failed`, `unknown` when nobody can say, or the finished file's size and length. */
+  async recordingState(egressId: string): Promise<'running' | 'failed' | 'unknown' | { sizeBytes: bigint; durationSec: number }> {
+    if (this.provider === 'fake') {
+      const r = this.fakeRecordings.get(egressId);
+      return !r ? 'unknown' : r.stopped ? { sizeBytes: 5000n, durationSec: 60 } : 'running';
+    }
+    if (!this.canRecord) return 'unknown';
+    try {
+      const [info] = await this.egress().listEgress({ egressId });
+      if (!info) return 'unknown';
+      if (info.status === EgressStatus.EGRESS_FAILED || info.status === EgressStatus.EGRESS_ABORTED) return 'failed';
+      if (info.status !== EgressStatus.EGRESS_COMPLETE && info.status !== EgressStatus.EGRESS_LIMIT_REACHED) return 'running';
+      const f = info.fileResults[0];
+      return f && f.size > 0n ? { sizeBytes: f.size, durationSec: Number(f.duration / 1_000_000_000n) } : 'failed';
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, egressId }, 'media recording state unknown');
+      return 'unknown';
     }
   }
 

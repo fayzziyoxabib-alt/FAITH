@@ -1,3 +1,5 @@
+import { drawMotif } from './cover-motifs';
+import { motifFor } from './cover-topics';
 import { cx } from './primitives';
 
 const hash = (s: string) => {
@@ -6,39 +8,41 @@ const hash = (s: string) => {
   return h >>> 0;
 };
 
+/** The same seed always gives the same numbers, on the server and in the browser. */
+const random = (seed: number) => {
+  let s = seed;
+  return (max: number) => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return Math.floor((s / 4294967296) * max);
+  };
+};
+
 /**
- * Generative cover for anything without artwork. Rising diagonal bars echo the FAITH mark, and
- * the same slug always draws the same image, so listings stay distinct with no stock photos.
+ * The cover of anything without artwork of its own: a drawing of what it is, chosen from the
+ * `title` and `kind` (a product type, SERVICE, COURSE or BANNER), lit from a spot that depends on
+ * `seed`. The same seed always draws the same image, so listings stay distinct with no stock photos.
  */
-export function Cover({ seed, className, label }: { seed: string; className?: string; label?: string }) {
+export function Cover({ seed, title, kind, className, label }: { seed: string; title?: string; kind?: string; className?: string; label?: string }) {
   const h = hash(seed);
-  const n = (i: number, m: number) => (h >>> (i * 3)) % m;
-  const count = 3 + n(0, 4);
-  const gap = 6 + n(1, 5);
-  const width = (320 - (count - 1) * gap - 64) / count;
-  const slant = 18 + n(2, 26);
-  const start = 60 + n(3, 50);
-  const step = 16 + n(4, 22);
-  const inverted = n(5, 3) === 0;
-  const accent = n(6, count);
-  const bars = Array.from({ length: count }, (_, i) => {
-    const x = 32 + i * (width + gap);
-    const top = 170 - (start + i * step) + 40;
-    return { x, top, path: `M${x} 170 L${x} ${top + slant} L${x + width} ${top} L${x + width} 170 Z` };
-  });
-  const id = `c-${h.toString(36)}`;
+  const r = random(h);
+  const gx = 40 + r(240);
+  const gy = 10 + r(120);
+  const id = `c${h.toString(36)}`;
+  // A banner is a wide strip: any drawing would be cut, so it is light and dots alone.
+  const motif = kind === 'BANNER' ? null : drawMotif(motifFor(title, kind), r, `url(#${id}-p)`);
   return (
     <svg viewBox="0 0 320 200" role="img" aria-label={label ?? ''} aria-hidden={label ? undefined : true} className={cx('block h-full w-full', className)} preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={inverted ? '#00331A' : '#161616'} />
-          <stop offset="1" stopColor={inverted ? '#000000' : '#000000'} />
-        </linearGradient>
+        <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={gx} cy={gy} r="210">
+          <stop offset="0" stopColor="#00FF66" stopOpacity="0.34" /><stop offset="0.45" stopColor="#00A844" stopOpacity="0.1" /><stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-p`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.15" /><stop offset="1" stopColor="#fff" stopOpacity="0.02" /></linearGradient>
+        <pattern id={`${id}-d`} width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.7" fill="#fff" opacity="0.13" /></pattern>
       </defs>
-      <rect width="320" height="200" fill={`url(#${id})`} />
-      {bars.map((b, i) => (
-        <path key={b.x} d={b.path} fill={i === accent ? 'var(--accent-cover, #00FF66)' : '#FFFFFF'} opacity={i === accent ? 0.95 : 0.14 + (i / count) * 0.8} />
-      ))}
+      <rect width="320" height="200" fill="#050505" />
+      <rect width="320" height="200" fill={`url(#${id}-d)`} />
+      <rect width="320" height="200" fill={`url(#${id}-g)`} />
+      {motif}
     </svg>
   );
 }

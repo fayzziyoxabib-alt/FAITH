@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { OrgLogo } from '@/components/campus/cards';
 import { Badge, EmptyState, LinkButton, cx, fieldClass } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
@@ -11,7 +12,7 @@ const TYPES = ['', 'UNIVERSITY', 'LEARNING_CENTER', 'BUSINESS', 'BRAND', 'AGENCY
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('campus.directoryTitle') };
+  return pageMetadata('/orgs', t('campus.directoryTitle'), t('campus.directoryBody'));
 }
 
 /** Organizations FAITH has verified: universities, learning centres and companies. */

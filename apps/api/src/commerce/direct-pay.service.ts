@@ -21,13 +21,15 @@ type FaithLinks = {
   subscription?: { interval: string; plan: { name: string } } | null;
   ad?: { title: string } | null;
   campaign?: { id: string; title: string } | null;
+  org?: { id: string; name: string } | null;
 };
 const faithLinks = {
   subscription: { select: { interval: true, plan: { select: { name: true } } } },
   ad: { select: { title: true } },
   campaign: { select: { id: true, title: true } },
+  org: { select: { id: true, name: true } },
 } as const;
-const PREFIX: Record<PaymentPurpose, string> = { ORDER: 'ORD', SUBSCRIPTION: 'PRO', ADVERTISING: 'AD', CAMPAIGN_FUNDING: 'BRAND', APP_PURCHASE: 'APP' };
+const PREFIX: Record<PaymentPurpose, string> = { ORDER: 'ORD', SUBSCRIPTION: 'PRO', ADVERTISING: 'AD', CAMPAIGN_FUNDING: 'BRAND', APP_PURCHASE: 'APP', CAMPUS_ACCESS: 'CAMPUS' };
 
 /**
  * How a transfer to FAITH that is not an order is named, to the payer who writes the reference in
@@ -37,6 +39,7 @@ function faithSubject(p: FaithLinks, app?: { name: string; slug: string } | null
   const reference = `${PREFIX[p.purpose]}-${p.id.slice(-8).toUpperCase()}`;
   if (p.ad) return { reference, title: p.ad.title, next: '/app/seller/growth' };
   if (p.campaign) return { reference, title: p.campaign.title, next: `/app/brand/campaigns/${p.campaign.id}` };
+  if (p.org) return { reference, title: p.org.name, next: `/app/campus/org/${p.org.id}` };
   if (app) return { reference, title: app.name, next: `/apps/${app.slug}` };
   const s = p.subscription;
   return { reference, title: `FAITH ${s?.plan.name ?? 'Pro'} · ${s?.interval === 'YEARLY' ? '12' : '1'}`, next: '/app/billing' };
@@ -141,7 +144,7 @@ export class DirectPayService {
         ...faithLinks,
         order: {
           include: {
-            items: { select: { title: true, product: { select: { course: { select: { slug: true } }, community: { select: { slug: true } } } } } },
+            items: { select: { title: true, product: { select: { course: { select: { slug: true } }, community: { select: { slug: true } }, video: { select: { id: true } } } } } },
             sellerOrders: { include: { store: { include: { directPay: true } } } },
           },
         },
@@ -155,7 +158,7 @@ export class DirectPayService {
     }
     if (p.order) return { p, order: p.order, store: null, subject: null };
     const app = await this.appsOf([p.installationId]).then((m) => m.get(p.installationId ?? ''));
-    if (!p.subscription && !p.ad && !p.campaign && !app) throw notFound('PAYMENT_NOT_FOUND');
+    if (!p.subscription && !p.ad && !p.campaign && !p.org && !app) throw notFound('PAYMENT_NOT_FOUND');
     return { p, order: null, store: null, subject: faithSubject(p, app) };
   }
 
@@ -196,7 +199,7 @@ export class DirectPayService {
       receipt: p.receipt ? { status: p.receipt.status, reason: p.receipt.reason, submittedAt: p.receipt.submittedAt, id: p.receipt.id, method: p.receipt.method } : null,
       /** Where the payer lands once access is open. */
       next: !order ? subject?.next ?? '/app/billing'
-        : first?.course ? `/courses/${first.course.slug}` : first?.community ? `/communities/${first.community.slug}` : `/app/orders/${order.id}`,
+        : first?.course ? `/courses/${first.course.slug}` : first?.community ? `/communities/${first.community.slug}` : first?.video ? `/videos/${first.video.id}` : `/app/orders/${order.id}`,
     };
   }
 

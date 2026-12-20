@@ -7,7 +7,7 @@ import { clientApi } from '@/lib/client';
 import { ApiError } from '@/lib/errors';
 import { useTopic } from '@/lib/realtime';
 import { DisconnectReason } from 'livekit-client';
-import { Check, Copy, Lock, LogOut, PhoneOff, Unlock, UserCheck, UserX, VideoOff } from 'lucide-react';
+import { Check, CircleDot, CircleStop, Copy, Lock, LogOut, PhoneOff, Unlock, UserCheck, UserX, VideoOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CallRoom, CallScreen, type AvChoices, type ModerateAction } from './call';
@@ -15,7 +15,7 @@ import { PreJoin } from './prejoin';
 
 export type MeetingInfo = {
   code: string; title: string; scheduledAt: string | null; startedAt: string | null; endedAt: string | null;
-  waitingRoom: boolean; allowGuests: boolean; muteOnEntry: boolean; locked: boolean;
+  waitingRoom: boolean; allowGuests: boolean; muteOnEntry: boolean; locked: boolean; record: boolean; canRecord: boolean;
   host: { id: string; name: string }; community: { slug: string; name: string } | null;
   role: 'host' | 'cohost' | null; media: boolean;
 };
@@ -117,6 +117,7 @@ export function MeetingApp({ meeting, me }: { meeting: MeetingInfo; me: { id: st
   const [lobbyCount, setLobbyCount] = useState(0);
   const [lobbyTick, setLobbyTick] = useState(0);
   const [locked, setLocked] = useState(meeting.locked);
+  const [recording, setRecording] = useState(meeting.record);
   const host = meeting.role === 'host' || meeting.role === 'cohost';
   const leaving = useRef(false);
 
@@ -166,10 +167,11 @@ export function MeetingApp({ meeting, me }: { meeting: MeetingInfo; me: { id: st
     if (type === 'meeting.knock.done' && host) setLobbyTick((n) => n + 1);
   });
 
-  const moderate = async (action: ModerateAction | 'lock' | 'unlock' | 'end', identity?: string) => {
+  const moderate = async (action: ModerateAction | 'lock' | 'unlock' | 'end' | 'record' | 'stopRecord', identity?: string) => {
     try {
       await clientApi(`/meetings/${meeting.code}/moderate`, { body: { action, identity } });
       if (action === 'lock' || action === 'unlock') setLocked(action === 'lock');
+      if (action === 'record' || action === 'stopRecord') setRecording(action === 'record');
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -196,7 +198,9 @@ export function MeetingApp({ meeting, me }: { meeting: MeetingInfo; me: { id: st
           busy={busy}
           joinLabel={meeting.waitingRoom && !host ? t('live.prejoin.ask') : t('live.prejoin.join')}
           onJoin={(c) => void join(c)}
-          notice={!me && !meeting.allowGuests ? (
+          notice={meeting.record ? (
+            <p className="mt-4 flex items-center gap-2 rounded-2xl border border-warning/40 p-3 text-start text-sm"><CircleDot size={16} className="shrink-0 text-[#ff3b3b]" />{t('live.rec.notice')}</p>
+          ) : !me && !meeting.allowGuests ? (
             <p className="mt-4 text-sm text-warning">{t('live.meet.signIn')} · <Link href={`/login?next=/meet/${meeting.code}`} className="underline">{t('nav.login')}</Link></p>
           ) : null}
         />
@@ -237,11 +241,16 @@ export function MeetingApp({ meeting, me }: { meeting: MeetingInfo; me: { id: st
 
   const menu = host ? (
     <>
-      <button onClick={() => void moderate(locked ? 'unlock' : 'lock')} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-surface-2">
+      <button onClick={() => void moderate(locked ? 'unlock' : 'lock')} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-3 text-sm sm:py-2 hover:bg-surface-2">
         {locked ? <Unlock size={15} /> : <Lock size={15} />}{locked ? t('live.meet.unlock') : t('live.meet.lock')}
       </button>
+      {meeting.role === 'host' && meeting.canRecord && (
+        <button onClick={() => void moderate(recording ? 'stopRecord' : 'record')} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-3 text-sm sm:py-2 hover:bg-surface-2">
+          {recording ? <CircleStop size={15} className="text-negative" /> : <CircleDot size={15} />}{recording ? t('live.rec.stop') : t('live.rec.start')}
+        </button>
+      )}
       {meeting.role === 'host' && (
-        <button onClick={() => void moderate('end')} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-negative hover:bg-surface-2">
+        <button onClick={() => void moderate('end')} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-3 text-sm sm:py-2 text-negative hover:bg-surface-2">
           <PhoneOff size={15} />{t('live.meet.endAll')}
         </button>
       )}
@@ -249,7 +258,7 @@ export function MeetingApp({ meeting, me }: { meeting: MeetingInfo; me: { id: st
   ) : null;
 
   return (
-    <CallRoom url={phase.joined.url} token={phase.joined.token} choices={phase.choices} onLeave={onDisconnected}>
+    <CallRoom url={phase.joined.url} token={phase.joined.token} choices={phase.choices} onLeave={onDisconnected} onConnected={() => { if (meeting.role === 'host' && recording) void moderate('record'); }}>
       <CallScreen
         header={
           <div className="flex items-center gap-3 px-1">

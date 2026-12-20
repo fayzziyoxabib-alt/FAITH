@@ -6,7 +6,7 @@ export const url = (path: string) => `/${LOCALE}${path}`;
 
 export async function login(page: Page, email: string, password = PASSWORD) {
   await page.goto(url('/login'));
-  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Email or username').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await page.waitForURL(/\/(app|admin|onboarding)/);

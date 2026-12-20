@@ -40,6 +40,15 @@ export const SETTING_KEYS = {
   transferAccount: 'payments.transferAccount',
   /** FAITH's own crypto wallet for the same payments: { enabled, network: 'TON', address, usdt, ton, note }. */
   cryptoWallet: 'payments.cryptoWallet',
+  /**
+   * Video, chat and broadcasts only inside the FAITH apps, which block screenshots and recording.
+   * Unset follows the server's APP_GATE; true or false is the founder's own choice.
+   */
+  appOnly: 'security.appOnly',
+  /** The same for meetings behind a link. Off by default, so guests without the app can still join. */
+  appOnlyMeetings: 'security.appOnlyMeetings',
+  /** What joining FAITH costs each kind of organization: { currency, prices: { UNIVERSITY: "…minor units" } }. */
+  campusPrices: 'campus.prices',
 } as const;
 
 /**
@@ -99,7 +108,7 @@ export const ROLE_WORKSPACES: Partial<Record<RoleKey, Workspace[]>> = {
   super_support: ['admin'],
   admin: ['admin'],
   super_admin: ['admin'],
-  founder: ['admin'],
+  founder: ['admin', 'seller', 'creator', 'work', 'freelance', 'brand', 'developer', 'campus'],
 };
 
 /** Roles a person may grant to themselves. Everything else requires an administrator. */
@@ -120,7 +129,7 @@ export const INVITABLE_ROLES: readonly RoleKey[] = ['super_admin', 'super_suppor
  */
 export const FOUNDER_ROLE = 'founder' satisfies RoleKey;
 /** Permissions only the founder holds. Everything else under `admin.` a super admin has too. */
-export const FOUNDER_ONLY_PERMISSIONS = ['admin.launch.reset'] as const;
+export const FOUNDER_ONLY_PERMISSIONS = ['admin.launch.reset', 'admin.accounts.issue'] as const;
 
 /**
  * Roles that come with a verified organization rather than with Pro: the university's own
@@ -130,14 +139,118 @@ export const FOUNDER_ONLY_PERMISSIONS = ['admin.launch.reset'] as const;
 export const CAMPUS_ROLES: readonly RoleKey[] = ['university', 'educator', 'student'];
 
 /** Kinds of organization that run a campus (students, teachers, courses, news and events). */
-export const CAMPUS_ORG_TYPES = ['UNIVERSITY', 'LEARNING_CENTER'] as const;
+export const CAMPUS_ORG_TYPES = ['UNIVERSITY', 'LEARNING_CENTER', 'ONLINE_COURSE', 'SOLO_TEACHER'] as const;
+
+/** Every kind of organization, in the order the application form offers them. */
+export const ORG_TYPES = [
+  'UNIVERSITY', 'LEARNING_CENTER', 'ONLINE_COURSE', 'SOLO_TEACHER', 'BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'NONPROFIT',
+] as const;
+export type OrgTypeKey = (typeof ORG_TYPES)[number];
+
+/** A question of the application. `column` ones live on the organization itself, the rest in its details. */
+export type OrgField = {
+  key: string; required?: boolean; type?: 'text' | 'number' | 'url' | 'textarea' | 'select'; options?: readonly string[]; column?: true;
+};
+/** A document of the application: any one of `kinds` meets it. */
+export type OrgDocument = { group: string; kinds: readonly string[]; required: boolean };
+
+const column = (key: 'legalName' | 'tin' | 'licenseNumber', required = false): OrgField => ({ key, column: true, required });
+const ask = (key: string, required = false, type: OrgField['type'] = 'text', options?: readonly string[]): OrgField => ({ key, required, type, options });
 
 /**
- * "FAITH Verified" badges. A Pro subscriber picks exactly one role at checkout; that role is
- * unlocked and its badge appears on the profile within BADGE_GRANT_HOURS. "founder" is kept for
+ * What FAITH asks each kind of applicant. The form shows exactly these, and the server refuses an
+ * application without the required ones, so the two can never disagree.
+ */
+export const ORG_APPLICATION: Record<OrgTypeKey, { fields: readonly OrgField[]; documents: readonly OrgDocument[] }> = {
+  UNIVERSITY: {
+    fields: [
+      column('legalName', true), column('tin', true), column('licenseNumber', true), ask('leaderName', true),
+      ask('studentCount', true, 'number'), ask('facultyCount', false, 'number'), ask('currentLms', false, 'select', ['none', 'moodle', 'hemis', 'other']),
+    ],
+    documents: [
+      { group: 'main', kinds: ['license', 'accreditation'], required: true },
+      { group: 'second', kinds: ['registration', 'tax'], required: false },
+      { group: 'extra', kinds: ['authority', 'other'], required: false },
+    ],
+  },
+  LEARNING_CENTER: {
+    fields: [
+      column('legalName', true), column('tin', true), column('licenseNumber'), ask('leaderName', true), ask('subjects', true, 'textarea'),
+      ask('studentCount', true, 'number'), ask('branchCount', false, 'number'),
+    ],
+    documents: [
+      { group: 'main', kinds: ['registration', 'license'], required: true },
+      { group: 'second', kinds: ['license', 'tax', 'other'], required: false },
+    ],
+  },
+  ONLINE_COURSE: {
+    fields: [
+      ask('leaderName', true), ask('subjects', true, 'textarea'), ask('lessonFormat', true, 'select', ['recorded', 'live', 'mixed']),
+      ask('channelUrl', true, 'url'), ask('audience', false, 'number'), column('legalName'), column('tin'),
+    ],
+    documents: [
+      { group: 'main', kinds: ['passport', 'id_card', 'registration'], required: true },
+      { group: 'second', kinds: ['registration', 'tax', 'diploma', 'other'], required: false },
+    ],
+  },
+  SOLO_TEACHER: {
+    fields: [
+      ask('leaderName', true), ask('subjects', true, 'textarea'), ask('experienceYears', true, 'number'),
+      ask('lessonFormat', true, 'select', ['recorded', 'live', 'mixed']), ask('channelUrl', false, 'url'),
+    ],
+    documents: [
+      { group: 'main', kinds: ['passport', 'id_card'], required: true },
+      { group: 'selfie', kinds: ['selfie'], required: true },
+      { group: 'extra', kinds: ['diploma', 'other'], required: false },
+    ],
+  },
+  BUSINESS: {
+    fields: [column('legalName', true), column('tin', true), ask('leaderName', true), ask('industry', true), ask('teamSize', false, 'number')],
+    documents: [
+      { group: 'main', kinds: ['registration', 'license'], required: true },
+      { group: 'extra', kinds: ['tax', 'authority', 'other'], required: false },
+    ],
+  },
+  BRAND: {
+    fields: [column('tin', true), column('legalName'), ask('industry', true), ask('audience', false, 'number')],
+    documents: [
+      { group: 'main', kinds: ['registration', 'tax', 'license'], required: true },
+      { group: 'extra', kinds: ['authority', 'other'], required: false },
+    ],
+  },
+  AGENCY: {
+    fields: [column('legalName', true), column('tin', true), ask('leaderName', true), ask('services', true, 'textarea'), ask('portfolioUrl', true, 'url'), ask('teamSize', false, 'number')],
+    documents: [
+      { group: 'main', kinds: ['registration'], required: true },
+      { group: 'extra', kinds: ['authority', 'tax', 'other'], required: false },
+    ],
+  },
+  STUDIO: {
+    fields: [ask('leaderName', true), ask('services', true, 'textarea'), ask('portfolioUrl', true, 'url'), column('legalName'), column('tin')],
+    documents: [
+      { group: 'main', kinds: ['registration', 'passport', 'id_card'], required: true },
+      { group: 'extra', kinds: ['tax', 'other'], required: false },
+    ],
+  },
+  NONPROFIT: {
+    fields: [column('legalName', true), column('tin', true), ask('leaderName', true), ask('mission', true, 'textarea')],
+    documents: [
+      { group: 'main', kinds: ['registration'], required: true },
+      { group: 'extra', kinds: ['authority', 'other'], required: false },
+    ],
+  },
+};
+
+/** How soon after paying a campus gets its logins, and how long a finished broadcast can be watched. */
+export const CAMPUS_LOGIN_HOURS = 24;
+export const RECORDING_HOURS = 48;
+
+/**
+ * "FAITH Verified" badges, for people who sell, teach, create or work on FAITH; someone who only
+ * buys has none. A Pro subscriber picks exactly one role at checkout; that role is unlocked and its badge appears on the profile within BADGE_GRANT_HOURS. "founder" is kept for
  * the platform owners and can never be asked for.
  */
-export const BADGE_KINDS = ['customer', 'job_seeker', 'freelancer', 'seller', 'creator', 'brand', 'developer'] as const;
+export const BADGE_KINDS = ['job_seeker', 'freelancer', 'seller', 'creator', 'brand', 'developer'] as const;
 export type BadgeKind = (typeof BADGE_KINDS)[number] | 'founder';
 export const BADGE_GRANT_HOURS = 24;
 
@@ -182,6 +295,7 @@ export const PERMISSIONS = [
   'admin.payments.confirm',
   'admin.staff.invite',
   'admin.launch.reset',
+  'admin.accounts.issue',
   'org.manage',
   'org.teach',
 ] as const;
@@ -209,7 +323,8 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   super_support: [...STAFF_BASE, 'admin.users.read', 'admin.support', 'admin.support.chat', 'admin.support.dispatch', 'admin.verification.review', 'admin.payments.confirm', 'admin.finance.read', 'admin.marketplace.moderate', 'admin.audit.read'],
   admin: [...STAFF_BASE, 'admin.users.read', 'admin.users.write', 'admin.marketplace.moderate', 'admin.rewards.moderate', 'admin.jobs.moderate', 'admin.apps.review', 'admin.ads.moderate', 'admin.verification.review', 'admin.finance.read', 'admin.settings.write', 'admin.flags.write', 'admin.audit.read', 'admin.support', 'admin.support.chat', 'admin.support.dispatch', 'admin.payments.confirm'],
   super_admin: PERMISSIONS.filter((p) => p.startsWith('admin.') && !(FOUNDER_ONLY_PERMISSIONS as readonly string[]).includes(p)),
-  founder: PERMISSIONS.filter((p) => p.startsWith('admin.')),
+  /** The owner of FAITH: every permission there is, in every workspace. */
+  founder: PERMISSIONS,
 };
 
 // ---------------------------------------------------------------------------

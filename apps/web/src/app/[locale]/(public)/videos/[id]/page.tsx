@@ -1,19 +1,21 @@
+import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { OrgLogo, VideoTile } from '@/components/campus/cards';
 import { VideoPlayer } from '@/components/campus/videos';
+import { BuyNow } from '@/components/commerce/buy-link';
 import { EmptyState, LinkButton } from '@/components/ui/primitives';
 import { VideoComments } from '@/components/video/comments';
 import { Link } from '@/i18n/navigation';
 import { api, getMe } from '@/lib/api';
 import type { VideoCard } from '@/lib/campus';
 import { ApiError } from '@/lib/errors';
-import { date, fileUrl, numberCompact } from '@/lib/format';
+import { date, fileUrl, money, numberCompact } from '@/lib/format';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Eye, Lock } from 'lucide-react';
 
 type Full = VideoCard & {
-  description: string; status: string; visibility: string; mine: boolean;
+  description: string; status: string; visibility: string; mine: boolean; locked: boolean;
   owner: { profile: { displayName: string; username: string; avatarKey: string | null } | null };
   org: { name: string; slug: string; logoKey: string | null } | null;
   more: (VideoCard & { owner: { profile: { displayName: string } | null }; org: { name: string } | null })[];
@@ -50,11 +52,27 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
       </div>
     );
   }
+  const wall = !v.locked && await needsApp(me);
+  const plan = v.locked ? v.product?.variants[0] : undefined;
+  const price = v.product ? money(v.product.priceFromMinor, v.product.currency, locale) : null;
   const channel = v.org ? { name: v.org.name, href: `/orgs/${v.org.slug}`, logo: v.org.logoKey } : { name: v.owner.profile?.displayName ?? '', href: `/creators/${v.owner.profile?.username ?? ''}`, logo: v.owner.profile?.avatarKey ?? null };
   return (
     <div className="mx-auto grid max-w-[92rem] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_22rem] lg:px-8">
       <div className="min-w-0">
-        <VideoPlayer id={v.id} poster={v.thumbKey ? fileUrl(v.thumbKey) : undefined} />
+        {v.locked ? (
+          <div className="relative isolate grid place-items-center sm:aspect-video overflow-hidden rounded-3xl border border-line bg-black p-5 text-center text-white" data-theme="dark" data-testid="video-locked">
+            {v.thumbKey && <img src={fileUrl(v.thumbKey)} alt="" className="absolute inset-0 -z-10 size-full scale-105 object-cover opacity-45 blur-md" />}
+            <div className="lq w-full max-w-sm rounded-3xl p-5 sm:p-7">
+              <Lock aria-hidden className="mx-auto text-neon" size={24} />
+              <p className="mt-2 text-sm text-white/75">{t('campus.videos.paidTitle')}</p>
+              <p className="mt-1 mb-4 font-display text-3xl font-semibold tabular-nums">{price}</p>
+              {plan && v.product?.status === 'PUBLISHED'
+                ? me ? <BuyNow variantId={plan.id} label={t('campus.videos.payAndWatch')} /> : <LinkButton href={`/login?next=/videos/${v.id}`} size="lg" arrow className="w-full">{t('campus.videos.payAndWatch')}</LinkButton>
+                : <p className="text-sm">{t('campus.videos.notOnSale')}</p>}
+            </div>
+          </div>
+        ) : wall ? <AppWall next={`/videos/${v.id}`} className="sm:aspect-video" />
+          : <VideoPlayer id={v.id} poster={v.thumbKey ? fileUrl(v.thumbKey) : undefined} />}
         <h1 className="mt-4 text-2xl font-semibold">{v.title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           <Link href={channel.href} className="flex items-center gap-2 font-medium hover:text-neon">

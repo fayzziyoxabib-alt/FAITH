@@ -100,19 +100,17 @@ export class RemovalService {
         await tx.creatorProfile.deleteMany({ where: { userId: owner } });
         await tx.notification.deleteMany({ where: { userId: owner } });
         await tx.cart.deleteMany({ where: { userId: owner } });
-        for (const id of slice) {
-          await tx.user.update({
-            where: { id },
-            data: {
-              email: `deleted+${id}@deleted.faith.invalid`, passwordHash: null, status: 'DELETED', deletedAt: now, deletionRequestedAt: now,
-              twoFactorSecret: null, twoFactorEnabledAt: null, twoFactorBackupHashes: [],
-            },
-          });
-          await tx.userProfile.updateMany({
-            where: { userId: id },
-            data: { displayName: 'Deleted user', username: `deleted_${id}`, bio: null, avatarKey: null, website: null, country: null, recommendationsConsent: false },
-          });
-        }
+        await tx.user.updateMany({
+          where: { id: owner },
+          data: { passwordHash: null, status: 'DELETED', deletedAt: now, deletionRequestedAt: now, twoFactorSecret: null, twoFactorEnabledAt: null, twoFactorBackupHashes: [] },
+        });
+        await tx.userProfile.updateMany({
+          where: { userId: owner },
+          data: { displayName: 'Deleted user', bio: null, avatarKey: null, website: null, country: null, recommendationsConsent: false },
+        });
+        // Addresses and usernames stay unique, so each is built from the account's own id.
+        await tx.$executeRaw`UPDATE "User" SET "email" = 'deleted+' || "id" || '@deleted.faith.invalid' WHERE "id" = ANY(${slice})`;
+        await tx.$executeRaw`UPDATE "UserProfile" SET "username" = 'deleted_' || "userId" WHERE "userId" = ANY(${slice})`;
       }, { timeout: 120_000, maxWait: 20_000 });
     }
 

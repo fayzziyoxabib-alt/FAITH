@@ -18,7 +18,7 @@ export function StreamsHome({ streams, communities, locale }: { streams: Row[]; 
   const errorMessage = useErrorMessage();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ title: '', description: '', communityId: '', when: '' });
+  const [form, setForm] = useState({ title: '', description: '', communityId: '', when: '', record: true });
 
   const create = async () => {
     setBusy(true);
@@ -26,7 +26,7 @@ export function StreamsHome({ streams, communities, locale }: { streams: Row[]; 
       const s = await clientApi<{ id: string }>('/streams', {
         body: {
           title: form.title, description: form.description || undefined, communityId: form.communityId || undefined,
-          scheduledAt: form.when ? new Date(form.when).toISOString() : undefined,
+          scheduledAt: form.when ? new Date(form.when).toISOString() : undefined, record: form.record,
         },
       });
       router.push(`/studio/${s.id}`);
@@ -78,6 +78,9 @@ export function StreamsHome({ streams, communities, locale }: { streams: Row[]; 
           <label className="block">
             <span className="mb-1.5 block text-[0.8125rem] font-medium text-muted">{t('live.stream.when')}</span>
             <input type="datetime-local" value={form.when} onChange={(e) => setForm({ ...form, when: e.target.value })} className="fx-input" />
+          </label>
+          <label className="flex items-start gap-2.5 text-sm">
+            <input type="checkbox" checked={form.record} onChange={(e) => setForm({ ...form, record: e.target.checked })} className="mt-0.5 size-4 accent-[var(--neon)]" />{t('live.rec.option')}
           </label>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setOpen(false)} className={buttonClass('secondary', 'md')}>{t('common.cancel')}</button>

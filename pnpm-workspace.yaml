@@ -5,6 +5,7 @@ packages:
 # Security fixes for transitive dependencies (pnpm audit), until their parents bump them.
 overrides:
   multer: 2.5.0
+  cross-spawn: ^7.1.1
 allowBuilds:
   "@prisma/engines": true
   "@swc/core": true

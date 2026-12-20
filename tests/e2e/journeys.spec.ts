@@ -19,7 +19,9 @@ test('a new person registers, picks roles, meets the Pro gate and switches works
   await page.goto(url('/app/creator'));
   await expect(page.getByRole('heading', { name: /is a Pro feature/ })).toBeVisible();
   await goPro(page, 'creator');
+  // /app sends people on to their own workspace; a menu opened before that would close with it.
   await page.goto(url('/app'));
+  await page.waitForURL(/\/app\/seller/);
   await page.getByTestId('workspace-switcher').click();
   await page.getByRole('menuitem', { name: 'Creator' }).click();
   await page.waitForURL(/\/app\/creator/);
@@ -188,10 +190,10 @@ test('a job seeker applies and a developer submits an app', async ({ page, brows
 });
 
 test('Free to Pro through the simulator at the set price', async ({ page }) => {
-  // Pro is $11.99 a month, set in the reference data.
+  // Pro is 125,000 soum a month, set in the reference data.
   await login(page, 'admin@faith.dev');
   await page.goto(url('/admin/settings'));
-  await expect(page.getByText(/Now: \$11.99 monthly/)).toBeVisible();
+  await expect(page.getByText(/Now: .*125,000.* monthly/)).toBeVisible();
   // Signed-in people are sent away from the sign-up page, so leave the admin session first.
   await page.context().clearCookies();
 

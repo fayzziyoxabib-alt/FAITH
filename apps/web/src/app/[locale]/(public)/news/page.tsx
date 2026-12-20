@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { PostTile } from '@/components/campus/cards';
 import { EmptyState, Pagination, cx } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
@@ -10,7 +11,7 @@ const KINDS = ['', 'EVENT', 'COMPETITION', 'NEWS'];
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('campus.newsTitle') };
+  return pageMetadata('/news', t('campus.newsTitle'), t('campus.newsBody'));
 }
 
 /** News, events and competitions from verified universities and organizations. */

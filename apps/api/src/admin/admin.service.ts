@@ -27,7 +27,7 @@ export class AdminService {
   async overview() {
     const db = this.prisma.db;
     const monthAgo = new Date(Date.now() - 30 * 86_400_000);
-    const [gmv, users, activeUsers, sellers, campaigns, failures, refunds, currencies] = await Promise.all([
+    const [gmv, users, activeUsers, sellers, campaigns, failures, refunds, revenue, refundTrend, gmvTrend, trialBalance] = await Promise.all([
       db.order.groupBy({ by: ['currency'], where: { status: { in: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] } }, _sum: { totalMinor: true }, _count: true }),
       db.user.count({ where: { status: { not: 'DELETED' } } }),
       db.session.groupBy({ by: ['userId'], where: { lastSeenAt: { gt: monthAgo } } }),
@@ -35,26 +35,24 @@ export class AdminService {
       db.brandCampaign.count({ where: { status: 'ACTIVE' } }),
       db.payment.count({ where: { status: 'FAILED', createdAt: { gt: monthAgo } } }),
       db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED' }, _sum: { amountMinor: true }, _count: true }),
-      db.ledgerAccount.findMany({ where: { ownerType: 'platform', type: 'REVENUE' }, select: { key: true, currency: true } }),
+      this.ledger.balancesWhere({ ownerType: 'platform', type: 'REVENUE' }),
+      db.$queryRaw<{ day: Date; currency: string; amount: bigint; count: bigint }[]>`
+        SELECT date_trunc('day', "createdAt") AS day, "currency", SUM("amountMinor")::bigint AS amount, COUNT(*)::bigint AS count
+        FROM "Refund" WHERE "status" = 'PROCESSED' AND "createdAt" > now() - interval '30 days'
+        GROUP BY day, "currency" ORDER BY day`,
+      db.$queryRaw<{ day: Date; currency: string; amount: bigint }[]>`
+        SELECT date_trunc('day', "paidAt") AS day, "currency", SUM("totalMinor")::bigint AS amount
+        FROM "Order" WHERE "paidAt" > now() - interval '30 days'
+        GROUP BY day, "currency" ORDER BY day`,
+      this.ledger.trialBalance(),
     ]);
-    const revenue = await Promise.all(currencies.map(async (a) => ({
-      stream: a.key.split(':')[1]!, currency: a.currency, amountMinor: await this.ledger.balance(a.key),
-    })));
-    const refundTrend = await db.$queryRaw<{ day: Date; currency: string; amount: bigint; count: bigint }[]>`
-      SELECT date_trunc('day', "createdAt") AS day, "currency", SUM("amountMinor")::bigint AS amount, COUNT(*)::bigint AS count
-      FROM "Refund" WHERE "status" = 'PROCESSED' AND "createdAt" > now() - interval '30 days'
-      GROUP BY day, "currency" ORDER BY day`;
-    const gmvTrend = await db.$queryRaw<{ day: Date; currency: string; amount: bigint }[]>`
-      SELECT date_trunc('day', "paidAt") AS day, "currency", SUM("totalMinor")::bigint AS amount
-      FROM "Order" WHERE "paidAt" > now() - interval '30 days'
-      GROUP BY day, "currency" ORDER BY day`;
     return {
       gmv: gmv.map((g) => ({ currency: g.currency, amountMinor: g._sum.totalMinor ?? 0n, orders: g._count })),
-      revenue, users, activeUsers: activeUsers.length, activeSellers: sellers.length, activeCampaigns: campaigns,
+      revenue: revenue.map((a) => ({ stream: a.key.split(':')[1]!, currency: a.currency, amountMinor: a.balanceMinor })),
+      users, activeUsers: activeUsers.length, activeSellers: sellers.length, activeCampaigns: campaigns,
       paymentFailures: failures,
       refunds: refunds.map((r) => ({ currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n, count: r._count })),
-      refundTrend, gmvTrend,
-      trialBalance: await this.ledger.trialBalance(),
+      refundTrend, gmvTrend, trialBalance,
     };
   }
 
@@ -263,15 +261,22 @@ export class AdminService {
 
   /** Compares what providers captured with what the ledger says is in clearing. */
   async reconciliation() {
-    const captured = await this.prisma.db.payment.groupBy({ by: ['currency'], where: { status: 'SUCCEEDED' }, _sum: { amountMinor: true } });
-    const rows = await Promise.all(captured.map(async (c) => {
-      const clearing = await this.ledger.balance(Accounts.clearing(c.currency).key);
-      const refunded = await this.prisma.db.refund.aggregate({ where: { currency: c.currency, status: 'PROCESSED' }, _sum: { amountMinor: true } });
-      const paidOut = await this.prisma.db.payoutRequest.aggregate({ where: { currency: c.currency, status: 'PAID' }, _sum: { amountMinor: true } });
-      const expected = (c._sum.amountMinor ?? 0n) - (refunded._sum.amountMinor ?? 0n) - (paidOut._sum.amountMinor ?? 0n);
-      return { currency: c.currency, capturedMinor: c._sum.amountMinor ?? 0n, refundedMinor: refunded._sum.amountMinor ?? 0n, paidOutMinor: paidOut._sum.amountMinor ?? 0n, expectedMinor: expected, clearingMinor: clearing, matches: expected === clearing };
-    }));
-    return { rows, trialBalance: await this.ledger.trialBalance() };
+    const db = this.prisma.db;
+    const [captured, refunded, paidOut, platform, trialBalance] = await Promise.all([
+      db.payment.groupBy({ by: ['currency'], where: { status: 'SUCCEEDED' }, _sum: { amountMinor: true } }),
+      db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED' }, _sum: { amountMinor: true } }),
+      db.payoutRequest.groupBy({ by: ['currency'], where: { status: 'PAID' }, _sum: { amountMinor: true } }),
+      this.ledger.balancesWhere({ ownerType: 'platform' }),
+      this.ledger.trialBalance(),
+    ]);
+    const of = (rows: { currency: string; _sum: { amountMinor: bigint | null } }[], c: string) => rows.find((r) => r.currency === c)?._sum.amountMinor ?? 0n;
+    const rows = captured.map(({ currency: c, _sum }) => {
+      const [capturedMinor, refundedMinor, paidOutMinor] = [_sum.amountMinor ?? 0n, of(refunded, c), of(paidOut, c)];
+      const expectedMinor = capturedMinor - refundedMinor - paidOutMinor;
+      const clearingMinor = platform.find((a) => a.key === Accounts.clearing(c).key)?.balanceMinor ?? 0n;
+      return { currency: c, capturedMinor, refundedMinor, paidOutMinor, expectedMinor, clearingMinor, matches: expectedMinor === clearingMinor };
+    });
+    return { rows, trialBalance };
   }
 
   refunds() {
@@ -329,7 +334,12 @@ export class AdminService {
     if (!Object.values(SETTING_KEYS).includes(key as never)) throw badRequest('UNKNOWN_SETTING');
     // Where FAITH's money goes (its card, its wallet) changes only in Admin > Payments: there a
     // founder alone may change it, with a fresh sign-in and a checked number or address.
-    if (PAYOUT_TARGET_SETTINGS.includes(key)) throw forbidden('SET_ON_PAYMENTS_PAGE');
+    if (PAYOUT_TARGET_SETTINGS.includes(key) || key === SETTING_KEYS.campusPrices) throw forbidden('SET_ON_PAYMENTS_PAGE');
+    // Opening protected content to browsers is the founder's decision alone.
+    if (key === SETTING_KEYS.appOnly || key === SETTING_KEYS.appOnlyMeetings) {
+      if (!actor.permissions.has('admin.launch.reset')) throw forbidden('FOUNDER_REQUIRED');
+      if (typeof value !== 'boolean') throw badRequest('VALIDATION');
+    }
     if (RESTRICTED_SETTINGS.has(key)) {
       if (!actor.permissions.has('admin.finance.write')) throw forbidden('MISSING_PERMISSION');
       if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 10_000) throw badRequest('INVALID_BPS');

@@ -7,6 +7,7 @@ import { PrismaService } from '../core/prisma.service';
 import { RealtimeHub } from '../realtime/hub';
 import { LiveAccess } from './access';
 import { cleanText } from './chat.service';
+import { RecordingsService } from './recordings.service';
 
 const person = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
 type Who = { id: string; profile: { displayName: string; username: string } | null };
@@ -32,6 +33,7 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
     private readonly access: LiveAccess,
     private readonly hub: RealtimeHub,
     private readonly media: MediaService,
+    private readonly recordings: RecordingsService,
   ) {}
 
   onModuleInit() {
@@ -71,14 +73,14 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
     community: { select: { slug: true, name: true, visibility: true, product: { select: { slug: true } } } },
   } as const;
 
-  async create(userId: string, body: { title: string; description?: string; communityId?: string; scheduledAt?: Date }) {
+  async create(userId: string, body: { title: string; description?: string; communityId?: string; scheduledAt?: Date; record?: boolean }) {
     if (body.communityId) await this.access.moderating(body.communityId, userId);
     const open = await this.prisma.db.liveStream.count({ where: { hostId: userId, status: { in: ['SCHEDULED', 'LIVE'] } } });
     if (open >= 20) throw conflict('TOO_MANY_OPEN_STREAMS');
     const s = await this.prisma.db.liveStream.create({
       data: {
         hostId: userId, title: cleanText(body.title).slice(0, 120), description: cleanText(body.description ?? '').slice(0, 2000),
-        communityId: body.communityId ?? null, scheduledAt: body.scheduledAt ?? null,
+        communityId: body.communityId ?? null, scheduledAt: body.scheduledAt ?? null, record: body.record ?? true,
       },
       include: this.include,
     });
@@ -131,6 +133,7 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
       where: { id }, data: { status: 'LIVE', startedAt: new Date() }, include: this.include,
     });
     const view = this.view(started);
+    if (s.record && this.media.canRecord) await this.recordings.tryStart({ kind: 'stream', id, title: s.title, hostId: userId });
     this.hub.publish(`stream:${id}`, 'stream.state', { status: 'LIVE' });
     if (s.communityId) {
       this.hub.publish(`community:${s.communityId}`, 'live.started', view);
@@ -156,6 +159,7 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
   private async finish(id: string) {
     const s = await this.prisma.db.liveStream.update({ where: { id }, data: { status: 'ENDED', endedAt: new Date() } });
     this.stage.delete(id);
+    await this.recordings.stop({ streamId: id });
     await this.media.closeRoom(rooms.stream(id));
     if (s.ingressId) await this.media.deleteIngest(s.ingressId);
     this.hub.publish(`stream:${id}`, 'stream.state', { status: 'ENDED' });

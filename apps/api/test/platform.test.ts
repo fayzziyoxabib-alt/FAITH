@@ -543,7 +543,7 @@ describe('automation', () => {
       create: { key: 'grant-plan-communities', name: 'Grant', trigger: 'subscription.activated', actions: [{ type: 'grant_community', byPlan: true }] },
     });
     const u = await t.signUp();
-    const pay = (await u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'customer' }).expect(201)).body;
+    const pay = (await u.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator' }).expect(201)).body;
     await u.agent.post(`/v1/payments/${pay.paymentId}/simulate`).send({ outcome: 'success' }).expect(200);
     await drainAll(t.db);
     expect((await u.agent.get(`/v1/communities/${c.slug}`).expect(200)).body.canRead).toBe(true);

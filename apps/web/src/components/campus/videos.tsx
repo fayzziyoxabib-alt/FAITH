@@ -1,10 +1,11 @@
 'use client';
 
 import { toast, useErrorMessage } from '@/components/ui/client';
-import { Button, fieldClass } from '@/components/ui/primitives';
-import { useRouter } from '@/i18n/navigation';
+import { Button, cx, fieldClass } from '@/components/ui/primitives';
+import { Link, useRouter } from '@/i18n/navigation';
 import { clientApi, uploadFile } from '@/lib/client';
-import { CheckCircle2, FileVideo, ImagePlus, Loader2 } from 'lucide-react';
+import { toMinor } from '@faith/money';
+import { BadgeDollarSign, CheckCircle2, Eye, FileVideo, ImagePlus, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
@@ -12,9 +13,9 @@ const MAX = 300 * 1024 * 1024;
 
 /**
  * Publishing a video: the MP4 goes up first (it may be large), then a cover, a title and who may
- * watch it. Members-only needs an organization the uploader teaches or works at.
+ * watch it, and last whether it is free or paid, with its price. Members-only needs an organization the uploader teaches or works at.
  */
-export function VideoUpload({ orgs }: { orgs: { id: string; name: string }[] }) {
+export function VideoUpload({ orgs, maySell }: { orgs: { id: string; name: string }[]; maySell: boolean }) {
   const t = useTranslations();
   const id = useId();
   const router = useRouter();
@@ -24,6 +25,8 @@ export function VideoUpload({ orgs }: { orgs: { id: string; name: string }[] }) 
   const [uploading, setUploading] = useState<'video' | 'thumb' | null>(null);
   const [visibility, setVisibility] = useState('PUBLIC');
   const [busy, setBusy] = useState(false);
+  /** Asked of everyone: nothing is chosen until they answer. */
+  const [paid, setPaid] = useState<boolean | null>(null);
 
   async function pickVideo(file: File | undefined) {
     if (!file) return;
@@ -55,13 +58,23 @@ export function VideoUpload({ orgs }: { orgs: { id: string; name: string }[] }) 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!video) return void toast.error(t('campus.videos.chooseFirst'));
+    if (paid === null) return void toast.error(t('campus.videos.choosePrice'));
     const f = new FormData(e.currentTarget);
+    let priceMinor: string | null = null;
+    if (paid) {
+      try {
+        priceMinor = toMinor(String(f.get('price') ?? '').replace(/\s/g, '').replace(',', '.'), 'UZS').toString();
+      } catch {
+        return void toast.error(t('errors.invalid_amount'));
+      }
+      if (priceMinor === '0') return void toast.error(t('errors.invalid_amount'));
+    }
     setBusy(true);
     try {
       const v = await clientApi<{ id: string }>('/videos', {
         body: {
           uploadId: video.id, thumbUploadId: thumb?.id ?? null, title: String(f.get('title') ?? '').trim(),
-          description: String(f.get('description') ?? '').trim() || undefined, visibility, orgId: String(f.get('orgId') ?? '') || null,
+          description: String(f.get('description') ?? '').trim() || undefined, visibility, orgId: String(f.get('orgId') ?? '') || null, priceMinor, currency: 'UZS',
         },
       });
       toast.success(t('campus.videos.published'));
@@ -117,7 +130,29 @@ export function VideoUpload({ orgs }: { orgs: { id: string; name: string }[] }) 
           </div>
         )}
       </div>
-      <Button type="submit" size="lg" disabled={busy || uploading !== null || !video} data-testid="video-publish">{busy && <Loader2 size={15} className="animate-spin" />}{t('campus.videos.publish')}</Button>
+      <fieldset data-testid="video-price">
+        <legend className={fieldClass.label}>{t('campus.videos.priceQuestion')}</legend>
+        <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
+          {([[false, Eye, 'free', 'freeHint'], [true, BadgeDollarSign, 'paid', 'paidHint']] as const).map(([value, Icon, name, hint]) => (
+            <button
+              key={name} type="button" role="radio" aria-checked={paid === value} onClick={() => setPaid(value)}
+              className={cx('flex items-start gap-3 rounded-2xl border p-4 text-start transition-colors', paid === value ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}
+            >
+              <Icon size={20} className={paid === value ? 'text-accent' : 'text-subtle'} />
+              <span><span className="block text-sm font-semibold">{t(`campus.videos.${name}`)}</span><span className="block text-xs text-muted">{t(`campus.videos.${hint}`)}</span></span>
+            </button>
+          ))}
+        </div>
+        {paid && (maySell ? (
+          <div className="animate-rise mt-3">
+            <label htmlFor={`${id}-price`} className={fieldClass.label}>{t('campus.videos.price', { currency: 'UZS' })}</label>
+            <input id={`${id}-price`} name="price" required inputMode="decimal" placeholder="25 000" className={fieldClass.input} data-testid="video-price-input" />
+          </div>
+        ) : (
+          <p className="animate-rise mt-3 rounded-2xl border border-warning/40 p-4 text-sm">{t('campus.videos.needsPro')} <Link href="/app/billing" className="font-medium text-accent underline">{t('nav.upgrade')}</Link></p>
+        ))}
+      </fieldset>
+      <Button type="submit" size="lg" disabled={busy || (paid === true && !maySell) || uploading !== null || !video} data-testid="video-publish">{busy && <Loader2 size={15} className="animate-spin" />}{t('campus.videos.publish')}</Button>
     </form>
   );
 }

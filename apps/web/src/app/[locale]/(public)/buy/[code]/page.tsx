@@ -40,7 +40,7 @@ export default async function BuyLinkPage({ params }: { params: Promise<{ code: 
     <div className="mx-auto max-w-md px-4 py-10 sm:py-14">
       <div className="glass overflow-hidden rounded-[28px]" data-testid="buy-link">
         <div className="relative aspect-[16/10] bg-surface-2">
-          {p.coverKey ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} alt={p.title} fill unoptimized priority className="object-cover" /> : <Cover seed={p.slug} label={p.title} />}
+          {p.coverKey ? <StoredImage src={fileUrl(p.coverKey)} seed={p.slug} title={p.title} kind={p.type} alt={p.title} fill unoptimized priority className="object-cover" /> : <Cover seed={p.slug} title={p.title} kind={p.type} label={p.title} />}
         </div>
         <div className="p-6">
           <p className="flex items-center gap-1.5 text-sm text-muted">

@@ -14,7 +14,7 @@ import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 
 /** The badge a sample account shows: its most visible role first. */
-const PRIORITY: readonly (typeof BADGE_KINDS)[number][] = ['seller', 'creator', 'brand', 'developer', 'freelancer', 'job_seeker', 'customer'];
+const PRIORITY: readonly (typeof BADGE_KINDS)[number][] = ['seller', 'creator', 'brand', 'developer', 'freelancer', 'job_seeker'];
 
 export const founderEmails = () => (env.FOUNDER_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 
@@ -148,7 +148,8 @@ export async function compSampleAccounts(db: PrismaClient) {
   });
   for (const u of unbadged) {
     const held = new Set(u.roles.map((r) => r.role.key));
-    const kind = PRIORITY.find((k) => held.has(k)) ?? 'customer';
-    await db.verifiedBadge.create({ data: { userId: u.id, kind, status: 'VERIFIED', verifiedAt: now, grantAt: now } });
+    // Someone who only buys carries no mark.
+    const kind = PRIORITY.find((k) => held.has(k));
+    if (kind) await db.verifiedBadge.create({ data: { userId: u.id, kind, status: 'VERIFIED', verifiedAt: now, grantAt: now } });
   }
 }

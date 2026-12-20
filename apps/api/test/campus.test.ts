@@ -19,7 +19,7 @@ describe('campus', () => {
 
     // Registration with brand details.
     const org = (await rector.agent.post('/v1/orgs').send({
-      name: t.unique('Tashkent Tech University'), type: 'UNIVERSITY', legalName: 'TTU LLC', tin: '301234567', licenseNumber: 'L-12345',
+      name: t.unique('Tashkent Tech University'), type: 'UNIVERSITY', details: { leaderName: 'Aziz Karimov', studentCount: '1200' }, legalName: 'TTU LLC', tin: '301234567', licenseNumber: 'L-12345',
       about: 'A technical university.', city: 'Tashkent', address: 'Amir Temur 1', phone: '+998 71 200 00 00', email: 'info@ttu.uz',
     }).expect(201)).body as { id: string; slug: string; status: string };
     expect(org.status).toBe('DRAFT');

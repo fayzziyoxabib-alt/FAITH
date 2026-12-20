@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/client';
 import { cx } from '@/components/ui/primitives';
 import {
   isTrackReference, LiveKitRoom, RoomAudioRenderer, useChat, useConnectionQualityIndicator, useConnectionState, useDataChannel,
-  useIsMuted, useIsSpeaking, useLocalParticipant, useMediaDeviceSelect, useParticipants, useRoomContext, useStartAudio, useTracks,
+  useIsMuted, useIsRecording, useIsSpeaking, useLocalParticipant, useMediaDeviceSelect, useParticipants, useRoomContext, useStartAudio, useTracks,
   VideoTrack, type TrackReferenceOrPlaceholder,
 } from '@livekit/components-react';
 import { LIVE_REACTIONS } from '@faith/config';
@@ -12,11 +12,11 @@ import {
   ConnectionQuality, ConnectionState, DisconnectReason, MediaDeviceFailure, RoomEvent, ScreenSharePresets, Track, VideoPresets, type Participant, type RoomOptions,
 } from 'livekit-client';
 import {
-  ChevronUp, Hand, Maximize2, MessageSquare, Mic, MicOff, Monitor, MonitorOff, MoreHorizontal, PhoneOff, Pin, PinOff, Send, Smile,
+  Check, ChevronUp, Hand, Maximize2, MessageSquare, Mic, MicOff, Monitor, MonitorOff, MoreHorizontal, PhoneOff, Pin, PinOff, Send, Smile,
   UserMinus, UserPlus, Users, Video, VideoOff, Volume2, X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Popover } from 'radix-ui';
+import { Dialog, Popover } from 'radix-ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export type AvChoices = { audio: boolean; video: boolean; audioDeviceId?: string; videoDeviceId?: string };
@@ -91,8 +91,8 @@ export const DEVICE_MESSAGE = {
 } as const satisfies Record<DeviceProblem, string>;
 
 /** The room itself: connects, plays everyone's audio, and hands the room to its children. */
-export function CallRoom({ url, token, choices, onLeave, children }: {
-  url: string; token: string; choices: AvChoices; onLeave: (reason?: DisconnectReason) => void; children: ReactNode;
+export function CallRoom({ url, token, choices, onLeave, onConnected, children }: {
+  url: string; token: string; choices: AvChoices; onLeave: (reason?: DisconnectReason) => void; onConnected?: () => void; children: ReactNode;
 }) {
   const t = useTranslations();
   return (
@@ -103,6 +103,7 @@ export function CallRoom({ url, token, choices, onLeave, children }: {
       audio={choices.audio ? { deviceId: choices.audioDeviceId } : false}
       video={choices.video ? { deviceId: choices.videoDeviceId, resolution: VideoPresets.h720.resolution } : false}
       options={roomOptions}
+      onConnected={onConnected}
       onDisconnected={onLeave}
       onError={() => mediaError(t('errors.MEDIA_SERVER_ERROR'))}
       onMediaDeviceFailure={(failure) => toast.error(t(DEVICE_MESSAGE[deviceProblem(failure)]))}
@@ -124,6 +125,13 @@ export function StartAudioBanner() {
       <Volume2 size={16} />{t('live.call.startAudio')}
     </button>
   );
+}
+
+/** Everyone in the room sees it for as long as the room is being recorded. */
+export function RecordingBadge({ className }: { className?: string }) {
+  const t = useTranslations();
+  if (!useIsRecording()) return null;
+  return <span role="status" className={cx('flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white', className)} data-testid="recording-on"><span className="live-dot" />{t('live.rec.on')}</span>;
 }
 
 export function ReconnectingBanner() {
@@ -357,45 +365,57 @@ export function Stage({ hands, hideLocal, empty }: { hands: Record<string, boole
 
 // --- Controls -----------------------------------------------------------------
 
-function RoundButton({ active = true, danger, label, onClick, children, badge, className }: {
-  active?: boolean; danger?: boolean; label: string; onClick?: () => void; children: ReactNode; badge?: number; className?: string;
+/**
+ * One control of the call: a round liquid-glass button. On a phone it carries its name underneath,
+ * so nobody has to guess what an icon does; from the small breakpoint up the name is a tooltip.
+ */
+function RoundButton({ active = true, on, danger, label, short, onClick, children, badge, className }: {
+  active?: boolean; on?: boolean; danger?: boolean; label: string; short?: string; onClick?: () => void; children: ReactNode; badge?: number; className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      aria-pressed={onClick ? active : undefined}
+      aria-pressed={onClick ? (on ?? active) : undefined}
       title={label}
-      className={cx(
-        'relative grid size-11 shrink-0 place-items-center rounded-full border transition duration-150 active:scale-95 sm:size-12',
-        danger ? 'border-transparent bg-[#e5484d] text-white hover:bg-[#f2555a]'
-          : active ? 'border-white/10 bg-white/[0.07] text-white hover:bg-white/[0.13]'
-            : 'border-transparent bg-[#e5484d]/90 text-white hover:bg-[#e5484d]',
-        className,
-      )}
+      className={cx('call-btn', danger ? 'is-danger' : on ? 'is-on' : !active && 'is-off', className)}
     >
-      {children}
-      {!!badge && <span className="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-neon px-1 text-[0.6rem] font-bold text-black">{badge}</span>}
+      <span className="call-btn-face">
+        {children}
+        {!!badge && <span className="absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-neon px-1 text-[0.6rem] font-bold text-black">{badge}</span>}
+      </span>
+      {short && <span className="call-btn-name">{short}</span>}
     </button>
   );
 }
 
-function DevicePicker({ kind, label }: { kind: MediaDeviceKind; label: string }) {
+function DeviceList({ kind, label }: { kind: MediaDeviceKind; label: string }) {
   const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({ kind, requestPermissions: false });
+  if (devices.length === 0) return null;
+  return (
+    <>
+      <p className="px-2.5 py-1.5 text-xs text-subtle">{label}</p>
+      {devices.map((d) => (
+        <button key={d.deviceId} onClick={() => void setActiveMediaDevice(d.deviceId)} className={cx('flex w-full items-center gap-2 rounded-xl px-2.5 py-2.5 text-start text-sm hover:bg-white/8', d.deviceId === activeDeviceId && 'text-neon')}>
+          <span className="min-w-0 flex-1 truncate">{d.label || d.deviceId.slice(0, 8)}</span>
+          {d.deviceId === activeDeviceId && <Check size={15} className="shrink-0" />}
+        </button>
+      ))}
+    </>
+  );
+}
+
+/** Choosing the microphone or camera beside its button. On a phone the same list is in the "More" sheet. */
+function DevicePicker({ kind, label }: { kind: MediaDeviceKind; label: string }) {
   return (
     <Popover.Root>
-      <Popover.Trigger aria-label={label} className="absolute -end-1 -top-1 z-10 grid size-5 place-items-center rounded-full border border-white/15 bg-surface-3 text-white hover:bg-surface-2">
+      <Popover.Trigger aria-label={label} className="absolute -end-1 -top-1 z-10 hidden size-5 place-items-center rounded-full border border-white/15 bg-surface-3 text-white hover:bg-surface-2 sm:grid">
         <ChevronUp size={12} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content side="top" sideOffset={10} className="z-60 w-72 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-3">
-          <p className="px-2.5 py-1.5 text-xs text-subtle">{label}</p>
-          {devices.map((d) => (
-            <button key={d.deviceId} onClick={() => void setActiveMediaDevice(d.deviceId)} className={cx('block w-full truncate rounded-lg px-2.5 py-2 text-start text-sm hover:bg-surface-2', d.deviceId === activeDeviceId && 'text-neon')}>
-              {d.label || d.deviceId.slice(0, 8)}
-            </button>
-          ))}
+        <Popover.Content side="top" sideOffset={12} collisionPadding={12} className="lq-panel z-60 w-72 rounded-2xl p-1.5">
+          <DeviceList kind={kind} label={label} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -437,19 +457,19 @@ export function MediaToggles({ screen = true }: { screen?: boolean }) {
   return (
     <>
       <div className="relative">
-        <RoundButton active={isMicrophoneEnabled} label={isMicrophoneEnabled ? t('live.call.micOff') : t('live.call.micOn')} onClick={toggleMic}>
+        <RoundButton active={isMicrophoneEnabled} label={isMicrophoneEnabled ? t('live.call.micOff') : t('live.call.micOn')} short={t('live.call.mic')} onClick={toggleMic}>
           {isMicrophoneEnabled ? <Mic size={20} /> : <MicOff size={20} />}
         </RoundButton>
         <DevicePicker kind="audioinput" label={t('live.call.mic')} />
       </div>
       <div className="relative">
-        <RoundButton active={isCameraEnabled} label={isCameraEnabled ? t('live.call.camOff') : t('live.call.camOn')} onClick={toggleCam}>
+        <RoundButton active={isCameraEnabled} label={isCameraEnabled ? t('live.call.camOff') : t('live.call.camOn')} short={t('live.call.camera')} onClick={toggleCam}>
           {isCameraEnabled ? <Video size={20} /> : <VideoOff size={20} />}
         </RoundButton>
         <DevicePicker kind="videoinput" label={t('live.call.camera')} />
       </div>
       {screen && canShareScreen() && (
-        <RoundButton active label={isScreenShareEnabled ? t('live.call.stopShare') : t('live.call.share')} onClick={share} className={isScreenShareEnabled ? 'bg-neon! text-black!' : undefined}>
+        <RoundButton on={isScreenShareEnabled} label={isScreenShareEnabled ? t('live.call.stopShare') : t('live.call.share')} onClick={share} className="max-sm:hidden">
           {isScreenShareEnabled ? <MonitorOff size={20} /> : <Monitor size={20} />}
         </RoundButton>
       )}
@@ -457,53 +477,98 @@ export function MediaToggles({ screen = true }: { screen?: boolean }) {
   );
 }
 
+/** A line of the "More" sheet: icon, name, and a count when something waits there. */
+function SheetRow({ icon, label, onClick, badge }: { icon: ReactNode; label: string; onClick: () => void; badge?: number }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-start text-sm hover:bg-white/8">
+      {icon}<span className="flex-1">{label}</span>
+      {!!badge && <span className="rounded-full bg-neon px-1.5 text-[0.65rem] font-bold text-black">{badge}</span>}
+    </button>
+  );
+}
+
+/**
+ * The call's controls, floating in one glass dock. A wide screen shows every control; a phone shows
+ * the six that matter (microphone, camera, hand, chat, more, leave), always whole and never
+ * scrolled, and keeps the rest (reactions, people, devices, host tools) in a sheet behind "More".
+ */
 export function ControlBar({ panel, setPanel, hand, setHand, react, onLeave, lobbyCount, extra, chat = true }: {
   panel: Panel; setPanel: (p: Panel) => void; hand: boolean; setHand: (up: boolean) => void; react: (emoji: string) => void;
   onLeave: () => void; lobbyCount?: number; extra?: ReactNode; chat?: boolean;
 }) {
   const t = useTranslations();
+  const [sheet, setSheet] = useState(false);
+  const canFullscreen = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen;
   const fullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen().catch(() => {});
   };
+  const people = () => setPanel(panel === 'people' ? null : 'people');
+  const from = (fn: () => void) => () => { setSheet(false); fn(); };
 
   return (
-    <div className="flex items-center justify-center gap-2 overflow-x-auto px-2 pb-1 sm:gap-3" role="toolbar" aria-label={t('live.call.devices')}>
+    <div className="call-dock lq" role="toolbar" aria-label={t('live.call.devices')}>
       <MediaToggles />
       <Popover.Root>
         <Popover.Trigger asChild>
-          <span><RoundButton label={t('live.call.react')}><Smile size={20} /></RoundButton></span>
+          <span className="hidden sm:block"><RoundButton label={t('live.call.react')}><Smile size={20} /></RoundButton></span>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content side="top" sideOffset={10} className="z-60 grid grid-cols-6 gap-1 rounded-2xl border border-line-strong bg-surface p-2 shadow-3">
-            {LIVE_REACTIONS.map((e) => <button key={e} onClick={() => react(e)} className="grid size-10 place-items-center rounded-xl text-2xl transition hover:scale-110 hover:bg-surface-2">{e}</button>)}
+          <Popover.Content side="top" sideOffset={14} collisionPadding={12} className="lq-panel z-60 grid grid-cols-6 gap-1 rounded-2xl p-2">
+            {LIVE_REACTIONS.map((e) => <button key={e} onClick={() => react(e)} aria-label={e} className="grid size-10 place-items-center rounded-xl text-2xl transition hover:scale-110 hover:bg-white/8">{e}</button>)}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
-      <RoundButton active label={hand ? t('live.call.lowerHand') : t('live.call.hand')} onClick={() => setHand(!hand)} className={hand ? 'bg-warning! text-black!' : undefined}>
+      <RoundButton on={hand} label={hand ? t('live.call.lowerHand') : t('live.call.hand')} short={t('live.call.handShort')} onClick={() => setHand(!hand)} className={hand ? 'is-hand' : undefined}>
         <Hand size={20} />
       </RoundButton>
       {chat && (
-        <RoundButton active label={t('live.call.chat')} onClick={() => setPanel(panel === 'chat' ? null : 'chat')} className={panel === 'chat' ? 'border-neon!' : undefined}>
+        <RoundButton on={panel === 'chat'} label={t('live.call.chat')} short={t('live.call.chatShort')} onClick={() => setPanel(panel === 'chat' ? null : 'chat')}>
           <MessageSquare size={20} />
         </RoundButton>
       )}
-      <RoundButton active label={t('live.call.people')} onClick={() => setPanel(panel === 'people' ? null : 'people')} badge={lobbyCount} className={panel === 'people' || panel === 'lobby' ? 'border-neon!' : undefined}>
+      <RoundButton on={panel === 'people' || panel === 'lobby'} label={t('live.call.people')} onClick={people} badge={lobbyCount} className="max-sm:hidden">
         <Users size={20} />
       </RoundButton>
       <Popover.Root>
         <Popover.Trigger asChild>
-          <span><RoundButton label={t('live.call.moreOptions')}><MoreHorizontal size={20} /></RoundButton></span>
+          <span className="hidden sm:block"><RoundButton label={t('live.call.moreOptions')}><MoreHorizontal size={20} /></RoundButton></span>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content side="top" sideOffset={10} className="z-60 w-60 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-3">
-            <button onClick={fullscreen} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-surface-2"><Maximize2 size={15} />{t('live.call.fullscreen')}</button>
+          <Popover.Content side="top" sideOffset={14} collisionPadding={12} className="lq-panel z-60 w-64 rounded-2xl p-1.5">
+            <SheetRow icon={<Maximize2 size={16} />} label={t('live.call.fullscreen')} onClick={fullscreen} />
             {extra}
             <p className="px-2.5 pt-2 pb-1 text-[0.7rem] text-subtle">{t('live.call.shortcuts')}</p>
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
-      <RoundButton danger label={t('live.call.leave')} onClick={onLeave} className="w-14! sm:w-16!"><PhoneOff size={20} /></RoundButton>
+
+      <Dialog.Root open={sheet} onOpenChange={setSheet}>
+        <Dialog.Trigger asChild>
+          <RoundButton label={t('live.call.moreOptions')} short={t('live.call.moreShort')} badge={lobbyCount} className="sm:hidden" onClick={() => setSheet(true)}><MoreHorizontal size={20} /></RoundButton>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-90 bg-black/50 sm:hidden" />
+          <Dialog.Content className="lq-panel call-sheet fixed inset-x-2 bottom-2 z-90 max-h-[80dvh] overflow-y-auto rounded-[28px] p-3 text-white sm:hidden" data-theme="dark" data-testid="call-sheet">
+            <span aria-hidden className="mx-auto mb-2 block h-1 w-10 rounded-full bg-white/25" />
+            <Dialog.Title className="sr-only">{t('live.call.moreOptions')}</Dialog.Title>
+            <Dialog.Description className="sr-only">{t('live.call.devices')}</Dialog.Description>
+            <div className="grid grid-cols-6 gap-1 border-b border-white/10 pb-3">
+              {LIVE_REACTIONS.map((e) => <button key={e} onClick={from(() => react(e))} aria-label={e} className="grid h-11 place-items-center rounded-xl text-2xl active:scale-90 active:bg-white/10">{e}</button>)}
+            </div>
+            <div className="py-1.5">
+              <SheetRow icon={<Users size={18} />} label={t('live.call.people')} onClick={from(() => setPanel('people'))} badge={lobbyCount} />
+              {canFullscreen && <SheetRow icon={<Maximize2 size={18} />} label={t('live.call.fullscreen')} onClick={from(fullscreen)} />}
+              {extra && <div onClick={() => setSheet(false)}>{extra}</div>}
+            </div>
+            <div className="border-t border-white/10 pt-1.5">
+              <DeviceList kind="audioinput" label={t('live.call.mic')} />
+              <DeviceList kind="videoinput" label={t('live.call.camera')} />
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <RoundButton danger label={t('live.call.leave')} short={t('live.call.leaveShort')} onClick={onLeave} className="is-wide"><PhoneOff size={20} /></RoundButton>
     </div>
   );
 }
@@ -623,11 +688,12 @@ export function CallScreen({ header, onLeave, canModerate, moderate, lobby, lobb
   }, [raised, canModerate, room, signals.hands, t]);
 
   return (
-    <div className="flex h-svh flex-col gap-2 bg-black p-2 text-white sm:p-3">
+    <div className="call-screen flex h-dvh flex-col gap-2 bg-black p-2 text-white sm:p-3" data-theme="dark">
       {header}
       <div className="relative flex min-h-0 flex-1 gap-3">
         <div className="relative min-h-0 min-w-0 flex-1">
           <ReconnectingBanner />
+          <RecordingBadge className="absolute start-2 top-2 z-20" />
           <Stage hands={signals.hands} />
           <Reactions items={signals.floating} />
         </div>

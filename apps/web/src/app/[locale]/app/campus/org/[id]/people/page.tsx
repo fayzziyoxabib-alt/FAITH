@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import { MemberRoleSelect, Panel, RemoveMemberButton } from '@/components/campus/org';
 import { ResetPasswordButton, StudentsImport } from '@/components/campus/people';
 import { FormDialog } from '@/components/ui/client';
@@ -13,7 +14,6 @@ type Member = {
 };
 type Org = { id: string; name: string; slug: string; status: string; campus: boolean; myRole: string };
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 const FILTERS = ['', 'STUDENT', 'TEACHER', 'MANAGER', 'ADMIN', 'MEMBER', 'OWNER'];
 
 /** The organization's people: students, teachers and staff; student logins made in bulk. */

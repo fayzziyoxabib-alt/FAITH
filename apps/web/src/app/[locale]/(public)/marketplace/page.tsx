@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { ProductCardView } from '@/components/commerce/product-card';
 import { Button, EmptyState, fieldClass, Pagination } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
@@ -11,7 +12,7 @@ const SORTS = ['relevance', 'newest', 'price_asc', 'price_desc', 'rating', 'popu
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('market.title'), description: t('market.body') };
+  return pageMetadata('/marketplace', t('market.title'), t('market.body'));
 }
 
 export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Search> }) {

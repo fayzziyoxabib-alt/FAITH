@@ -5,6 +5,7 @@ import { TwoFactorPanel } from '@/components/settings/two-factor';
 import { api } from '@/lib/api';
 import { localeTag } from '@/lib/format';
 import { pageContext } from '@/lib/page';
+import { UserRound } from 'lucide-react';
 import { PERSONA_ROLE, PERSONAS, supportedCurrencies } from './personas';
 
 type SessionRow = { id: string; userAgent: string | null; ipAddress: string | null; lastSeenAt: string; current: boolean };
@@ -20,7 +21,7 @@ export default async function SettingsPage() {
       <Card className="mb-6 flex flex-wrap items-center gap-4 p-5" data-testid="badge-card">
         {me.badge && me.badge.status !== 'REJECTED' && me.badge.status !== 'REVOKED'
           ? <VerifiedBadge kind={me.badge.kind} label={t(`badges.kinds.${me.badge.kind}`)} size={64} className={me.badge.status === 'PENDING' ? 'opacity-45 grayscale' : undefined} />
-          : <VerifiedBadge kind="customer" label="" size={64} className="opacity-25 grayscale" />}
+          : <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-subtle"><UserRound size={26} strokeWidth={1.5} /></span>}
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-semibold">
             {me.badge?.status === 'VERIFIED' ? `${t('badges.verified')} · ${t(`badges.kinds.${me.badge.kind}`)}` : t('app.badge.title')}

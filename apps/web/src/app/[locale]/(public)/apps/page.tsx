@@ -1,4 +1,5 @@
-import { FaithMark } from '@/components/ui/logo';
+import { pageMetadata } from '@/lib/meta';
+import { AppIcon } from '@/components/ui/app-icon';
 import { Badge, EmptyState } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
@@ -9,7 +10,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('apps.title') };
+  return pageMetadata('/apps', t('apps.title'), t('apps.body'));
 }
 
 export default async function AppsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
@@ -29,7 +30,7 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {apps.items.map((a) => (
             <Link key={a.id} href={`/apps/${a.slug}`} className="card hover-depth flex gap-3.5 p-5" data-testid="app-card">
-              <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface-2"><FaithMark size={18} /></span>
+              <AppIcon name={a.name} category={a.category} />
               <span className="min-w-0">
                 <span className="block font-semibold">{a.name}</span>
                 <span className="mt-0.5 line-clamp-2 block text-sm text-muted">{a.tagline}</span>

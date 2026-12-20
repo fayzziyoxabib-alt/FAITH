@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { CampaignCard } from '@/components/rewards/campaign-card';
 import { Button, EmptyState, fieldClass, Pagination } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
@@ -10,7 +11,7 @@ const PLATFORMS = ['youtube', 'tiktok', 'instagram', 'other'];
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('rewards.title'), description: t('rewards.body') };
+  return pageMetadata('/rewards', t('rewards.title'), t('rewards.body'));
 }
 
 export default async function RewardsPage({ searchParams }: { searchParams: Promise<Search> }) {

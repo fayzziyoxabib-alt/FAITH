@@ -13,6 +13,7 @@ import { DeveloperService } from '../developer/developer.service';
 import { forbidden, notFound } from '../core/errors';
 import { Prisma } from '@faith/database';
 import { PrismaService } from '../core/prisma.service';
+import { AppOnly } from '../auth/app-only';
 import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody, ZQuery } from '../core/zod';
 import { PayoutsService } from '../finance/payouts.service';
@@ -48,7 +49,7 @@ export class CommunicationController {
     return this.comms.thread(id, a.user.id);
   }
 
-  @Post('conversations/:id/messages')
+  @Post('conversations/:id/messages') @AppOnly()
   send(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(messageBody) b: z.infer<typeof messageBody>) {
     return this.comms.send(id, a.user.id, b.body);
   }

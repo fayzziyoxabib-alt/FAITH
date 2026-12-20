@@ -230,7 +230,16 @@
     "FOUNDER_PROTECTED": "Kurucunun hesabı burada değiştirilemez.",
     "FOUNDER_ROLE_LOCKED": "Kurucu rolü burada verilmez ve geri alınmaz.",
     "FOUNDER_EMAIL_UNKNOWN": "Kurucu adresi sizin adresiniz ya da sunucuda kurucu olarak tanımlı bir adres (FOUNDER_EMAILS) olmalı.",
-    "SET_ON_PAYMENTS_PAGE": "Bunu Ödemeler sayfasından değiştirin."
+    "SET_ON_PAYMENTS_PAGE": "Bunu Ödemeler sayfasından değiştirin.",
+    "APP_REQUIRED": "Bu yalnızca FAITH uygulamasında çalışır.",
+    "DETAILS_REQUIRED": "Zorunlu soruların hepsini yanıtlayın.",
+    "CAMPUS_PAYMENT_REQUIRED": "Önce katılım ücretini ödeyin.",
+    "CAMPUS_PRICE_NOT_SET": "Bu tür için henüz fiyat belirlenmedi.",
+    "ALREADY_PAID": "Ödeme zaten yapıldı.",
+    "RECORDING_UNAVAILABLE": "Kayıt başlamadı. Aylık kayıt süresi dolmuş olabilir.",
+    "RECORDING_NOT_FOUND": "Kayıt bulunamadı veya 48 saati doldu.",
+    "VIDEO_REQUIRES_PURCHASE": "Bu video ücretli. Önce ödeyin.",
+    "VIDEO_HAS_BUYERS": "Bu videoyu satın alanlar var. Önce iade edin."
   },
   "status": {
     "DRAFT": "Taslak",
@@ -282,7 +291,8 @@
     "REVERSED": "Ters kayıt yapıldı",
     "AWAITING_CONFIRMATION": "Onay bekleniyor",
     "CONFIRMED": "Onaylandı",
-    "DECLINED": "Reddedildi"
+    "DECLINED": "Reddedildi",
+    "VERIFIED": "Onaylandı"
   },
   "nav": {
     "marketplace": "Pazar yeri",
@@ -370,7 +380,8 @@
       "live": "Canlı",
       "campus": "Kampüs",
       "videos": "Videolarım",
-      "news": "Haberler ve etkinlikler"
+      "news": "Haberler ve etkinlikler",
+      "recordings": "Kayıtlar"
     },
     "toggleMotion": "Animasyonlar",
     "leaderboard": "Sıralama",
@@ -625,7 +636,7 @@
     "emailOrUsername": "E-posta veya kullanıcı adı",
     "mustChange": {
       "title": "Kendi şifrenizi belirleyin",
-      "body": "Üniversitenizin verdiği geçici şifreyle {username} olarak giriş yaptınız. Yalnızca sizin bileceğiniz yeni bir şifre seçin.",
+      "body": "{username} olarak geçici bir parolayla giriş yaptınız. Yalnızca sizin bildiğiniz yeni bir parola seçin.",
       "current": "Geçici şifre",
       "next": "Yeni şifre",
       "hint": "En az 10 karakter. Geçici şifreyi tekrar kullanmayın.",
@@ -714,7 +725,8 @@
       "SUBSCRIPTION": "Pro aboneliği",
       "CAMPAIGN_FUNDING": "Kampanya bütçesi",
       "ADVERTISING": "Reklam bütçesi",
-      "APP_PURCHASE": "Uygulama satın alma"
+      "APP_PURCHASE": "Uygulama satın alma",
+      "CAMPUS_ACCESS": "FAITH’e katılım"
     }
   },
   "rewards": {
@@ -1042,18 +1054,20 @@
     "a": {
       "fee": "FAITH tamamlanan satışlardan %3,5 alır; bu, indirim sonrası ürün tutarı üzerinden vergi hariç hesaplanır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
       "refund": "Siparişinizden iade talep edin. Satıcı onayladığında ürüne erişim sona erer ve ilgili komisyon geri alınır.",
-      "payout": "Bakiyeniz FAITH defterinde kayıtlıdır. Kazançlar sayfasından ödeme talep edin. Fonları lisanslı ödeme ortakları aktarır.",
+      "payout": "Bakiyeniz FAITH defterinde kayıtlıdır. Kazançlar sayfasından ödeme talep edin. Finans ekibi talebi kontrol edip parayı aktarır.",
       "verify": "Bazı platformlar sayıları yalnızca üreticinin izniyle paylaşır. Resmi bağlantı olana kadar inceleyen sayıları kanıtlarınıza göre kontrol eder.",
       "languages": "Özbekçe, Rusça, İngilizce, Türkçe, Kazakça, Arapça, Çince ve İspanyolca."
     }
   },
   "legal": {
-    "draft": "Bu, geliştirme için çalışma taslağıdır ve bir avukat tarafından incelenmemiştir.",
+    "updated": "Son güncelleme: {date}",
+    "short": "Kısaca",
+    "languages": "Tam metin Özbekçe, Rusça ve İngilizce olarak mevcuttur.",
     "termsTitle": "Hizmet Koşulları",
     "privacyTitle": "Gizlilik Politikası",
     "terms1": "FAITH alıcıları, satıcıları, içerik üreticilerini, işverenleri ve geliştiricileri buluşturur. Herkes yayınladığından ve sattığından sorumludur.",
     "terms2": "FAITH uygun tamamlanan satışlardan %3,5 komisyon alır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
-    "terms3": "Fonlar lisanslı ödeme ortakları tarafından tutulur ve aktarılır. FAITH bir banka değildir ve mevduat kabul etmez.",
+    "terms3": "Ödemeler şu anda havale ile yapılır ve dekontla onaylanır. FAITH bir banka değildir ve mevduat kabul etmez.",
     "privacy1": "Hesabınızı yürütmek için verdiğiniz bilgileri saklarız: e-postanız, profiliniz ve platformdaki etkinliğiniz.",
     "privacy2": "Satıcılar görünen adınızı ve mağazalarındaki alımlarınızı görür, e-postanızı asla görmez. İşverenler profilinizi yalnızca izin verirseniz görür.",
     "privacy3": "Ayarlardan önerileri kapatabilir veya hesabınızı silebilirsiniz. Finansal kayıtlar yasanın gerektirdiği yerde saklanır."
@@ -1235,7 +1249,12 @@
         "verification_rejected": "Doğrulama onaylanmadı: {note}",
         "video_moderated": "Videonuz yayından kaldırıldı: {title}",
         "video_comment": "{name} videonuza yorum yaptı: “{title}”",
-        "video_reply": "{name}, “{title}” videosundaki yorumunuza yanıt verdi"
+        "video_reply": "{name}, “{title}” videosundaki yorumunuza yanıt verdi",
+        "campus_access_open": "{name}: ödeme alındı. Özel bağlantınız açıldı",
+        "campus_logins_due": "{name} ödedi. 24 saat içinde kullanıcı adı verin",
+        "campus_logins_ready": "{name}: kullanıcı adı ve parola hazır",
+        "recording_ready": "Kayıt hazır: {title}. 48 saat içinde izleyin",
+        "recording_failed": "Kaydedilemedi: {title}"
       }
     },
     "settings": {
@@ -1365,12 +1384,12 @@
       "body": "Bakiyeniz doğrudan defterden gelir.",
       "available": "Kullanılabilir",
       "requestPayout": "Ödeme talep et",
-      "payoutBody": "Ödemeleri finans ekibi inceler, lisanslı ödeme ortağı gönderir.",
+      "payoutBody": "Finans ekibi her talebi inceler ve onaylandığında parayı aktarır.",
       "payoutRequested": "Ödeme talep edildi",
       "amount": "Tutar",
       "payouts": "Ödemeler",
       "noPayouts": "Henüz ödeme yok.",
-      "ledgerNote": "Bakiyeler borçlu olunanı kaydeder. FAITH bir cüzdan değildir: fonları lisanslı ödeme ortakları tutar.",
+      "ledgerNote": "Bakiyeler kime ne borçlu olunduğunu gösterir. FAITH bir banka veya cüzdan değildir.",
       "verificationPending": "Kimlik belgeleriniz kontrol ediliyor. Onaylandıklarında para çekme açılır.",
       "verificationNeeded": "Para çekmek için önce kimliğinizi doğrulayın: pasaport veya kimlik kartı ve bir selfie.",
       "verifyNow": "Kimliği doğrula",
@@ -1803,7 +1822,9 @@
       "payments": "FAITH'e ödemeler",
       "chats": "Canlı sohbet",
       "staff": "Ekip",
-      "videos": "Videolar"
+      "videos": "Videolar",
+      "accounts": "Hesaplar",
+      "campuses": "Kampüsler"
     },
     "streams": {
       "commission": "Komisyon",
@@ -2142,6 +2163,64 @@
       "hide": "Gizle",
       "remove": "Kaldır",
       "removeBody": "Video herkes için kaybolur. Sahibine bildirim gider."
+    },
+    "accounts": {
+      "body": "Destek, çağrı merkezi, ekip ve kampüsler için kullanıcı adı ve parola oluşturun. Bu sayfa yalnızca sizde var.",
+      "new": "Hesap aç",
+      "newBody": "Kullanıcı adı ve parola hazır olunca kişiye siz verirsiniz.",
+      "kind": "Kimin için?",
+      "kinds": {
+        "staff": "Ekip",
+        "campus": "Kampüs",
+        "newCampus": "Yeni kampüs"
+      },
+      "name": "Ad",
+      "org": "Hangi kuruluş?",
+      "username": "Kullanıcı adı",
+      "usernameHint": "Boş bırakırsanız sistem seçer. Küçük harf, rakam ve _.",
+      "password": "Parola",
+      "passwordHint": "Boş bırakırsanız güçlü bir parola üretilir. En az 10 karakter.",
+      "mustChange": "İlk girişte kendi parolasını belirlesin",
+      "create": "Kullanıcı adı ve parola oluştur",
+      "readyTitle": "{name} için hazır",
+      "forOrg": "{name} için kullanıcı adı",
+      "once": "Parola yalnızca şimdi görünür. Kapatmadan önce kopyalayın.",
+      "copy": "Tümünü kopyala",
+      "copied": "Kopyalandı",
+      "empty": "Henüz hesap açmadınız",
+      "does": "Görevi",
+      "seen": "Son giriş: {date}",
+      "never": "Henüz giriş yapmadı",
+      "reset": "Yeni parola",
+      "resetTitle": "{name}: yeni parola",
+      "resetBody": "Eski parola hemen geçersiz olur ve tüm cihazlardan çıkılır."
+    },
+    "campuses": {
+      "body": "Katılan kuruluşlar. Kullanıcı adı bekleyenler önce gelir.",
+      "issued": "Kullanıcı adı verildi: {date}",
+      "hoursLeft": "{n} saat kaldı",
+      "overdue": "Süresi geçti",
+      "unpaid": "Ödeme bekleniyor",
+      "copyLink": "Özel bağlantıyı kopyala",
+      "grant": "Ödemesiz aç",
+      "grantBody": "{name} ödeme yapmadan katılır ve özel bağlantısı açılır.",
+      "issue": "Kullanıcı adı ver",
+      "open": "Aç",
+      "prices": "Katılım ücretleri",
+      "pricesBody": "Bir kez ödenir. Boş bırakılan türden ücret istenmez."
+    },
+    "appGate": {
+      "title": "Tarayıcıda neler açık",
+      "content": "Video, sohbet ve canlı yayınlar",
+      "contentBody": "Video yükleme ve izleme, sohbette yazma, yayın açma ve katılma.",
+      "meetings": "Bağlantıyla toplantılar",
+      "meetingsBody": "Kapatılırsa uygulaması olmayan konuklar (şimdilik iPhone dahil) katılamaz.",
+      "appOnly": "Yalnızca uygulamada",
+      "everywhere": "Tarayıcıda da açık",
+      "open": "Tarayıcıya aç",
+      "close": "Yalnızca uygulamaya al",
+      "openBody": "Tarayıcı ekran görüntüsünü veya kaydını engelleyemez.",
+      "closeBody": "Tarayıcıdakiler FAITH uygulamasını indirmeye yönlendirilir."
     }
   },
   "badges": {
@@ -2400,7 +2479,11 @@
       "removed": "Düzenleyen sizi aramadan çıkardı",
       "elsewhere": "Bu aramaya başka bir sekmeden veya cihazdan katıldınız",
       "rejoin": "Yeniden katıl",
-      "shortcuts": "Ctrl+D: mikrofon · Ctrl+E: kamera"
+      "shortcuts": "Ctrl+D: mikrofon · Ctrl+E: kamera",
+      "handShort": "El",
+      "chatShort": "Sohbet",
+      "moreShort": "Diğer",
+      "leaveShort": "Ayrıl"
     },
     "prejoin": {
       "name": "Adınız",
@@ -2530,6 +2613,29 @@
     "dm": {
       "call": "Görüntülü arama",
       "startCall": "Görüntülü ara"
+    },
+    "rec": {
+      "title": "Kayıtlar",
+      "body": "Biten yayınlar ve çevrimiçi dersler 48 saat saklanır, sonra kalıcı olarak silinir.",
+      "empty": "Henüz kayıt yok",
+      "unavailable": "Kayıt şu anda bağlı değil.",
+      "status": {
+        "RECORDING": "Hazırlanıyor",
+        "READY": "Hazır",
+        "FAILED": "Kaydedilemedi"
+      },
+      "deletedAt": "{date} tarihinde kalıcı olarak silinir",
+      "watch": "İzle",
+      "copy": "Özel bağlantıyı kopyala",
+      "deleteTitle": "Kayıt silinsin mi?",
+      "deleteBody": "Video şimdi kalıcı olarak silinir ve geri getirilemez.",
+      "failed": "Bu yayın kaydedilemedi.",
+      "processing": "Kayıt hazırlanıyor. Birkaç dakika sonra tekrar gelin.",
+      "on": "Kaydediliyor",
+      "notice": "Bu toplantı kaydedilir ve yönetim 48 saat boyunca izleyebilir.",
+      "start": "Kaydı başlat",
+      "stop": "Kaydı durdur",
+      "option": "Kaydet (48 saat saklanır, sonra silinir)"
     }
   },
   "support": {
@@ -2718,7 +2824,9 @@
         "BRAND": "Marka",
         "AGENCY": "Ajans",
         "STUDIO": "Stüdyo",
-        "NONPROFIT": "Kâr amacı gütmeyen"
+        "NONPROFIT": "Kâr amacı gütmeyen",
+        "ONLINE_COURSE": "Çevrimiçi okul veya kurs",
+        "SOLO_TEACHER": "Bağımsız öğretmen"
       },
       "typeHints": {
         "UNIVERSITY": "Yükseköğretim: öğrenci hesapları, kurslar, testler ve etkinliklerle bir kampüs.",
@@ -2727,7 +2835,9 @@
         "BRAND": "İçerik üreticileriyle çalışan bir marka.",
         "AGENCY": "Müşteriler için çalışan bir ajans.",
         "STUDIO": "Yaratıcı veya yazılım stüdyosu.",
-        "NONPROFIT": "Kâr amacı gütmeyen bir kuruluş veya vakıf."
+        "NONPROFIT": "Kâr amacı gütmeyen bir kuruluş veya vakıf.",
+        "ONLINE_COURSE": "Kurs kurucuları için: öğrenciler, video dersler, canlı dersler ve ödemeler tek yerde.",
+        "SOLO_TEACHER": "Tek başına ders verenler için. Şirket gerekmez: pasaport ve selfie yeterli."
       },
       "typesPlural": {
         "UNIVERSITY": "Üniversiteler",
@@ -2955,7 +3065,8 @@
         "accreditation": "Akreditasyon",
         "tax": "Vergi kaydı",
         "authority": "Yetki belgesi",
-        "other": "Diğer"
+        "other": "Diğer",
+        "diploma": "Diploma veya sertifika"
       },
       "required": "Zorunlu",
       "optional": "İsteğe bağlı",
@@ -2998,7 +3109,8 @@
       "create": "Hesap oluştur ({count})",
       "resetConfirm": "{name} için yeni bir geçici şifre oluşturulsun mu? Eskisi çalışmaz ve oturumları kapanır.",
       "reset": "Yeni şifre",
-      "resetTitle": "{name} için yeni şifre"
+      "resetTitle": "{name} için yeni şifre",
+      "fromMoodle": "CSV veya Moodle dosyası yükle"
     },
     "posts": {
       "saved": "Kaydedildi",
@@ -3065,7 +3177,39 @@
       "filePick": "Dosya ekle",
       "update": "Başvuruyu güncelle",
       "send": "Başvur",
-      "withdraw": "Geri çek"
+      "withdraw": "Geri çek",
+      "title": "Başvuru sorularınız",
+      "prepare": "Bu belgeleri hazırlayın",
+      "fields": {
+        "legalName": "Yasal unvan",
+        "tin": "Vergi numarası",
+        "licenseNumber": "Lisans numarası",
+        "leaderName": "Yönetici veya kurucunun adı soyadı",
+        "studentCount": "Öğrenci sayısı",
+        "facultyCount": "Fakülte sayısı",
+        "currentLms": "Şu an hangi sistemi kullanıyorsunuz?",
+        "subjects": "Hangi dersleri veriyorsunuz?",
+        "branchCount": "Şube sayısı",
+        "lessonFormat": "Dersler nasıl yapılıyor?",
+        "channelUrl": "Site, kanal veya sayfa bağlantınız",
+        "audience": "Takipçi veya öğrenci sayınız",
+        "experienceYears": "Kaç yıllık deneyiminiz var?",
+        "industry": "Faaliyet alanı",
+        "teamSize": "Ekipte kaç kişi var?",
+        "services": "Hangi hizmetleri sunuyorsunuz?",
+        "portfolioUrl": "Portföy bağlantısı",
+        "mission": "Kuruluş ne yapıyor?"
+      },
+      "options": {
+        "none": "Hiçbiri",
+        "moodle": "Moodle",
+        "hemis": "HEMIS",
+        "other": "Diğer",
+        "recorded": "Kayıtlı video dersler",
+        "live": "Canlı dersler",
+        "mixed": "İkisi de"
+      },
+      "pick": "Seçin"
     },
     "videos": {
       "tooLarge": "Dosya 300 MB'tan büyük.",
@@ -3085,7 +3229,49 @@
       "org": "Kurum kanalı",
       "noOrg": "Kendi kanalım",
       "publish": "Yayımla",
-      "commentsOn": "Yorumlara izin ver"
+      "commentsOn": "Yorumlara izin ver",
+      "priceQuestion": "Bu video ücretli mi, ücretsiz mi?",
+      "free": "Ücretsiz",
+      "freeHint": "Herkes hemen izler.",
+      "paid": "Ücretli",
+      "paidHint": "Önce öder, sonra izler.",
+      "price": "Fiyat, {currency}",
+      "choosePrice": "Videonun ücretli mi ücretsiz mi olduğunu seçin.",
+      "needsPro": "Video satmak için satıcı veya içerik üretici rolüyle Pro gerekir.",
+      "paidTitle": "Bu video ücretli. Ödemeden hemen sonra açılır.",
+      "payAndWatch": "Öde ve izle",
+      "notOnSale": "Bu video şu anda satışta değil.",
+      "makeFree": "Ücretsiz yap",
+      "makeFreeBody": "Video herkese açılır ve satıştan kalkar. Önceki ödemeler iade edilmez."
+    },
+    "access": {
+      "title": "FAITH’e katılım",
+      "step1": "Başvuru",
+      "step1Body": "FAITH belgelerinizi inceler.",
+      "step2": "Ödeme",
+      "fee": "Katılım ücreti: {amount}",
+      "paid": "Ödendi: {date}",
+      "receiptSent": "Makbuz gönderildi. FAITH onayını bekleyin.",
+      "receiptRejected": "Makbuz kabul edilmedi: {note}",
+      "pay": "Öde",
+      "step3": "Yönetici uygulaması",
+      "step3Body": "Ödemeden sonra özel bağlantınız açılır.",
+      "openLink": "Bağlantıyı aç",
+      "step4": "Kullanıcı adı ve parola",
+      "step4Body": "FAITH ödemeden sonra 24 saat içinde verir.",
+      "due": "{date} tarihine kadar verilir",
+      "welcome": "Hoş geldiniz. Yönetici uygulamanız burada",
+      "welcomeBody": "Ödemeniz alındı. Uygulamayı indirin; kullanıcı adı ve parolayı FAITH iletecek.",
+      "download": "Windows için indir · {size}",
+      "appSoon": "Uygulama dosyası hazırlanıyor. Şimdilik tarayıcıdan girebilirsiniz.",
+      "signIn": "Giriş yap",
+      "get1": "Uygulamayı kurun",
+      "get1Body": "FAITH Admin, kampüsünüzü yönetmek için ayrı bir uygulamadır.",
+      "get2": "Kullanıcı adı ve parolayı alın",
+      "ready": "Hazır. FAITH sizinle iletişime geçip teslim edecek.",
+      "get3": "Giriş yapın ve başlayın",
+      "get3Body": "İlk girişte kendi parolanızı belirlersiniz.",
+      "private": "Bu özel bir bağlantıdır. Başkalarıyla paylaşmayın."
     }
   },
   "videoComments": {
@@ -3144,6 +3330,9 @@
     "whyAccountTitle": "Aynı hesap",
     "whyAccountBody": "Web sitesi hesabınızla giriş yapın; uygulama sizi hatırlar.",
     "allDownloads": "Tüm indirmeler",
-    "home": "Ana sayfa"
+    "home": "Ana sayfa",
+    "wallTitle": "Bunu FAITH uygulamasında açın",
+    "wallBody": "Video, sohbet ve canlı yayınlar yalnızca uygulamada çalışır; uygulama içeriği ekran görüntüsü ve kaydından korur.",
+    "wallOpen": "Uygulamada aç"
   }
 }

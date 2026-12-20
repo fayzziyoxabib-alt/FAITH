@@ -1,3 +1,4 @@
+import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { StudioApp } from '@/components/live/studio';
 import type { StreamDetail } from '@/components/live/stream';
@@ -19,5 +20,6 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
     throw e;
   });
   if (!stream.access.host) notFound();
+  if (await needsApp(me)) return <main className="grid min-h-svh place-items-center p-4"><AppWall next={`/studio/${id}`} /></main>;
   return <IntlScope ns={['live']}><StudioApp stream={stream} /></IntlScope>;
 }

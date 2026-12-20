@@ -22,7 +22,7 @@ export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean
   return (
     <NavScrollFrame overlay={overlay}>
       <nav aria-label={t('nav.primary')} className="mx-auto flex h-15 max-w-[92rem] items-center gap-3 px-3 sm:gap-5 sm:px-6 lg:px-8">
-        <Link href="/" aria-label={t('nav.home')} className="shrink-0"><FaithLogo compact /></Link>
+        <Link href="/" aria-label={t('nav.home')} className="flex shrink-0"><FaithLogo compact /></Link>
         <NavLinks links={links} />
         {/* The Windows app, one click from every public page (same width rule as the links: wide screens only). */}
         {/* Narrower rows would squeeze the links: icon only from 1360px, with its label from 1440px.

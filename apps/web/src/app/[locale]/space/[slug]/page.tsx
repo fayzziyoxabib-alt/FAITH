@@ -1,3 +1,4 @@
+import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { MessageAlerts } from '@/components/live/alerts';
 import { SpaceApp, type Space } from '@/components/live/space/space-app';
@@ -18,6 +19,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  if (await needsApp(me)) return <main className="grid min-h-svh place-items-center p-4"><AppWall next={`/space/${slug}`} /></main>;
   return (
     <IntlScope ns={['live', 'communities']}>
       <SpaceApp space={space} me={{ id: me.id, name: me.profile?.displayName ?? me.email }} locale={locale} initial={typeof c === 'string' ? c : undefined} />

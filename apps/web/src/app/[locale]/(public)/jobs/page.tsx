@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { Badge, Button, EmptyState, fieldClass, Pagination } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
@@ -9,7 +10,7 @@ type Search = { q?: string; workplace?: string; employmentType?: string; experie
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return { title: t('jobs.title') };
+  return pageMetadata('/jobs', t('jobs.title'), t('jobs.body'));
 }
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Search> }) {
