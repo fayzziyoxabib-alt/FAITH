@@ -294,6 +294,7 @@ export class CreatorService {
 
   publicCommunities() {
     return this.prisma.db.community.findMany({
+      where: { owner: { status: { not: 'DELETED' } } },
       orderBy: { createdAt: 'desc' },
       take: 48,
       select: {
@@ -323,6 +324,8 @@ export class CreatorService {
     });
     if (!c) throw notFound('COMMUNITY_NOT_FOUND');
     const member = await this.membership(c.id, userId);
+    // Once the owner's account is removed, only people who already joined still reach the community.
+    if (member?.status !== 'ACTIVE' && (await this.prisma.db.user.count({ where: { id: c.ownerId, status: 'DELETED' } }))) throw notFound('COMMUNITY_NOT_FOUND');
     const canRead = c.visibility === 'PUBLIC' || (member?.status === 'ACTIVE');
     const [rows, live] = await Promise.all([canRead
       ? this.prisma.db.post.findMany({

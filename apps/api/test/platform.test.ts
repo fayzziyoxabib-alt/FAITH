@@ -1030,10 +1030,21 @@ describe('account removal', () => {
   it('lets only the founder remove all other accounts, keeping the listed ones', async () => {
     const seller = await t.signUp(['sell']);
     const { product } = await createStoreWithProduct(t, seller);
-    const keeper = await t.signUp([], { displayName: 'Keeper Person' });
+    const keeper = await t.signUp(['sell'], { displayName: 'Keeper Person' });
     const admin = await staff('admin');
     const superAdmin = await staff('super_admin');
     const root = await staff('founder');
+    const orphan = (await seller.agent.post('/v1/communities').send({ name: t.unique('Orphan club'), description: 'Open' }).expect(201)).body as { slug: string };
+    const kept = (await keeper.agent.post('/v1/communities').send({ name: t.unique('Kept club'), description: 'Open' }).expect(201)).body as { slug: string };
+    const verifiedOrg = (userId: string) => {
+      const name = t.unique('Removal Org');
+      return t.db.organization.create({ data: { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), status: 'VERIFIED', verifiedAt: new Date(), members: { create: { userId, role: 'OWNER' } } } });
+    };
+    const emptyOrg = await verifiedOrg(seller.id);
+    const keptOrg = await verifiedOrg(keeper.id);
+    const slugs = async (path: string) => ((await t.http.get(path).expect(200)).body as { slug: string }[]).map((x) => x.slug);
+    expect(await slugs('/v1/communities')).toEqual(expect.arrayContaining([orphan.slug, kept.slug]));
+    expect(await slugs('/v1/directory')).toEqual(expect.arrayContaining([emptyOrg.slug, keptOrg.slug]));
 
     // An admin or a super admin may not, and a typo in the list stops everything.
     await admin.agent.post('/v1/admin/users/removal').send({ keepEmails: [keeper.email], confirm: 'REMOVE' }).expect(403);
@@ -1057,6 +1068,17 @@ describe('account removal', () => {
     expect(gone.profile?.displayName).toBe('Deleted user');
     await seller.agent.get('/v1/me').expect(401);
     await t.http.get(`/v1/marketplace/products/${product.slug}`).expect(404);
+
+    // A community without its owner and an organization without people leave the public pages.
+    expect(await slugs('/v1/communities')).toEqual([kept.slug]);
+    await t.http.get(`/v1/communities/${orphan.slug}`).expect(404);
+    await t.http.get(`/v1/communities/${kept.slug}`).expect(200);
+    expect(await slugs('/v1/directory')).toEqual([keptOrg.slug]);
+    await t.http.get(`/v1/directory/${emptyOrg.slug}`).expect(404);
+    await t.http.get(`/v1/directory/${emptyOrg.slug}/catalog`).expect(404);
+    await t.http.get(`/v1/directory/${keptOrg.slug}`).expect(200);
+
+    // Money records remain.
     expect(await t.db.ledgerEntry.count()).toBeGreaterThan(0);
 
     // The kept people are untouched, and the list no longer shows removed accounts.

@@ -58,6 +58,9 @@ export function tempPassword() {
   return `${group()}-${group()}-${group()}`;
 }
 
+/** Verified, and with someone still in it: an organization whose people were all removed is not shown. */
+const PUBLIC_ORG = { status: 'VERIFIED', members: { some: { user: { status: { not: 'DELETED' } } } } } satisfies Prisma.OrganizationWhereInput;
+
 const brandSelect = {
   id: true, slug: true, name: true, type: true, status: true, verifiedAt: true, legalName: true, tagline: true, about: true,
   logoKey: true, coverKey: true, email: true, phone: true, website: true, country: true, city: true, address: true,
@@ -503,7 +506,7 @@ export class CampusService {
   // --- Public pages -------------------------------------------------------------------------------------
 
   directory(type?: string, q?: string) {
-    const where: Prisma.OrganizationWhereInput = { status: 'VERIFIED' };
+    const where: Prisma.OrganizationWhereInput = { ...PUBLIC_ORG };
     if (type && ['BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'UNIVERSITY', 'LEARNING_CENTER', 'NONPROFIT'].includes(type)) where.type = type as Organization['type'];
     if (q) where.OR = [{ name: { contains: q, mode: 'insensitive' } }, { city: { contains: q, mode: 'insensitive' } }];
     return this.prisma.db.organization.findMany({
@@ -518,8 +521,9 @@ export class CampusService {
 
   async publicOrg(slug: string, viewerId?: string) {
     const org = await this.prisma.db.organization.findUnique({ where: { slug }, select: { ...brandSelect, joinCode: false } });
-    if (!org || (org.status !== 'VERIFIED' && !(await this.isMember(org.id, viewerId)))) throw notFound('ORGANIZATION_NOT_FOUND');
+    if (!org) throw notFound('ORGANIZATION_NOT_FOUND');
     const member = await this.isMember(org.id, viewerId);
+    if (!member && !(await this.prisma.db.organization.count({ where: { id: org.id, ...PUBLIC_ORG } }))) throw notFound('ORGANIZATION_NOT_FOUND');
     const db = this.prisma.db;
     const ids = await this.memberIds(org.id);
     const [roles, courses, posts, videos, products] = await Promise.all([
@@ -545,8 +549,8 @@ export class CampusService {
 
   /** What the organization's members sell: their products and their services, side by side. */
   async catalog(slug: string) {
-    const org = await this.prisma.db.organization.findUnique({ where: { slug }, select: { id: true, name: true, slug: true, status: true } });
-    if (!org || org.status !== 'VERIFIED') throw notFound('ORGANIZATION_NOT_FOUND');
+    const org = await this.prisma.db.organization.findFirst({ where: { slug, ...PUBLIC_ORG }, select: { id: true, name: true, slug: true } });
+    if (!org) throw notFound('ORGANIZATION_NOT_FOUND');
     const ids = await this.memberIds(org.id);
     const [products, services] = await Promise.all([
       this.prisma.db.product.findMany({ where: { status: 'PUBLISHED', store: { ownerId: { in: ids }, status: 'ACTIVE' } }, orderBy: { createdAt: 'desc' }, take: 120, select: productCard }),
@@ -559,7 +563,7 @@ export class CampusService {
   }
 
   async news(opts: { kind?: string; org?: string; page: number; upcoming?: boolean }) {
-    const where: Prisma.OrgPostWhereInput = { status: 'PUBLISHED', membersOnly: false, org: { status: 'VERIFIED', ...(opts.org ? { slug: opts.org } : {}) } };
+    const where: Prisma.OrgPostWhereInput = { status: 'PUBLISHED', membersOnly: false, org: { ...PUBLIC_ORG, ...(opts.org ? { slug: opts.org } : {}) } };
     if (opts.kind && ['NEWS', 'EVENT', 'COMPETITION'].includes(opts.kind)) where.kind = opts.kind as 'NEWS';
     if (opts.upcoming) where.OR = [{ startsAt: { gte: new Date() } }, { endsAt: { gte: new Date() } }];
     const pageSize = 24;
