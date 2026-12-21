@@ -2282,7 +2282,49 @@
         "OTHER": "أخرى"
       }
     },
-    "introPrice": "الشهر الأول (للمستخدمين الجدد فقط)، {currency}"
+    "introPrice": "الشهر الأول (للمستخدمين الجدد فقط)، {currency}",
+    "money": {
+      "body": "المال الحقيقي فقط: الإيصالات المؤكدة والتحويلات إلى FAITH ومدفوعات العملات المشفرة.",
+      "test": "تجريبي",
+      "simulated": "لم تُحتسب المدفوعات التجريبية من المحاكي: {list}.",
+      "inflow": "الأموال الواردة، الإجمالي",
+      "inflow30": "الأموال الواردة، 30 يومًا",
+      "earned": "إيرادات FAITH",
+      "earnedHint": "Pro والحرم الجامعية والإعلانات وعمولة المبيعات",
+      "awaiting": "إيصالات قيد المراجعة",
+      "receipts": "الإيصالات: {count}",
+      "payments": "{count, plural, one {دفعة واحدة} other {# دفعات}}",
+      "trend": "الوارد يوميًا، 30 يومًا",
+      "none": "لا توجد مدفوعات حقيقية بعد.",
+      "byPurpose": "مقابل ماذا دُفع",
+      "last30": "{amount} خلال 30 يومًا",
+      "recent": "أحدث المدفوعات",
+      "checking": "قيد المراجعة",
+      "gmv": "حجم المبيعات (GMV)",
+      "pro": "Pro نشط",
+      "newUsers": "مستخدمون جدد، 30 يومًا",
+      "sellers": "متاجر باعت: {count}",
+      "streams": {
+        "subscription": "اشتراكات Pro",
+        "campus_access": "رسوم الحرم الجامعي",
+        "advertising": "الإعلانات",
+        "commission": "عمولة المبيعات"
+      },
+      "purposes": {
+        "ORDER": "الطلبات",
+        "SUBSCRIPTION": "اشتراك Pro",
+        "CAMPUS_ACCESS": "رسوم الحرم الجامعي",
+        "ADVERTISING": "الإعلانات",
+        "CAMPAIGN_FUNDING": "ميزانية الحملة",
+        "APP_PURCHASE": "شراء تطبيق"
+      },
+      "channels": {
+        "receipt": "إيصال للبائع",
+        "transfer": "إلى بطاقة FAITH",
+        "crypto": "عملة مشفرة",
+        "partner": "مزود الدفع"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

@@ -2282,7 +2282,49 @@
         "OTHER": "Басқа"
       }
     },
-    "introPrice": "Бірінші ай (тек жаңа пайдаланушылар), {currency}"
+    "introPrice": "Бірінші ай (тек жаңа пайдаланушылар), {currency}",
+    "money": {
+      "body": "Тек нақты ақша: расталған чектер, FAITH-ке аударымдар және крипто төлемдер.",
+      "test": "Сынақ",
+      "simulated": "Симулятордағы сынақ төлемдері есептелмеді: {list}.",
+      "inflow": "Түскен ақша, барлығы",
+      "inflow30": "Түскен ақша, 30 күн",
+      "earned": "FAITH табысы",
+      "earnedHint": "Pro, кампустар, жарнама және сауда комиссиясы",
+      "awaiting": "Тексерілетін чектер",
+      "receipts": "Чектер: {count}",
+      "payments": "{count, plural, one {# төлем} other {# төлем}}",
+      "trend": "Күндік түсім, 30 күн",
+      "none": "Әзірге нақты төлем жоқ.",
+      "byPurpose": "Не үшін төленді",
+      "last30": "30 күнде {amount}",
+      "recent": "Соңғы төлемдер",
+      "checking": "Тексерілуде",
+      "gmv": "Сауда көлемі (GMV)",
+      "pro": "Белсенді Pro",
+      "newUsers": "Жаңа пайдаланушылар, 30 күн",
+      "sellers": "Сатқан дүкендер: {count}",
+      "streams": {
+        "subscription": "Pro жазылымдары",
+        "campus_access": "Кампус төлемдері",
+        "advertising": "Жарнама",
+        "commission": "Сауда комиссиясы"
+      },
+      "purposes": {
+        "ORDER": "Тапсырыстар",
+        "SUBSCRIPTION": "Pro жазылымы",
+        "CAMPUS_ACCESS": "Кампус төлемі",
+        "ADVERTISING": "Жарнама",
+        "CAMPAIGN_FUNDING": "Кампания бюджеті",
+        "APP_PURCHASE": "Қолданба сатып алу"
+      },
+      "channels": {
+        "receipt": "Сатушыға чек",
+        "transfer": "FAITH картасына",
+        "crypto": "Крипто",
+        "partner": "Төлем жүйесі"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

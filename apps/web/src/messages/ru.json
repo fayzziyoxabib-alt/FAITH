@@ -2282,7 +2282,49 @@
         "OTHER": "Другое"
       }
     },
-    "introPrice": "Первый месяц (только новые пользователи), {currency}"
+    "introPrice": "Первый месяц (только новые пользователи), {currency}",
+    "money": {
+      "body": "Только реальные деньги: подтверждённые чеки, переводы FAITH и криптоплатежи.",
+      "test": "Тест",
+      "simulated": "Тестовые платежи из симулятора не учтены: {list}.",
+      "inflow": "Поступило, всего",
+      "inflow30": "Поступило, 30 дней",
+      "earned": "Доход FAITH",
+      "earnedHint": "Pro, кампусы, реклама и комиссия с продаж",
+      "awaiting": "Чеки на проверке",
+      "receipts": "Чеков: {count}",
+      "payments": "{count, plural, one {# платёж} few {# платежа} many {# платежей} other {# платежа}}",
+      "trend": "Поступления по дням, 30 дней",
+      "none": "Реальных платежей пока нет.",
+      "byPurpose": "За что заплатили",
+      "last30": "{amount} за 30 дней",
+      "recent": "Последние платежи",
+      "checking": "На проверке",
+      "gmv": "Объём продаж (GMV)",
+      "pro": "Активных Pro",
+      "newUsers": "Новые пользователи, 30 дней",
+      "sellers": "Продававших магазинов: {count}",
+      "streams": {
+        "subscription": "Подписки Pro",
+        "campus_access": "Оплата кампусов",
+        "advertising": "Реклама",
+        "commission": "Комиссия с продаж"
+      },
+      "purposes": {
+        "ORDER": "Заказы",
+        "SUBSCRIPTION": "Подписка Pro",
+        "CAMPUS_ACCESS": "Оплата кампуса",
+        "ADVERTISING": "Реклама",
+        "CAMPAIGN_FUNDING": "Бюджет кампании",
+        "APP_PURCHASE": "Покупка приложения"
+      },
+      "channels": {
+        "receipt": "Чек продавцу",
+        "transfer": "На карту FAITH",
+        "crypto": "Крипто",
+        "partner": "Платёжная система"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

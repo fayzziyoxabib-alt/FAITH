@@ -2282,7 +2282,49 @@
         "OTHER": "Boshqa"
       }
     },
-    "introPrice": "Birinchi oy (faqat yangi foydalanuvchilar), {currency}"
+    "introPrice": "Birinchi oy (faqat yangi foydalanuvchilar), {currency}",
+    "money": {
+      "body": "Faqat haqiqiy pul: tasdiqlangan cheklar, FAITH ga oʻtkazmalar va kripto toʻlovlar.",
+      "test": "Sinov",
+      "simulated": "Simulyatorda qilingan sinov toʻlovlari hisobga olinmagan: {list}.",
+      "inflow": "Tushgan pul, jami",
+      "inflow30": "Tushgan pul, 30 kun",
+      "earned": "FAITH daromadi",
+      "earnedHint": "Pro, kampus, reklama va savdo komissiyasi",
+      "awaiting": "Tekshiruvdagi cheklar",
+      "receipts": "Cheklar: {count}",
+      "payments": "{count, plural, one {# ta toʻlov} other {# ta toʻlov}}",
+      "trend": "Kunlik tushum, 30 kun",
+      "none": "Hali haqiqiy toʻlov yoʻq.",
+      "byPurpose": "Nima uchun toʻlangan",
+      "last30": "30 kunda {amount}",
+      "recent": "Soʻnggi toʻlovlar",
+      "checking": "Tekshirilmoqda",
+      "gmv": "Savdo hajmi (GMV)",
+      "pro": "Faol Pro",
+      "newUsers": "Yangi foydalanuvchilar, 30 kun",
+      "sellers": "Sotgan doʻkonlar: {count}",
+      "streams": {
+        "subscription": "Pro obunalar",
+        "campus_access": "Kampus toʻlovlari",
+        "advertising": "Reklama",
+        "commission": "Savdo komissiyasi"
+      },
+      "purposes": {
+        "ORDER": "Buyurtmalar",
+        "SUBSCRIPTION": "Pro obuna",
+        "CAMPUS_ACCESS": "Kampus toʻlovi",
+        "ADVERTISING": "Reklama",
+        "CAMPAIGN_FUNDING": "Kampaniya byudjeti",
+        "APP_PURCHASE": "Ilova xaridi"
+      },
+      "channels": {
+        "receipt": "Sotuvchiga chek",
+        "transfer": "FAITH kartasiga",
+        "crypto": "Kripto",
+        "partner": "Toʻlov tizimi"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

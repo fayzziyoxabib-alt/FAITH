@@ -2282,7 +2282,49 @@
         "OTHER": "Diğer"
       }
     },
-    "introPrice": "İlk ay (yalnızca yeni kullanıcılar), {currency}"
+    "introPrice": "İlk ay (yalnızca yeni kullanıcılar), {currency}",
+    "money": {
+      "body": "Yalnızca gerçek para: onaylı dekontlar, FAITH’e havaleler ve kripto ödemeler.",
+      "test": "Test",
+      "simulated": "Simülatördeki test ödemeleri sayılmadı: {list}.",
+      "inflow": "Gelen para, toplam",
+      "inflow30": "Gelen para, 30 gün",
+      "earned": "FAITH geliri",
+      "earnedHint": "Pro, kampüsler, reklam ve satış komisyonu",
+      "awaiting": "İncelenen dekontlar",
+      "receipts": "Dekont: {count}",
+      "payments": "{count, plural, one {# ödeme} other {# ödeme}}",
+      "trend": "Günlük gelen para, 30 gün",
+      "none": "Henüz gerçek ödeme yok.",
+      "byPurpose": "Ne için ödendi",
+      "last30": "30 günde {amount}",
+      "recent": "Son ödemeler",
+      "checking": "İnceleniyor",
+      "gmv": "Satış hacmi (GMV)",
+      "pro": "Aktif Pro",
+      "newUsers": "Yeni kullanıcılar, 30 gün",
+      "sellers": "Satış yapan mağazalar: {count}",
+      "streams": {
+        "subscription": "Pro abonelikleri",
+        "campus_access": "Kampüs ücretleri",
+        "advertising": "Reklam",
+        "commission": "Satış komisyonu"
+      },
+      "purposes": {
+        "ORDER": "Siparişler",
+        "SUBSCRIPTION": "Pro abonelik",
+        "CAMPUS_ACCESS": "Kampüs ücreti",
+        "ADVERTISING": "Reklam",
+        "CAMPAIGN_FUNDING": "Kampanya bütçesi",
+        "APP_PURCHASE": "Uygulama satın alma"
+      },
+      "channels": {
+        "receipt": "Satıcıya dekont",
+        "transfer": "FAITH kartına",
+        "crypto": "Kripto",
+        "partner": "Ödeme sistemi"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

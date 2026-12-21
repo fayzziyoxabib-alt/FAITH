@@ -78,6 +78,33 @@ describe('Pro plans', () => {
     expect(await t.db.planHold.count({ where: { userId: seller.id } })).toBe(0);
   });
 
+  it('counts only money that really moved in the staff overview, and the simulator apart', async () => {
+    const finance = await t.signUp();
+    await t.makeStaff(finance.id, 'finance');
+    const payer = await t.signUp([], { displayName: 'Real Payer' });
+    const before = (await finance.agent.get('/v1/admin/overview').expect(200)).body as { inflow: { purpose: string; currency: string; amountMinor: string }[] };
+    const had = BigInt(before.inflow.find((x) => x.purpose === 'SUBSCRIPTION' && x.currency === 'UZS')?.amountMinor ?? '0');
+    // A Pro paid by transfer to FAITH's card and confirmed: real money.
+    await t.db.payment.create({
+      data: { purpose: 'SUBSCRIPTION', provider: 'transfer', providerRef: t.unique('ref'), amountMinor: 9_900_000n, currency: 'UZS', idempotencyKey: t.unique('k'), payerId: payer.id, status: 'SUCCEEDED', capturedAt: new Date() },
+    });
+    // A sale through the simulator: test data.
+    const seller = await t.signUp(['sell']);
+    const { variantId } = await createStoreWithProduct(t, seller);
+    await buy(t, payer, variantId);
+
+    const o = (await finance.agent.get('/v1/admin/overview').expect(200)).body as {
+      inflow: { purpose: string; currency: string; amountMinor: string }[]; revenue: { stream: string; currency: string; amountMinor: string }[];
+      recent: { payer: string; purpose: string; provider: string }[]; simulated: { currency: string; count: number }[];
+    };
+    expect(BigInt(o.inflow.find((x) => x.purpose === 'SUBSCRIPTION' && x.currency === 'UZS')!.amountMinor) - had).toBe(9_900_000n);
+    expect(o.inflow.some((x) => x.purpose === 'ORDER' && x.currency === 'USD')).toBe(false);
+    expect(o.revenue.some((r) => r.stream === 'subscription' && r.currency === 'UZS')).toBe(true);
+    expect(o.recent[0]).toMatchObject({ payer: 'Real Payer', purpose: 'SUBSCRIPTION', provider: 'transfer' });
+    expect(o.simulated.find((x) => x.currency === 'USD')!.count).toBeGreaterThan(0);
+    await payer.agent.get('/v1/admin/overview').expect(403);
+  });
+
   it('lets a free account look and buy, and nothing more', async () => {
     const free = await t.signUp();
     const pro = await t.signUp(['sell']);

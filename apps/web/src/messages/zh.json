@@ -2282,7 +2282,49 @@
         "OTHER": "其他"
       }
     },
-    "introPrice": "首月价格（仅限新用户），{currency}"
+    "introPrice": "首月价格（仅限新用户），{currency}",
+    "money": {
+      "body": "只统计真实资金：已确认的收据、转给 FAITH 的款项和加密货币付款。",
+      "test": "测试",
+      "simulated": "未计入模拟器中的测试付款：{list}。",
+      "inflow": "累计收款",
+      "inflow30": "近 30 天收款",
+      "earned": "FAITH 收入",
+      "earnedHint": "Pro、校园、广告和销售佣金",
+      "awaiting": "审核中的收据",
+      "receipts": "收据：{count}",
+      "payments": "{count, plural, other {# 笔付款}}",
+      "trend": "每日收款（30 天）",
+      "none": "暂无真实付款。",
+      "byPurpose": "付款用途",
+      "last30": "30 天内 {amount}",
+      "recent": "最近付款",
+      "checking": "审核中",
+      "gmv": "销售额（GMV）",
+      "pro": "有效 Pro",
+      "newUsers": "新用户（30 天）",
+      "sellers": "有销售的店铺：{count}",
+      "streams": {
+        "subscription": "Pro 订阅",
+        "campus_access": "校园费用",
+        "advertising": "广告",
+        "commission": "销售佣金"
+      },
+      "purposes": {
+        "ORDER": "订单",
+        "SUBSCRIPTION": "Pro 订阅",
+        "CAMPUS_ACCESS": "校园费用",
+        "ADVERTISING": "广告",
+        "CAMPAIGN_FUNDING": "活动预算",
+        "APP_PURCHASE": "应用购买"
+      },
+      "channels": {
+        "receipt": "向卖家提交收据",
+        "transfer": "转入 FAITH 卡",
+        "crypto": "加密货币",
+        "partner": "支付服务商"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

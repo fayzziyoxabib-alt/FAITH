@@ -2282,7 +2282,49 @@
         "OTHER": "Other"
       }
     },
-    "introPrice": "First month (new users only), {currency}"
+    "introPrice": "First month (new users only), {currency}",
+    "money": {
+      "body": "Real money only: confirmed receipts, transfers to FAITH and crypto payments.",
+      "test": "Test",
+      "simulated": "Test payments made in the simulator are left out: {list}.",
+      "inflow": "Money in, all time",
+      "inflow30": "Money in, 30 days",
+      "earned": "FAITH revenue",
+      "earnedHint": "Pro, campuses, advertising and sales commission",
+      "awaiting": "Receipts being checked",
+      "receipts": "Receipts: {count}",
+      "payments": "{count, plural, one {# payment} other {# payments}}",
+      "trend": "Money in per day, 30 days",
+      "none": "No real payments yet.",
+      "byPurpose": "What was paid for",
+      "last30": "{amount} in 30 days",
+      "recent": "Latest payments",
+      "checking": "Being checked",
+      "gmv": "Sales volume (GMV)",
+      "pro": "Active Pro",
+      "newUsers": "New people, 30 days",
+      "sellers": "Stores that sold: {count}",
+      "streams": {
+        "subscription": "Pro subscriptions",
+        "campus_access": "Campus fees",
+        "advertising": "Advertising",
+        "commission": "Sales commission"
+      },
+      "purposes": {
+        "ORDER": "Orders",
+        "SUBSCRIPTION": "Pro subscription",
+        "CAMPUS_ACCESS": "Campus fee",
+        "ADVERTISING": "Advertising",
+        "CAMPAIGN_FUNDING": "Campaign budget",
+        "APP_PURCHASE": "App purchase"
+      },
+      "channels": {
+        "receipt": "Receipt to the seller",
+        "transfer": "To FAITH’s card",
+        "crypto": "Crypto",
+        "partner": "Payment partner"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

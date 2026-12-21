@@ -2282,7 +2282,49 @@
         "OTHER": "Otro"
       }
     },
-    "introPrice": "Primer mes (solo usuarios nuevos), {currency}"
+    "introPrice": "Primer mes (solo usuarios nuevos), {currency}",
+    "money": {
+      "body": "Solo dinero real: recibos confirmados, transferencias a FAITH y pagos en cripto.",
+      "test": "Prueba",
+      "simulated": "No se cuentan los pagos de prueba del simulador: {list}.",
+      "inflow": "Dinero recibido, total",
+      "inflow30": "Dinero recibido, 30 días",
+      "earned": "Ingresos de FAITH",
+      "earnedHint": "Pro, campus, publicidad y comisión de ventas",
+      "awaiting": "Recibos en revisión",
+      "receipts": "Recibos: {count}",
+      "payments": "{count, plural, one {# pago} other {# pagos}}",
+      "trend": "Dinero recibido por día, 30 días",
+      "none": "Aún no hay pagos reales.",
+      "byPurpose": "Qué se pagó",
+      "last30": "{amount} en 30 días",
+      "recent": "Últimos pagos",
+      "checking": "En revisión",
+      "gmv": "Volumen de ventas (GMV)",
+      "pro": "Pro activos",
+      "newUsers": "Personas nuevas, 30 días",
+      "sellers": "Tiendas que vendieron: {count}",
+      "streams": {
+        "subscription": "Suscripciones Pro",
+        "campus_access": "Cuotas de campus",
+        "advertising": "Publicidad",
+        "commission": "Comisión de ventas"
+      },
+      "purposes": {
+        "ORDER": "Pedidos",
+        "SUBSCRIPTION": "Suscripción Pro",
+        "CAMPUS_ACCESS": "Cuota de campus",
+        "ADVERTISING": "Publicidad",
+        "CAMPAIGN_FUNDING": "Presupuesto de campaña",
+        "APP_PURCHASE": "Compra de app"
+      },
+      "channels": {
+        "receipt": "Recibo al vendedor",
+        "transfer": "A la tarjeta de FAITH",
+        "crypto": "Cripto",
+        "partner": "Pasarela de pago"
+      }
+    }
   },
   "badges": {
     "verified": "FAITH Verified",

@@ -9,6 +9,8 @@ import { PrismaService } from '../core/prisma.service';
 import { Accounts, LedgerService } from '../finance/ledger.service';
 
 const person = { select: { id: true, email: true, profile: { select: { displayName: true, username: true } } } } as const;
+/** The development simulator's payments: test data, never counted as money. */
+const SIMULATED = 'mock';
 const RESTRICTED_SETTINGS = new Set<string>([SETTING_KEYS.commissionBps, SETTING_KEYS.appCommissionBps]);
 
 @Injectable()
@@ -23,36 +25,83 @@ export class AdminService {
 
   // --- Overview ------------------------------------------------------------
 
-  /** Every figure comes from persisted records. Money is reported per currency, never summed across. */
+  /**
+   * The money that really moved, from persisted records: payments that succeeded through a real
+   * channel (a receipt to a seller, a transfer or crypto to FAITH, a payment partner). Payments
+   * made in the simulator are test data and are counted apart, never mixed in. Money is reported
+   * per currency, never summed across currencies.
+   */
   async overview() {
     const db = this.prisma.db;
     const monthAgo = new Date(Date.now() - 30 * 86_400_000);
-    const [gmv, users, activeUsers, sellers, campaigns, failures, refunds, revenue, refundTrend, gmvTrend, trialBalance] = await Promise.all([
-      db.order.groupBy({ by: ['currency'], where: { status: { in: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] } }, _sum: { totalMinor: true }, _count: true }),
-      db.user.count({ where: { status: { not: 'DELETED' } } }),
-      db.session.groupBy({ by: ['userId'], where: { lastSeenAt: { gt: monthAgo } } }),
-      db.sellerOrder.groupBy({ by: ['storeId'], where: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] }, order: { paidAt: { gt: monthAgo } } } }),
-      db.brandCampaign.count({ where: { status: 'ACTIVE' } }),
-      db.payment.count({ where: { status: 'FAILED', createdAt: { gt: monthAgo } } }),
-      db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED' }, _sum: { amountMinor: true }, _count: true }),
-      this.ledger.balancesWhere({ ownerType: 'platform', type: 'REVENUE' }),
+    const now = new Date();
+    const real: Prisma.PaymentWhereInput = { status: 'SUCCEEDED', provider: { not: SIMULATED } };
+    const realOrder: Prisma.OrderWhereInput = { payments: { some: { status: 'SUCCEEDED', provider: { not: SIMULATED } } } };
+    const people = { status: { not: 'DELETED' as const } };
+    const [byPurpose, byPurpose30, trend, recent, pending, failures, simulated, gmv, commission, refunds, users, newUsers, active, pro, sellers, trialBalance] = await Promise.all([
+      db.payment.groupBy({ by: ['purpose', 'currency'], where: real, _sum: { amountMinor: true }, _count: true }),
+      db.payment.groupBy({ by: ['purpose', 'currency'], where: { ...real, capturedAt: { gt: monthAgo } }, _sum: { amountMinor: true }, _count: true }),
       db.$queryRaw<{ day: Date; currency: string; amount: bigint; count: bigint }[]>`
-        SELECT date_trunc('day', "createdAt") AS day, "currency", SUM("amountMinor")::bigint AS amount, COUNT(*)::bigint AS count
-        FROM "Refund" WHERE "status" = 'PROCESSED' AND "createdAt" > now() - interval '30 days'
+        SELECT date_trunc('day', COALESCE("capturedAt", "updatedAt")) AS day, "currency", SUM("amountMinor")::bigint AS amount, COUNT(*)::bigint AS count
+        FROM "Payment" WHERE "status" = 'SUCCEEDED' AND "provider" <> ${SIMULATED} AND COALESCE("capturedAt", "updatedAt") > now() - interval '30 days'
         GROUP BY day, "currency" ORDER BY day`,
-      db.$queryRaw<{ day: Date; currency: string; amount: bigint }[]>`
-        SELECT date_trunc('day', "paidAt") AS day, "currency", SUM("totalMinor")::bigint AS amount
-        FROM "Order" WHERE "paidAt" > now() - interval '30 days'
-        GROUP BY day, "currency" ORDER BY day`,
+      db.payment.findMany({
+        where: { provider: { not: SIMULATED }, status: { in: ['SUCCEEDED', 'PENDING', 'FAILED'] } }, orderBy: { createdAt: 'desc' }, take: 20,
+        select: {
+          id: true, purpose: true, provider: true, status: true, amountMinor: true, currency: true, createdAt: true, capturedAt: true,
+          payerId: true,
+          receipt: { select: { status: true, method: true } },
+        },
+      }),
+      db.payment.groupBy({ by: ['currency'], where: { provider: { not: SIMULATED }, status: 'PENDING', receipt: { status: 'SUBMITTED' } }, _sum: { amountMinor: true }, _count: true }),
+      db.payment.count({ where: { provider: { not: SIMULATED }, status: 'FAILED', createdAt: { gt: monthAgo } } }),
+      db.payment.groupBy({ by: ['currency'], where: { provider: SIMULATED, status: 'SUCCEEDED' }, _sum: { amountMinor: true }, _count: true }),
+      db.order.groupBy({ by: ['currency'], where: { ...realOrder, status: { in: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] } }, _sum: { totalMinor: true }, _count: true }),
+      db.$queryRaw<{ currency: string; amount: bigint }[]>`
+        SELECT o."currency", SUM(s."commissionMinor" - s."commissionReversedMinor")::bigint AS amount
+        FROM "SellerOrder" s JOIN "Order" o ON o."id" = s."orderId"
+        WHERE s."status" IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+          AND EXISTS (SELECT 1 FROM "Payment" p WHERE p."orderId" = o."id" AND p."status" = 'SUCCEEDED' AND p."provider" <> ${SIMULATED})
+        GROUP BY o."currency"`,
+      db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED', order: realOrder }, _sum: { amountMinor: true }, _count: true }),
+      db.user.count({ where: people }),
+      db.user.count({ where: { ...people, createdAt: { gt: monthAgo } } }),
+      db.session.groupBy({ by: ['userId'], where: { lastSeenAt: { gt: monthAgo }, user: people } }),
+      db.subscription.groupBy({ by: ['userId'], where: { status: 'ACTIVE', currentPeriodEnd: { gt: now }, user: people } }),
+      db.sellerOrder.groupBy({ by: ['storeId'], where: { order: { ...realOrder, paidAt: { gt: monthAgo } }, status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } } }),
       this.ledger.trialBalance(),
     ]);
+    const payers = await db.user.findMany({ where: { id: { in: [...new Set(recent.map((p) => p.payerId))] } }, select: { id: true, email: true, profile: { select: { displayName: true } } } });
+    const payer = new Map(payers.map((u) => [u.id, u.profile?.displayName || u.email]));
+    const money = (rows: { currency: string; _sum: { amountMinor?: bigint | null }; _count: number }[]) =>
+      rows.map((r) => ({ currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n, count: r._count }));
+    // What FAITH itself earned: Pro, campus fees and advertising are FAITH's whole; on a sale only the commission is.
+    const earned = (rows: typeof byPurpose) => [
+      ...rows.filter((r) => ['SUBSCRIPTION', 'CAMPUS_ACCESS', 'ADVERTISING'].includes(r.purpose)).map((r) => ({ stream: r.purpose.toLowerCase(), currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n })),
+    ];
+    const totals = new Map<string, bigint>();
+    for (const r of byPurpose) totals.set(r.currency, (totals.get(r.currency) ?? 0n) + (r._sum.amountMinor ?? 0n));
+    // The currency shown first: the one most real money came in, else the soum.
+    const currency = [...totals.entries()].sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0))[0]?.[0] ?? 'UZS';
     return {
+      currency,
+      inflow: byPurpose.map((r) => ({ purpose: r.purpose, currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n, count: r._count })),
+      inflow30: byPurpose30.map((r) => ({ purpose: r.purpose, currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n, count: r._count })),
+      revenue: [
+        ...earned(byPurpose),
+        ...commission.map((c) => ({ stream: 'commission', currency: c.currency, amountMinor: c.amount })),
+      ].filter((r) => r.amountMinor > 0n),
+      trend: trend.map((x) => ({ day: x.day, currency: x.currency, amount: x.amount, count: Number(x.count) })),
+      recent: recent.map((p) => ({
+        id: p.id, purpose: p.purpose, provider: p.provider, method: p.receipt?.method ?? null, status: p.status, receipt: p.receipt?.status ?? null,
+        amountMinor: p.amountMinor, currency: p.currency, at: p.capturedAt ?? p.createdAt, payer: payer.get(p.payerId) ?? '—',
+      })),
+      awaiting: money(pending), paymentFailures: failures,
       gmv: gmv.map((g) => ({ currency: g.currency, amountMinor: g._sum.totalMinor ?? 0n, orders: g._count })),
-      revenue: revenue.map((a) => ({ stream: a.key.split(':')[1]!, currency: a.currency, amountMinor: a.balanceMinor })),
-      users, activeUsers: activeUsers.length, activeSellers: sellers.length, activeCampaigns: campaigns,
-      paymentFailures: failures,
-      refunds: refunds.map((r) => ({ currency: r.currency, amountMinor: r._sum.amountMinor ?? 0n, count: r._count })),
-      refundTrend, gmvTrend, trialBalance,
+      refunds: money(refunds),
+      simulated: money(simulated),
+      users, newUsers, activeUsers: active.length, proUsers: pro.length, activeSellers: sellers.length,
+      trialBalance,
     };
   }
 
