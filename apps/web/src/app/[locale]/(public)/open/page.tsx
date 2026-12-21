@@ -5,6 +5,7 @@ import { getMe } from '@/lib/api';
 import { safeNext } from '@/lib/app-gate';
 import { DESKTOP } from '@/lib/desktop';
 import { ANDROID, IOS } from '@/lib/mobile';
+import { SITE } from '@/lib/site';
 import { Apple, Download, Monitor, RefreshCw, ShieldCheck, Smartphone, UserCheck } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -41,7 +42,7 @@ export default async function OpenInAppPage({ searchParams }: { searchParams: Pr
             next={next}
             localizedNext={localizedNext}
             androidPackage={ANDROID.package}
-            androidFallback={ANDROID.available ? ANDROID.apk.url : 'https://faith-platform-green.vercel.app/download'}
+            androidFallback={ANDROID.available ? ANDROID.apk.url : `${SITE}/download`}
             label={t('getApp.openApp')}
             hint={t('getApp.openHint')}
           />

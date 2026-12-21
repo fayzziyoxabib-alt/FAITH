@@ -1,10 +1,11 @@
 # PostgreSQL on this server, used when DATABASE_URL points at the host `postgres`. It stays up from
-# one release to the next. Run by deploy.sh as the project faith-db.
+# one release to the next. Run by deploy.sh as the project faith-db; before the site goes live, as
+# faith-trial-db with a volume of its own.
 
 services:
   db:
     image: postgres:18
-    container_name: faith-db
+    container_name: ${DB_NAME:?}
     restart: unless-stopped
     shm_size: 256m
     environment:
@@ -25,10 +26,10 @@ services:
       options: { max-size: 10m, max-file: '3' }
     networks:
       faith:
-        aliases: [postgres]
+        aliases: ['${DB_HOST:?}']
 
 volumes:
-  pgdata: { name: faith_pgdata, external: true }
+  pgdata: { name: '${DB_VOLUME:?}', external: true }
 
 networks:
   faith: { name: faith, external: true }

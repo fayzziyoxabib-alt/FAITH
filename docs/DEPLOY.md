@@ -21,6 +21,20 @@ SSL sertifikat birinchi deployda Let's Encrypt'dan olinadi va o'zi yangilanadi.
 | `faith-blue-*` yoki `faith-green-*` | API (worker bilan) va sayt, faqat `127.0.0.1` da: 18401 va 18301 yoki 18402 va 18302 |
 | `/etc/cron.d/faith-certificate` | Har dushanba sertifikatni tekshirish va yangilash |
 
+## Domen ochilguncha: sinov rejimi
+
+Sayt birinchi marta ochilmaguncha har deploy **sinov** bo'ladi va domen yo'qligi xato hisoblanmaydi:
+
+- konteynerlar serverda ishga tushadi va tekshiriladi, lekin faqat server ichida ochiq;
+- baza alohida (`faith-trial-db`): R2'dagi oxirgi zaxiraning nusxasi. Eski saytga, zaxiralarga va
+  qo'ng'iroqlarga ta'siri yo'q;
+- nginx'ga umuman tegilmaydi.
+
+**Saytni ochish** (bir marta): domen server IP'siga olib borganda eski saytda yangi zaxira oling, Render'dagi
+`faith-api` ni to'xtating, keyin **Actions → Deploy → Run workflow** da **go live** katagini belgilab ishga
+tushiring. Sertifikat olinadi, haqiqiy baza oxirgi zaxiradan to'ladi, sinov nusxasi o'chiriladi. Shundan
+keyingi har bir push o'zi saytga chiqadi.
+
 ## Serverdagi boshqa saytlar
 
 nginx boshqa saytlar bilan umumiy. FAITH unga bitta fayl qo'shadi: `zz-faith.conf` (`sites-enabled` yoki
@@ -60,12 +74,12 @@ saytlar ham sekinlashishi yoki to'xtashi mumkin.
 
 ## Ma'lumotlarni ko'chirish
 
-Yangi baza bo'sh bo'lsa va `ENV_FILE` da R2 kalitlari hamda Render'dagi `APP_ENCRYPTION_KEY` tursa, birinchi
-deploy R2'dagi **eng oxirgi zaxirani** o'zi tiklaydi. Undan keyingi yozuvlar yo'qolmasligi uchun:
+Yangi baza bo'sh bo'lsa va `ENV_FILE` da R2 kalitlari hamda Render'dagi `APP_ENCRYPTION_KEY` tursa, **go live**
+deployi R2'dagi **eng oxirgi zaxirani** o'zi tiklaydi. Undan keyingi yozuvlar yo'qolmasligi uchun:
 
 1. Eski saytda **Admin → Sozlamalar → Zaxira** bo'limida yangi zaxira oling.
 2. Render'dagi `faith-api` ni darhol to'xtating (Suspend).
-3. Birinchi deployni ishga tushiring.
+3. Deployni **go live** katagi bilan ishga tushiring.
 
 Render va yangi server bir vaqtda ishlamasin: odamlar ikki xil bazaga yozadi va ikkalasi zaxirani bitta
 R2 papkasiga qo'yadi.

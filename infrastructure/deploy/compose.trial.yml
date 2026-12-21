@@ -1,0 +1,10 @@
+# Added to compose.app.yml until the site has gone live on this server. The trial must not reach
+# out: it works on its own copy of the data, and leaves backups, webhooks and calls to the site
+# people are still using.
+
+services:
+  api:
+    environment:
+      DATABASE_URL: ${TRIAL_DATABASE_URL:?}
+      RUN_WORKER: 'false'
+      MEDIA_PROVIDER: none
