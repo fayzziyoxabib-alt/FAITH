@@ -1026,7 +1026,7 @@
       "buy": "Ürün, kurs ve hizmet satın alma",
       "learn": "Satın aldığınız kurslarla öğrenme"
     },
-    "after": "Pro, ödendiği günden itibaren bir ay geçerlidir. Süre bitince hesap yeniden ücretsiz olur: izleme ve satın alma kalır, satış ve yayınlama araçları kapanır. Hiçbir şey silinmez, Pro yenilenince her şey yeniden açılır.",
+    "after": "Pro ödenen süre boyunca geçerlidir: bir ay veya bir yıl. Süre bitince hesap yeniden ücretsiz olur: yalnızca izleme ve satın alma kalır, diğer araçlar kapanır ve ilanlar satıştan kalkar. Hiçbir şey silinmez, Pro yenilenince her şey yeniden açılır.",
     "pro": {
       "sell": "Kendi mağazanız: ürün satışı ve para çekme",
       "video": "Ücretsiz ve ücretli video yayınlama",

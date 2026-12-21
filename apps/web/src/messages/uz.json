@@ -1026,7 +1026,7 @@
       "buy": "Mahsulot, kurs va xizmat sotib olish",
       "learn": "Sotib olgan kurslaringizni oʻqish"
     },
-    "after": "Pro toʻlangan kundan boshlab bir oy ishlaydi. Muddat tugasa, akkaunt yana bepul holatga qaytadi: koʻrish va xarid qilish qoladi, sotish va joylash vositalari yopiladi. Hech narsa oʻchirilmaydi, Pro yangilansa hammasi qayta ochiladi.",
+    "after": "Pro toʻlangan muddatgacha ishlaydi: bir oy yoki bir yil. Muddat tugasa, akkaunt yana bepul holatga qaytadi: faqat koʻrish va xarid qilish qoladi, qolgan vositalar yopiladi va eʼlonlar sotuvdan olinadi. Hech narsa oʻchirilmaydi, Pro yangilansa hammasi qayta ochiladi.",
     "pro": {
       "sell": "Oʻz doʻkoningiz: mahsulot sotish va pul yechish",
       "video": "Bepul va pullik video joylash",

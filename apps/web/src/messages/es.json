@@ -1026,7 +1026,7 @@
       "buy": "Comprar productos, cursos y servicios",
       "learn": "Estudiar los cursos que compraste"
     },
-    "after": "Pro dura un mes desde el día del pago. Al terminar, la cuenta vuelve a ser gratuita: ver y comprar se mantiene, y las herramientas para vender y publicar se cierran. No se borra nada, y todo se abre de nuevo al renovar Pro.",
+    "after": "Pro dura el periodo pagado: un mes o un año. Al terminar, la cuenta vuelve a ser gratuita: solo se puede ver y comprar, las demás herramientas se cierran y los anuncios dejan de venderse. No se borra nada, y todo se abre de nuevo al renovar Pro.",
     "pro": {
       "sell": "Tu propia tienda: vende productos y retira ganancias",
       "video": "Publicar videos gratuitos y de pago",
