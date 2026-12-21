@@ -20,6 +20,8 @@ import { renderEmail } from './emails';
 const SESSION_DAYS = 30;
 const LOCK_AFTER = 8;
 const LOCK_MINUTES = 15;
+/** Deleting an account without a password needs a sign-in this fresh. */
+const REAUTH_MS = 30 * 60_000;
 
 // Verifying against this when the account does not exist keeps response times alike.
 const DUMMY_HASH = hash('faith-timing-equaliser-not-a-password');
@@ -294,10 +296,13 @@ export class AuthService {
 
   /**
    * Removes personal data while keeping financial records, which must stay intact.
-   * The row remains with an anonymised address so ledger references stay valid.
+   * The row remains with an anonymised address so ledger references stay valid. What the person
+   * wrote and showed in public goes too, and the Google or Apple link, so signing in again starts anew.
    */
-  async deleteAccount(user: User, body: z.infer<typeof deleteAccountBody>) {
-    if (!user.passwordHash || !(await verify(user.passwordHash, body.password))) throw unauthorized('INVALID_CREDENTIALS');
+  async deleteAccount({ user, session }: { user: User; session: { createdAt: Date } }, body: z.infer<typeof deleteAccountBody>) {
+    if (user.passwordHash) {
+      if (!body.password || !(await verify(user.passwordHash, body.password))) throw unauthorized('INVALID_CREDENTIALS');
+    } else if (Date.now() - session.createdAt.getTime() > REAUTH_MS) throw forbidden('REAUTH_REQUIRED');
     const open = await this.prisma.db.payoutRequest.count({
       where: { requestedById: user.id, status: { in: ['REQUESTED', 'APPROVED'] } },
     });
@@ -320,6 +325,16 @@ export class AuthService {
       await tx.creatorProfile.deleteMany({ where: { userId: user.id } });
       await tx.session.updateMany({ where: { userId: user.id }, data: { revokedAt: new Date() } });
       await tx.cart.deleteMany({ where: { userId: user.id } });
+      await tx.account.deleteMany({ where: { userId: user.id } });
+      const removed = { status: 'REMOVED' as const };
+      const mine = { authorId: user.id, status: 'VISIBLE' as const };
+      await tx.post.updateMany({ where: mine, data: removed });
+      await tx.comment.updateMany({ where: mine, data: removed });
+      await tx.channelMessage.updateMany({ where: mine, data: removed });
+      await tx.liveChatMessage.updateMany({ where: mine, data: removed });
+      await tx.videoComment.updateMany({ where: mine, data: removed });
+      await tx.video.updateMany({ where: { ownerId: user.id, status: 'VISIBLE' }, data: removed });
+      await tx.notification.deleteMany({ where: { userId: user.id } });
     });
     await this.audit.record({ actor: { id: user.id }, action: 'account.deleted', resourceType: 'User', resourceId: user.id });
   }

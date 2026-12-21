@@ -71,6 +71,8 @@ import {
 import { CommunicationService, GrowthService, InsightService } from './platform/platform.service';
 import { RewardsController } from './rewards/rewards.controller';
 import { RewardsService } from './rewards/rewards.service';
+import { SafetyController } from './safety/safety.controller';
+import { SafetyService } from './safety/safety.service';
 import { AdminSupportController, SupportController } from './support/support.controller';
 import { SupportService } from './support/support.service';
 import { VideoCommentsService } from './video/comments.service';
@@ -82,7 +84,7 @@ import { WorkService } from './work/work.service';
 const shared = [
   PrismaService, AuditService, EventsService, SettingsService, FlagsService, EmailService, StorageService, BackupService,
   EntitlementsService, LedgerService, PaymentsService, PayoutsService, IdentityService, BadgesService, ProtectionService,
-  DrmService, MediaService, RealtimeHub, LiveAccess,
+  DrmService, MediaService, RealtimeHub, LiveAccess, SafetyService,
 ];
 
 /** Services every domain may depend on. Domains never reach into each other's internals. */
@@ -170,7 +172,7 @@ export class AdminModule {}
     CoreModule, CommerceModule, RewardsModule, WorkModule, CreatorModule, DeveloperModule, AiModule,
     CommunicationModule, AdminModule, LiveModule, CampusModule, VideoModule, SupportModule,
   ],
-  controllers: [HealthController, RatesController, AuthController, IdentityController, PaymentsController, BillingController, ProtectionController],
+  controllers: [HealthController, RatesController, AuthController, IdentityController, PaymentsController, BillingController, ProtectionController, SafetyController],
   providers: [
     AuthService, BillingService,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

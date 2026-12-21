@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "录制未开始。本月录制时长可能已用完。",
     "RECORDING_NOT_FOUND": "录像不存在或已超过 48 小时。",
     "VIDEO_REQUIRES_PURCHASE": "这是付费视频，请先付款。",
-    "VIDEO_HAS_BUYERS": "已有人购买该视频，请先退款。"
+    "VIDEO_HAS_BUYERS": "已有人购买该视频，请先退款。",
+    "CANNOT_MESSAGE": "您不能给此人发消息。",
+    "YOU_BLOCKED_THEM": "您已屏蔽此人。",
+    "CANNOT_BLOCK_SELF": "您不能屏蔽自己。",
+    "CANNOT_REPORT_SELF": "您不能举报自己的内容。",
+    "REPORT_TARGET_NOT_FOUND": "未找到或已被移除。",
+    "REPORT_NOT_FOUND": "未找到该举报。",
+    "REPORT_NEEDS_CONSOLE": "请在其所属版块处理。"
   },
   "status": {
     "DRAFT": "草稿",
@@ -2221,6 +2228,37 @@
       "close": "改为仅限应用",
       "openBody": "浏览器无法阻止截图或录屏。",
       "closeBody": "浏览器用户会被引导下载 FAITH 应用。"
+    },
+    "reports": {
+      "title": "举报",
+      "empty": "没有等待处理的举报。",
+      "count": "{count} 条举报",
+      "keep": "没有违规",
+      "remove": "移除",
+      "console": "请在各自的版块中审核用户、社区和直播。",
+      "kinds": {
+        "USER": "用户",
+        "CHAT_MESSAGE": "聊天消息",
+        "DIRECT_MESSAGE": "私信",
+        "POST": "帖子",
+        "POST_COMMENT": "评论",
+        "VIDEO": "视频",
+        "VIDEO_COMMENT": "视频评论",
+        "STREAM": "直播",
+        "STREAM_MESSAGE": "直播消息",
+        "COURSE": "课程",
+        "COMMUNITY": "社区"
+      },
+      "reasons": {
+        "SPAM": "垃圾信息",
+        "ABUSE": "辱骂",
+        "HATE": "仇恨",
+        "SEXUAL": "色情内容",
+        "VIOLENCE": "暴力",
+        "SCAM": "诈骗",
+        "COPYRIGHT": "版权",
+        "OTHER": "其他"
+      }
     }
   },
   "badges": {

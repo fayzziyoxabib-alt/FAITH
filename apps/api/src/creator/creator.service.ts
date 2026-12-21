@@ -10,6 +10,7 @@ import { EventsService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 import { DEFAULT_CHANNELS } from '../live/chat.service';
 import { RealtimeHub } from '../realtime/hub';
+import { SafetyService } from '../safety/safety.service';
 import { courseAccess, markLessonDone, type CourseRef } from './access';
 
 const author = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
@@ -22,6 +23,7 @@ export class CreatorService {
     private readonly drm: DrmService,
     private readonly hub: RealtimeHub,
     private readonly media: MediaService,
+    private readonly safety: SafetyService,
   ) {}
 
   // --- Profiles ------------------------------------------------------------
@@ -327,14 +329,15 @@ export class CreatorService {
     // Once the owner's account is removed, only people who already joined still reach the community.
     if (member?.status !== 'ACTIVE' && (await this.prisma.db.user.count({ where: { id: c.ownerId, status: 'DELETED' } }))) throw notFound('COMMUNITY_NOT_FOUND');
     const canRead = c.visibility === 'PUBLIC' || (member?.status === 'ACTIVE');
+    const authorId = { notIn: await this.safety.hiddenFrom(userId) };
     const [rows, live] = await Promise.all([canRead
       ? this.prisma.db.post.findMany({
-          where: { communityId: c.id, status: 'VISIBLE' },
+          where: { communityId: c.id, status: 'VISIBLE', authorId },
           orderBy: { createdAt: 'desc' },
           take: 30,
           include: {
             author,
-            comments: { where: { status: 'VISIBLE' }, orderBy: { createdAt: 'asc' }, take: 20, include: { author } },
+            comments: { where: { status: 'VISIBLE', authorId }, orderBy: { createdAt: 'asc' }, take: 20, include: { author } },
           },
         })
       : [],

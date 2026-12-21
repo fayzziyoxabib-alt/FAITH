@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "Yozib olish boshlanmadi. Oylik yozish vaqti tugagan boʻlishi mumkin.",
     "RECORDING_NOT_FOUND": "Yozuv topilmadi yoki 48 soati tugagan.",
     "VIDEO_REQUIRES_PURCHASE": "Bu video pullik. Avval toʻlang.",
-    "VIDEO_HAS_BUYERS": "Bu videoni sotib olganlar bor. Avval pulini qaytaring."
+    "VIDEO_HAS_BUYERS": "Bu videoni sotib olganlar bor. Avval pulini qaytaring.",
+    "CANNOT_MESSAGE": "Bu odam bilan yozisha olmaysiz.",
+    "YOU_BLOCKED_THEM": "Siz bu odamni bloklagansiz.",
+    "CANNOT_BLOCK_SELF": "Oʻzingizni bloklay olmaysiz.",
+    "CANNOT_REPORT_SELF": "Oʻz kontentingiz ustidan shikoyat qila olmaysiz.",
+    "REPORT_TARGET_NOT_FOUND": "Bu narsa topilmadi yoki olib tashlangan.",
+    "REPORT_NOT_FOUND": "Shikoyat topilmadi.",
+    "REPORT_NEEDS_CONSOLE": "Buni oʻz boʻlimida hal qiling."
   },
   "status": {
     "DRAFT": "Qoralama",
@@ -2221,6 +2228,37 @@
       "close": "Faqat ilovaga oʻtkazish",
       "openBody": "Brauzer skrinshot va ekran yozishni toʻxtata olmaydi.",
       "closeBody": "Brauzerdagilar FAITH ilovasini yuklab olishga yoʻnaltiriladi."
+    },
+    "reports": {
+      "title": "Shikoyatlar",
+      "empty": "Javob kutayotgan shikoyat yoʻq.",
+      "count": "{count} ta shikoyat",
+      "keep": "Qoidaga zid emas",
+      "remove": "Olib tashlash",
+      "console": "Odam, hamjamiyat va efirni oʻz boʻlimida koʻrib chiqing.",
+      "kinds": {
+        "USER": "Foydalanuvchi",
+        "CHAT_MESSAGE": "Chat xabari",
+        "DIRECT_MESSAGE": "Shaxsiy xabar",
+        "POST": "Post",
+        "POST_COMMENT": "Izoh",
+        "VIDEO": "Video",
+        "VIDEO_COMMENT": "Video izohi",
+        "STREAM": "Efir",
+        "STREAM_MESSAGE": "Efir xabari",
+        "COURSE": "Kurs",
+        "COMMUNITY": "Hamjamiyat"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "ABUSE": "Haqorat",
+        "HATE": "Nafrat",
+        "SEXUAL": "Jinsiy kontent",
+        "VIOLENCE": "Zoʻravonlik",
+        "SCAM": "Firibgarlik",
+        "COPYRIGHT": "Mualliflik huquqi",
+        "OTHER": "Boshqa"
+      }
     }
   },
   "badges": {

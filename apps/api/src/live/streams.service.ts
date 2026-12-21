@@ -5,6 +5,7 @@ import { logger } from '../core/logger';
 import { MediaService, rooms } from '../core/media.service';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeHub } from '../realtime/hub';
+import { SafetyService } from '../safety/safety.service';
 import { LiveAccess } from './access';
 import { cleanText } from './chat.service';
 import { RecordingsService } from './recordings.service';
@@ -34,6 +35,7 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
     private readonly hub: RealtimeHub,
     private readonly media: MediaService,
     private readonly recordings: RecordingsService,
+    private readonly safety: SafetyService,
   ) {}
 
   onModuleInit() {
@@ -253,7 +255,7 @@ export class StreamsService implements OnModuleInit, OnModuleDestroy {
   async chat(id: string, userId: string | null) {
     await this.access.watchable(id, userId);
     const rows = await this.prisma.db.liveChatMessage.findMany({
-      where: { streamId: id, status: 'VISIBLE' }, orderBy: { createdAt: 'desc' }, take: 100, include: { author: person },
+      where: { streamId: id, status: 'VISIBLE', authorId: { notIn: await this.safety.hiddenFrom(userId) } }, orderBy: { createdAt: 'desc' }, take: 100, include: { author: person },
     });
     return rows.reverse().map((m) => ({ id: m.id, body: m.body, createdAt: m.createdAt, author: named(m.author) }));
   }

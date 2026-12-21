@@ -114,7 +114,7 @@ export default async function SettingsPage() {
           <FormDialog
             trigger={t('app.settings.delete')} title={t('app.settings.delete')} description={t('app.settings.deleteBody')} triggerVariant="secondary"
             endpoint="/auth/delete-account" extra={{ confirm: 'DELETE' }} submitLabel={t('app.settings.deleteConfirm')} redirectTo="/"
-            fields={[{ name: 'password', label: t('auth.password'), type: 'password', required: true, autoComplete: 'current-password' }]}
+            fields={me.hasPassword === false ? [] : [{ name: 'password', label: t('auth.password'), type: 'password', required: true, autoComplete: 'current-password' }]}
           />
         </Card>
       </section>

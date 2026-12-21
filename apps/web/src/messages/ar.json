@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "لم يبدأ التسجيل. ربما انتهى وقت التسجيل الشهري.",
     "RECORDING_NOT_FOUND": "التسجيل غير موجود أو انتهت ساعاته الـ48.",
     "VIDEO_REQUIRES_PURCHASE": "هذا الفيديو مدفوع. ادفع أولاً.",
-    "VIDEO_HAS_BUYERS": "اشترى أشخاص هذا الفيديو. أعد المال أولاً."
+    "VIDEO_HAS_BUYERS": "اشترى أشخاص هذا الفيديو. أعد المال أولاً.",
+    "CANNOT_MESSAGE": "لا يمكنك مراسلة هذا الشخص.",
+    "YOU_BLOCKED_THEM": "لقد حظرت هذا الشخص.",
+    "CANNOT_BLOCK_SELF": "لا يمكنك حظر نفسك.",
+    "CANNOT_REPORT_SELF": "لا يمكنك الإبلاغ عن محتواك.",
+    "REPORT_TARGET_NOT_FOUND": "لم يُعثر على هذا أو تمت إزالته.",
+    "REPORT_NOT_FOUND": "لم يُعثر على البلاغ.",
+    "REPORT_NEEDS_CONSOLE": "عالج هذا في قسمه."
   },
   "status": {
     "DRAFT": "مسودة",
@@ -2221,6 +2228,37 @@
       "close": "حصره في التطبيق",
       "openBody": "لا يستطيع المتصفح منع لقطات الشاشة أو تسجيلها.",
       "closeBody": "سيُوجَّه مستخدمو المتصفح إلى تنزيل تطبيق FAITH."
+    },
+    "reports": {
+      "title": "البلاغات",
+      "empty": "لا توجد بلاغات تنتظر الرد.",
+      "count": "{count} بلاغات",
+      "keep": "لا مخالفة",
+      "remove": "إزالة",
+      "console": "راجع الأشخاص والمجتمعات والبث في أقسامها.",
+      "kinds": {
+        "USER": "شخص",
+        "CHAT_MESSAGE": "رسالة دردشة",
+        "DIRECT_MESSAGE": "رسالة خاصة",
+        "POST": "منشور",
+        "POST_COMMENT": "تعليق",
+        "VIDEO": "فيديو",
+        "VIDEO_COMMENT": "تعليق فيديو",
+        "STREAM": "بث",
+        "STREAM_MESSAGE": "رسالة بث",
+        "COURSE": "دورة",
+        "COMMUNITY": "مجتمع"
+      },
+      "reasons": {
+        "SPAM": "محتوى مزعج",
+        "ABUSE": "إساءة",
+        "HATE": "كراهية",
+        "SEXUAL": "محتوى جنسي",
+        "VIOLENCE": "عنف",
+        "SCAM": "احتيال",
+        "COPYRIGHT": "حقوق النشر",
+        "OTHER": "أخرى"
+      }
     }
   },
   "badges": {

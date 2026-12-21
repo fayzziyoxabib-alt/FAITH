@@ -5,6 +5,7 @@ import { badRequest, conflict, forbidden, notFound, tooMany } from '../core/erro
 import { MediaService, rooms } from '../core/media.service';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeHub } from '../realtime/hub';
+import { SafetyService } from '../safety/safety.service';
 import { LiveAccess } from './access';
 
 const author = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
@@ -62,6 +63,7 @@ export class ChatService {
     private readonly access: LiveAccess,
     private readonly hub: RealtimeHub,
     private readonly media: MediaService,
+    private readonly safety: SafetyService,
   ) {}
 
   /** Everything a space page needs at first paint. */
@@ -172,7 +174,7 @@ export class ChatService {
     await this.access.readable(ch.communityId, userId);
     const take = Math.min(Math.max(limit, 1), 100);
     const rows = await this.prisma.db.channelMessage.findMany({
-      where: { channelId, status: 'VISIBLE' },
+      where: { channelId, status: 'VISIBLE', authorId: { notIn: await this.safety.hiddenFrom(userId) } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: take + 1,
       ...(before ? { cursor: { id: before }, skip: 1 } : {}),

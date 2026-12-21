@@ -188,7 +188,7 @@ export class AuthController {
     @Auth() a: AuthContext, @ZBody(deleteAccountBody) b: z.infer<typeof deleteAccountBody>,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await this.auth.deleteAccount(a.user, b);
+    await this.auth.deleteAccount(a, b);
     res.clearCookie(SESSION_COOKIE, cookieBase);
     return { status: 'deleted' };
   }

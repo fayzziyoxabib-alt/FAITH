@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "Recording did not start. The monthly recording time may be used up.",
     "RECORDING_NOT_FOUND": "The recording is not there, or its 48 hours are over.",
     "VIDEO_REQUIRES_PURCHASE": "This video is paid. Pay for it first.",
-    "VIDEO_HAS_BUYERS": "People have bought this video. Refund them first."
+    "VIDEO_HAS_BUYERS": "People have bought this video. Refund them first.",
+    "CANNOT_MESSAGE": "You cannot message this person.",
+    "YOU_BLOCKED_THEM": "You have blocked this person.",
+    "CANNOT_BLOCK_SELF": "You cannot block yourself.",
+    "CANNOT_REPORT_SELF": "You cannot report your own content.",
+    "REPORT_TARGET_NOT_FOUND": "This was not found or has been removed.",
+    "REPORT_NOT_FOUND": "The report was not found.",
+    "REPORT_NEEDS_CONSOLE": "Handle this in its own section."
   },
   "status": {
     "DRAFT": "Draft",
@@ -2221,6 +2228,37 @@
       "close": "Move to the apps only",
       "openBody": "A browser cannot stop screenshots or screen recording.",
       "closeBody": "People in a browser are sent to download the FAITH app."
+    },
+    "reports": {
+      "title": "Reports",
+      "empty": "No reports are waiting for an answer.",
+      "count": "{count} reports",
+      "keep": "Nothing wrong",
+      "remove": "Take down",
+      "console": "Review people, communities and broadcasts in their own sections.",
+      "kinds": {
+        "USER": "Person",
+        "CHAT_MESSAGE": "Chat message",
+        "DIRECT_MESSAGE": "Direct message",
+        "POST": "Post",
+        "POST_COMMENT": "Comment",
+        "VIDEO": "Video",
+        "VIDEO_COMMENT": "Video comment",
+        "STREAM": "Broadcast",
+        "STREAM_MESSAGE": "Broadcast message",
+        "COURSE": "Course",
+        "COMMUNITY": "Community"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "ABUSE": "Abuse",
+        "HATE": "Hate",
+        "SEXUAL": "Sexual content",
+        "VIOLENCE": "Violence",
+        "SCAM": "Scam",
+        "COPYRIGHT": "Copyright",
+        "OTHER": "Other"
+      }
     }
   },
   "badges": {

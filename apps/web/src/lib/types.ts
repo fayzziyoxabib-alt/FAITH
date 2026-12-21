@@ -4,6 +4,7 @@ export type Me = {
   id: string; email: string; locale: string; currency: string; activeWorkspace: string; onboarded: boolean; twoFactor: boolean;
   /** A login a university made: its temporary password must be replaced before anything else. */
   mustChangePassword?: boolean;
+  hasPassword?: boolean;
   profile: { displayName: string; username: string; bio: string | null; country: string | null; website: string | null; recommendationsConsent: boolean } | null;
   roles: string[]; lockedRoles: string[]; pro: boolean; permissions: string[]; workspaces: string[];
   badge: { kind: string; status: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'REVOKED'; grantAt: string; verifiedAt: string | null } | null;

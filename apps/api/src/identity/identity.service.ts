@@ -47,6 +47,8 @@ export class IdentityService {
       twoFactor: !!a.user.twoFactorEnabledAt,
       /** A login made by a university: the person sets their own password before anything else. */
       mustChangePassword: a.user.mustChangePassword,
+      /** False for accounts made with Google or Apple: nothing asks them for a password they never set. */
+      hasPassword: !!a.user.passwordHash,
       profile,
       roles: a.roles,
       lockedRoles: a.lockedRoles,

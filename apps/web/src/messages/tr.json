@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "Kayıt başlamadı. Aylık kayıt süresi dolmuş olabilir.",
     "RECORDING_NOT_FOUND": "Kayıt bulunamadı veya 48 saati doldu.",
     "VIDEO_REQUIRES_PURCHASE": "Bu video ücretli. Önce ödeyin.",
-    "VIDEO_HAS_BUYERS": "Bu videoyu satın alanlar var. Önce iade edin."
+    "VIDEO_HAS_BUYERS": "Bu videoyu satın alanlar var. Önce iade edin.",
+    "CANNOT_MESSAGE": "Bu kişiye mesaj gönderemezsiniz.",
+    "YOU_BLOCKED_THEM": "Bu kişiyi engellediniz.",
+    "CANNOT_BLOCK_SELF": "Kendinizi engelleyemezsiniz.",
+    "CANNOT_REPORT_SELF": "Kendi içeriğinizi şikâyet edemezsiniz.",
+    "REPORT_TARGET_NOT_FOUND": "Bu bulunamadı veya kaldırıldı.",
+    "REPORT_NOT_FOUND": "Şikâyet bulunamadı.",
+    "REPORT_NEEDS_CONSOLE": "Bunu kendi bölümünde çözün."
   },
   "status": {
     "DRAFT": "Taslak",
@@ -2221,6 +2228,37 @@
       "close": "Yalnızca uygulamaya al",
       "openBody": "Tarayıcı ekran görüntüsünü veya kaydını engelleyemez.",
       "closeBody": "Tarayıcıdakiler FAITH uygulamasını indirmeye yönlendirilir."
+    },
+    "reports": {
+      "title": "Şikâyetler",
+      "empty": "Yanıt bekleyen şikâyet yok.",
+      "count": "{count} şikâyet",
+      "keep": "Sorun yok",
+      "remove": "Kaldır",
+      "console": "Kişileri, toplulukları ve yayınları kendi bölümlerinde inceleyin.",
+      "kinds": {
+        "USER": "Kişi",
+        "CHAT_MESSAGE": "Sohbet mesajı",
+        "DIRECT_MESSAGE": "Özel mesaj",
+        "POST": "Gönderi",
+        "POST_COMMENT": "Yorum",
+        "VIDEO": "Video",
+        "VIDEO_COMMENT": "Video yorumu",
+        "STREAM": "Yayın",
+        "STREAM_MESSAGE": "Yayın mesajı",
+        "COURSE": "Kurs",
+        "COMMUNITY": "Topluluk"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "ABUSE": "Hakaret",
+        "HATE": "Nefret",
+        "SEXUAL": "Cinsel içerik",
+        "VIOLENCE": "Şiddet",
+        "SCAM": "Dolandırıcılık",
+        "COPYRIGHT": "Telif hakkı",
+        "OTHER": "Diğer"
+      }
     }
   },
   "badges": {

@@ -10,6 +10,7 @@ import type { AuthContext } from '../auth/context';
 import { badRequest, conflict, forbidden, notFound, tooMany } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
+import { SafetyService } from '../safety/safety.service';
 import { VideoService } from './video.service';
 
 const TOP_PAGE = 20;
@@ -37,7 +38,7 @@ type Viewer = { id: string | null; isOwner: boolean; canModerate: boolean };
 
 @Injectable()
 export class VideoCommentsService {
-  constructor(private readonly prisma: PrismaService, private readonly videos: VideoService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly videos: VideoService, private readonly audit: AuditService, private readonly safety: SafetyService) {}
 
   private viewer(a: AuthContext | undefined, ownerId: string): Viewer {
     return { id: a?.user.id ?? null, isOwner: !!a && a.user.id === ownerId, canModerate: !!a?.permissions.has(MODERATE) };
@@ -50,6 +51,7 @@ export class VideoCommentsService {
       id: c.id, body: c.body, createdAt: c.createdAt, pinned: !!c.pinnedAt, parentId: c.parentId,
       replies: c._count.replies,
       author: {
+        id: gone ? null : c.authorId,
         name: gone ? null : c.author.profile?.displayName ?? null,
         username: gone ? null : c.author.profile?.username ?? null,
         avatarKey: gone ? null : c.author.profile?.avatarKey ?? null,
@@ -70,9 +72,10 @@ export class VideoCommentsService {
     const v = this.viewer(a, video.ownerId);
     const db = this.prisma.db;
     const page = opts.parent ? REPLY_PAGE : TOP_PAGE;
+    const seen = { authorId: { notIn: await this.safety.hiddenFrom(a?.user.id) } };
     const where: Prisma.VideoCommentWhereInput = opts.parent
-      ? { videoId, parentId: opts.parent, status: 'VISIBLE', parent: { status: 'VISIBLE' } }
-      : { videoId, parentId: null, status: 'VISIBLE' };
+      ? { ...seen, videoId, parentId: opts.parent, status: 'VISIBLE', parent: { status: 'VISIBLE' } }
+      : { ...seen, videoId, parentId: null, status: 'VISIBLE' };
     const orderBy: Prisma.VideoCommentOrderByWithRelationInput[] = opts.parent
       ? [{ createdAt: 'asc' }, { id: 'asc' }]
       : [{ pinnedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'desc' }];

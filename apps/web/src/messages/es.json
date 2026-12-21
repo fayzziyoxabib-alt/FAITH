@@ -239,7 +239,14 @@
     "RECORDING_UNAVAILABLE": "La grabación no empezó. Puede que se haya agotado el tiempo mensual.",
     "RECORDING_NOT_FOUND": "La grabación no existe o pasaron sus 48 horas.",
     "VIDEO_REQUIRES_PURCHASE": "Este vídeo es de pago. Págalo primero.",
-    "VIDEO_HAS_BUYERS": "Hay compradores de este vídeo. Devuélveles el dinero primero."
+    "VIDEO_HAS_BUYERS": "Hay compradores de este vídeo. Devuélveles el dinero primero.",
+    "CANNOT_MESSAGE": "No puedes escribir a esta persona.",
+    "YOU_BLOCKED_THEM": "Has bloqueado a esta persona.",
+    "CANNOT_BLOCK_SELF": "No puedes bloquearte a ti mismo.",
+    "CANNOT_REPORT_SELF": "No puedes denunciar tu propio contenido.",
+    "REPORT_TARGET_NOT_FOUND": "No se encontró o ya fue retirado.",
+    "REPORT_NOT_FOUND": "No se encontró la denuncia.",
+    "REPORT_NEEDS_CONSOLE": "Resuélvelo en su propia sección."
   },
   "status": {
     "DRAFT": "Borrador",
@@ -2221,6 +2228,37 @@
       "close": "Dejar solo en la app",
       "openBody": "Un navegador no puede impedir capturas ni grabaciones.",
       "closeBody": "Quien use un navegador verá cómo descargar la app de FAITH."
+    },
+    "reports": {
+      "title": "Denuncias",
+      "empty": "No hay denuncias pendientes.",
+      "count": "{count} denuncias",
+      "keep": "Sin infracción",
+      "remove": "Retirar",
+      "console": "Revisa a las personas, comunidades y emisiones en sus propias secciones.",
+      "kinds": {
+        "USER": "Persona",
+        "CHAT_MESSAGE": "Mensaje de chat",
+        "DIRECT_MESSAGE": "Mensaje directo",
+        "POST": "Publicación",
+        "POST_COMMENT": "Comentario",
+        "VIDEO": "Vídeo",
+        "VIDEO_COMMENT": "Comentario de vídeo",
+        "STREAM": "Emisión",
+        "STREAM_MESSAGE": "Mensaje de emisión",
+        "COURSE": "Curso",
+        "COMMUNITY": "Comunidad"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "ABUSE": "Insultos",
+        "HATE": "Odio",
+        "SEXUAL": "Contenido sexual",
+        "VIOLENCE": "Violencia",
+        "SCAM": "Estafa",
+        "COPYRIGHT": "Derechos de autor",
+        "OTHER": "Otro"
+      }
     }
   },
   "badges": {

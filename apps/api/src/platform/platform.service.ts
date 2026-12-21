@@ -9,6 +9,7 @@ import { Accounts, LedgerService } from '../finance/ledger.service';
 import { PaymentsService } from '../payments/payments.service';
 import { MeetingsService } from '../live/meetings.service';
 import { RealtimeHub } from '../realtime/hub';
+import { SafetyService } from '../safety/safety.service';
 
 const person = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
 
@@ -19,11 +20,12 @@ export class CommunicationService {
     private readonly prisma: PrismaService,
     private readonly hub: RealtimeHub,
     private readonly meetings: MeetingsService,
+    private readonly safety: SafetyService,
   ) {}
 
   async conversations(userId: string) {
     const rows = await this.prisma.db.conversation.findMany({
-      where: { participants: { some: { userId } } },
+      where: { participants: { some: { userId }, none: { userId: { in: await this.safety.hiddenFrom(userId) } } } },
       orderBy: { updatedAt: 'desc' },
       take: 50,
       include: {
@@ -46,6 +48,7 @@ export class CommunicationService {
     if (body.recipientId === userId) throw badRequest('CANNOT_MESSAGE_SELF');
     const recipient = await this.prisma.db.user.findUnique({ where: { id: body.recipientId } });
     if (!recipient || recipient.status !== 'ACTIVE') throw notFound('USER_NOT_FOUND');
+    await this.safety.mayMessage(userId, [body.recipientId]);
     const conv = await this.prisma.db.conversation.create({
       data: {
         subject: body.subject, refType: body.refType, refId: body.refId,
@@ -77,11 +80,12 @@ export class CommunicationService {
   async send(id: string, userId: string, body: string) {
     const member = await this.prisma.db.conversationParticipant.findUnique({ where: { conversationId_userId: { conversationId: id, userId } } });
     if (!member) throw notFound('CONVERSATION_NOT_FOUND');
+    const others = await this.prisma.db.conversationParticipant.findMany({ where: { conversationId: id, userId: { not: userId } }, select: { userId: true } });
+    await this.safety.mayMessage(userId, others.map((o) => o.userId));
     const message = await this.prisma.db.message.create({ data: { conversationId: id, senderId: userId, body }, include: { sender: person } });
     await this.prisma.db.conversation.update({ where: { id }, data: { updatedAt: new Date() } });
     // Whoever has the thread open sees it at once; the others get a nudge for their inbox.
     this.hub.publish(`conv:${id}`, 'dm.new', message);
-    const others = await this.prisma.db.conversationParticipant.findMany({ where: { conversationId: id, userId: { not: userId } }, select: { userId: true } });
     const nudge = { conversationId: id, from: message.sender.profile?.displayName ?? null, preview: body.slice(0, 140) };
     for (const o of others) this.hub.toUser(o.userId, 'dm.notify', nudge);
     return message;

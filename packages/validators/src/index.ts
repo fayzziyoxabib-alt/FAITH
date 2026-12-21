@@ -48,7 +48,8 @@ export const forgotBody = z.object({ email });
 export const resetBody = z.object({ token: z.string().min(16).max(200), password });
 export const changePasswordBody = z.object({ current: z.string().min(1).max(128), next: password });
 export const totpBody = z.object({ code: z.string().trim().min(6).max(16) });
-export const deleteAccountBody = z.object({ password: z.string().min(1).max(128), confirm: z.literal('DELETE') });
+/** Accounts made with Google have no password: for them the sign-in itself must be recent. */
+export const deleteAccountBody = z.object({ password: z.string().min(1).max(128).optional(), confirm: z.literal('DELETE') });
 
 export const onboardingBody = z.object({
   personas: z.array(z.enum(PERSONAS)).max(PERSONAS.length),

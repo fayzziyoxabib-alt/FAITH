@@ -9,18 +9,49 @@ type Content = {
   posts: { id: string; title: string; status: string; community: { name: string } }[];
   reviews: { id: string; rating: number; body: string; status: string; product: { title: string } }[];
 };
+type Report = {
+  id: string; kind: string; excerpt: string | null; since: string; count: number; reasons: string[]; notes: string[];
+  author: { profile: { displayName: string; username: string } | null } | null;
+};
+/** These are decided in their own part of the console, with its own checks. */
+const ELSEWHERE = new Set(['USER', 'COMMUNITY', 'STREAM']);
 
 export default async function AdminModeration() {
-  const { t, m, status, me } = await pageContext();
+  const { t, m, d, status, me } = await pageContext();
   const canAds = me.permissions.includes('admin.ads.moderate');
   const canContent = me.permissions.includes('admin.marketplace.moderate');
-  const [jobs, ads, content] = await Promise.all([
+  const [jobs, ads, content, reports] = await Promise.all([
     api<Job[]>('/admin/jobs'), canAds ? api<Ad[]>('/admin/ads') : Promise.resolve([]),
     canContent ? api<Content>('/admin/content') : Promise.resolve({ posts: [], reviews: [] } as Content),
+    canContent ? api<Report[]>('/admin/reports') : Promise.resolve([]),
   ]);
   return (
     <>
       <PageHeader title={t('admin.nav.moderation')} />
+      {canContent && (
+        <section className="mb-8">
+          <SectionTitle title={t('admin.reports.title')} />
+          {reports.length === 0 ? <p className="card p-4 text-sm text-muted">{t('admin.reports.empty')}</p> : (
+            <ul className="card divide-y divide-line">
+              {reports.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 p-3 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{t(`admin.reports.kinds.${r.kind}`)} · {r.reasons.map((x) => t(`admin.reports.reasons.${x}`)).join(', ')}</p>
+                    {r.excerpt && <p className="mt-1 line-clamp-4 whitespace-pre-line break-words">{r.excerpt}</p>}
+                    {r.notes.map((n, i) => <p key={i} className="mt-1 break-words text-xs text-muted">“{n}”</p>)}
+                    <p className="mt-1 text-xs text-muted">{[r.author?.profile && `${r.author.profile.displayName} (@${r.author.profile.username})`, t('admin.reports.count', { count: r.count }), d(r.since)].filter(Boolean).join(' · ')}</p>
+                    {ELSEWHERE.has(r.kind) && <p className="mt-1 text-xs text-muted">{t('admin.reports.console')}</p>}
+                  </div>
+                  <span className="flex gap-1.5">
+                    <ActionButton endpoint={`/admin/reports/${r.id}/decide`} body={{ remove: false }} label={t('admin.reports.keep')} />
+                    {!ELSEWHERE.has(r.kind) && <ActionButton endpoint={`/admin/reports/${r.id}/decide`} body={{ remove: true }} label={t('admin.reports.remove')} variant="primary" />}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       <section className="mb-8">
         <SectionTitle title={t('nav.jobs')} />
         <DataTable

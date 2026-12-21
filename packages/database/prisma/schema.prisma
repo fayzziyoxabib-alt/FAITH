@@ -54,6 +54,10 @@ model User {
 
   profile             UserProfile?
   accounts            Account[]
+  reportsMade         ContentReport[]        @relation("ReportsMade")
+  reportsAbout        ContentReport[]        @relation("ReportsAbout")
+  blocks              UserBlock[]            @relation("Blocker")
+  blockedBy           UserBlock[]            @relation("Blocked")
   sessions            Session[]
   authTokens          AuthToken[]
   roles               UserRole[]             @relation("RoleHolder")
@@ -2072,6 +2076,48 @@ model CommunityMember {
 
   @@id([communityId, userId])
   @@index([userId])
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+/// Someone telling FAITH that content or a person breaks the rules. One per person and thing.
+model ContentReport {
+  id          String       @id @default(cuid())
+  reporterId  String
+  reporter    User         @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  /// What was reported: see REPORT_KINDS in apps/api/src/safety.
+  kind        String
+  targetId    String
+  authorId    String?
+  author      User?        @relation("ReportsAbout", fields: [authorId], references: [id], onDelete: SetNull)
+  reason      String
+  note        String?
+  /// The words as they were when reported, so an edit cannot hide them.
+  excerpt     String?
+  status      ReportStatus @default(OPEN)
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@unique([reporterId, kind, targetId])
+  @@index([status, createdAt])
+  @@index([kind, targetId])
+}
+
+/// The blocker no longer sees what the blocked person writes, and neither can message the other.
+model UserBlock {
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
 }
 
 enum ContentStatus {
