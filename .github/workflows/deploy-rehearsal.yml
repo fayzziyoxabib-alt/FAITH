@@ -77,7 +77,9 @@ jobs:
         run: |
           D="sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh $DOMAIN"
           ! getent hosts "$DOMAIN"
-          bash /tmp/send.sh transfer
+          # The settings of a developer's computer: good enough for a trial, not for visitors.
+          bash /tmp/send.sh mock
+          sudo sed -i -e 's/@postgres:/@127.0.0.1:/' -e 's/^PUBLIC_DEMO=.*/PUBLIC_DEMO=false/' /opt/faith/incoming/env
           time $D 0000000000000001
           [ "$(cat /opt/faith/current)" = blue ] && [ ! -e /opt/faith/live ] && [ ! -e /etc/nginx/sites-enabled/zz-faith.conf ]
           curl -fsS -o /dev/null http://127.0.0.1:18301/ && curl -fsS http://127.0.0.1:18401/v1/health | head -c 30; echo
