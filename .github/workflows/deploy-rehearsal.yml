@@ -22,7 +22,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
           nginx -v; free -m | sed -n 2,3p; df -h / | tail -1
-          echo "127.0.0.1 $DOMAIN www.$DOMAIN other.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 other.test" | sudo tee -a /etc/hosts
+          # Ports the real server already uses.
+          for p in 3010 3030 3099 4000 4001 4002 4021 4050 4060 5171 8080; do nohup python3 -m http.server $p >/dev/null 2>&1 & done
           sudo mkdir -p /srv/other /etc/ssl/other /opt/faith/letsencrypt/live/faith
           echo 'the other site' | sudo tee /srv/other/index.html
           selfsign() { sudo openssl req -x509 -newkey rsa:2048 -nodes -days 5 -subj "/CN=$2" -addext "subjectAltName=$3" -keyout "$1/privkey.pem" -out "$1/fullchain.pem" 2>/dev/null; sudo cp "$1/fullchain.pem" "/usr/local/share/ca-certificates/$2.crt"; }
@@ -71,11 +73,31 @@ jobs:
           while :; do curl -fsS -o /dev/null --max-time 5 "$1" 2>>"$2" || true; echo . >> "$2.n"; sleep 0.2; done
           S
           nohup bash /tmp/watch.sh https://other.test/ /tmp/other-failures >/dev/null 2>&1 &
-      - name: First deploy
+      - name: Trial, while the domain does not work
         run: |
+          D="sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh $DOMAIN"
+          ! getent hosts "$DOMAIN"
           bash /tmp/send.sh transfer
-          time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 1111111111111111
-          [ "$(cat /opt/faith/current)" = blue ]
+          time $D 0000000000000001
+          [ "$(cat /opt/faith/current)" = blue ] && [ ! -e /opt/faith/live ] && [ ! -e /etc/nginx/sites-enabled/zz-faith.conf ]
+          curl -fsS -o /dev/null http://127.0.0.1:18301/ && curl -fsS http://127.0.0.1:18401/v1/health | head -c 30; echo
+          sudo docker exec faith-blue-api-1 node -e 'const e=process.env;console.log("worker",e.RUN_WORKER,"calls",e.MEDIA_PROVIDER,"database",new URL(e.DATABASE_URL).hostname)' | tee /tmp/t
+          grep -q 'worker false calls none database faith-trial-db' /tmp/t
+          bash /tmp/send.sh transfer && $D 0000000000000002
+          [ "$(cat /opt/faith/current)" = green ]
+          # Going live must refuse, and leave the trial running, while the domain leads nowhere.
+          bash /tmp/send.sh transfer
+          if $D 0000000000000003 go-live; then echo 'it should have refused'; exit 1; fi
+          curl -fsS -o /dev/null http://127.0.0.1:18302/
+          sudo docker ps --format '{{.Names}} {{.Ports}}'
+      - name: Go live
+        run: |
+          echo "127.0.0.1 $DOMAIN www.$DOMAIN" | sudo tee -a /etc/hosts
+          bash /tmp/send.sh transfer
+          time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 1111111111111111 go-live
+          sudo docker ps -a --format '{{.Names}}' | sort | tee /tmp/names; ! grep -q trial /tmp/names
+          ! sudo docker volume ls -q | grep trial
+          sudo docker exec "faith-$(cat /opt/faith/current)-api-1" node -e 'const e=process.env;if(e.RUN_WORKER!=="true"||new URL(e.DATABASE_URL).hostname!=="postgres")process.exit(1)'
       - name: The site, as browsers and apps use it
         run: |
           code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
@@ -99,21 +121,23 @@ jobs:
           curl -sk https://127.0.0.1/ | md5sum | diff - /tmp/default-before && echo 'an unknown name still gets the same site'
           md5sum /etc/nginx/nginx.conf /etc/nginx/sites-available/* | diff - /tmp/before && echo 'no other nginx file changed'
           ! ss -ltnH | awk '{print $4}' | grep -E ':(4000|3000|5432|1840[12]|1830[12])$' | grep -v '^127.0.0.1:' && echo 'nothing of FAITH is open to the internet'
-          sudo docker exec faith-blue-api-1 id -u
-          want 'files folder is writable' ok "$(sudo docker exec faith-blue-api-1 sh -c 'touch /data/storage/x && rm /data/storage/x && echo ok')"
+          sudo docker exec "faith-$(cat /opt/faith/current)-api-1" id -u
+          want 'files folder is writable' ok "$(sudo docker exec "faith-$(cat /opt/faith/current)-api-1" sh -c 'touch /data/storage/x && rm /data/storage/x && echo ok')"
       - name: Second deploy, without a dropped request
         run: |
           nohup bash /tmp/watch.sh https://$DOMAIN/api/v1/health /tmp/faith-failures >/dev/null 2>&1 &
           nohup bash /tmp/watch.sh https://$DOMAIN/ /tmp/home-failures >/dev/null 2>&1 &
           bash /tmp/send.sh transfer
+          before=$(cat /opt/faith/current)
           time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 2222222222222222
-          [ "$(cat /opt/faith/current)" = green ]
+          [ "$(cat /opt/faith/current)" != "$before" ]
           sudo docker ps --format '{{.Names}} {{.Status}}'
       - name: A broken release changes nothing
         run: |
           bash /tmp/send.sh nonsense
+          before=$(cat /opt/faith/current)
           if sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 3333333333333333; then echo 'it should have failed'; exit 1; fi
-          [ "$(cat /opt/faith/current)" = green ]
+          [ "$(cat /opt/faith/current)" = "$before" ]
           curl -fsS https://$DOMAIN/api/v1/health | head -c 30
       - name: Dropped requests, and older versions of nginx
         run: |
