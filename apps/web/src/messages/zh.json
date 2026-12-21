@@ -1024,8 +1024,7 @@
     "free": {
       "watch": "观看和搜索视频、课程与信息",
       "buy": "购买商品、课程和服务",
-      "chat": "发表评论，私信视频作者",
-      "learn": "学习课程，加入社区"
+      "learn": "学习已购买的课程"
     },
     "after": "Pro 自付款之日起有效一个月。到期后账号恢复为免费：仍可观看和购买，销售和发布工具关闭。任何内容都不会删除，续订 Pro 后全部重新开放。",
     "pro": {
@@ -1035,8 +1034,17 @@
       "work": "提供服务，申请工作",
       "brand": "发布招聘、活动和广告",
       "apps": "发布应用，使用 API 密钥",
-      "badge": "FAITH Verified 认证标志"
-    }
+      "badge": "FAITH Verified 认证标志",
+      "chat": "评论、私信和在社区发帖",
+      "meet": "发起会议和视频通话"
+    },
+    "monthly": "按月",
+    "yearly": "按年",
+    "perYear": "每年",
+    "newUser": "新用户专享",
+    "monthlyNote": "首月 {intro}，之后每月 {price}。",
+    "off": "省 {pct}%",
+    "yearlyNote": "一次付清 12 个月"
   },
   "about": {
     "title": "数字创业的操作系统",
@@ -1271,7 +1279,8 @@
         "campus_logins_due": "{name} 已付款，请在 24 小时内交付账号",
         "campus_logins_ready": "{name}：账号和密码已就绪",
         "recording_ready": "录像已就绪：{title}，请在 48 小时内观看",
-        "recording_failed": "未录制：{title}"
+        "recording_failed": "未录制：{title}",
+        "billing_renew_soon": "Pro {amount}：3 天后到期。请付款以继续。"
       }
     },
     "settings": {
@@ -1308,7 +1317,7 @@
     "billing": {
       "body": "您的套餐和付款记录。",
       "current": "当前套餐",
-      "renewsOn": "续订日期：{date}",
+      "renewsOn": "有效期至 {date}",
       "endsOn": "结束日期：{date}",
       "cancel": "取消订阅",
       "cancelConfirm": "取消 Pro 订阅？",
@@ -1330,7 +1339,10 @@
       "chooseBadgeFirst": "请先选择角色再继续。",
       "transferStep": "转账给 FAITH",
       "transferBody": "下一页会显示 FAITH 的银行卡或加密钱包（USD₮、TON）。转账后上传付款凭证：工作人员核实后即开通 Pro。",
-      "transferCta": "前往付款 · {price}"
+      "transferCta": "前往付款 · {price}",
+      "nextLabel": "下次付款：{price}，{date}",
+      "payAhead": "提前支付下一周期",
+      "payAheadBody": "Pro 不会自动续费：请在此付款以继续。新周期从当前周期结束当天开始，一天也不会少。"
     },
     "ai": {
       "title": "AI 助手",
@@ -2269,7 +2281,8 @@
         "COPYRIGHT": "版权",
         "OTHER": "其他"
       }
-    }
+    },
+    "introPrice": "首月价格（仅限新用户），{currency}"
   },
   "badges": {
     "verified": "FAITH Verified",
@@ -3355,7 +3368,9 @@
     "removed": "评论已删除",
     "loading": "正在加载评论…",
     "failed": "评论加载失败，请刷新页面。",
-    "justNow": "刚刚"
+    "justNow": "刚刚",
+    "proOnly": "评论和私信需要 Pro。",
+    "proCta": "查看 Pro"
   },
   "getApp": {
     "eyebrow": "FAITH 应用",

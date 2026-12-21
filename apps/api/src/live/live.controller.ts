@@ -5,7 +5,7 @@ import {
   meetingModerationBody, reactionBody, stageBody, streamBody, voiceKickBody,
 } from '@faith/validators';
 import { z } from 'zod';
-import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, RequirePro } from '../auth/context';
 import { AppOnly } from '../auth/app-only';
 import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody } from '../core/zod';
@@ -44,7 +44,7 @@ export class SpacesController {
     return this.chat.history(id, a.user.id, before);
   }
 
-  @Post('channels/:id/messages') @AppOnly() @RateLimit(120, 60)
+  @Post('channels/:id/messages') @AppOnly() @RequirePro() @RateLimit(120, 60)
   send(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(chatMessageBody) b: z.infer<typeof chatMessageBody>) {
     return this.chat.send(id, a.user.id, b);
   }
@@ -59,7 +59,7 @@ export class SpacesController {
     return this.chat.remove(id, a.user.id);
   }
 
-  @Put('channel-messages/:id/reactions')
+  @Put('channel-messages/:id/reactions') @RequirePro()
   react(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(reactionBody) b: z.infer<typeof reactionBody>) {
     return this.chat.react(id, a.user.id, b.emoji);
   }
@@ -69,7 +69,7 @@ export class SpacesController {
     return this.chat.markRead(id, a.user.id);
   }
 
-  @Post('channels/:id/voice') @AppOnly() @HttpCode(200) @RateLimit(60, 60)
+  @Post('channels/:id/voice') @AppOnly() @RequirePro() @HttpCode(200) @RateLimit(60, 60)
   voice(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.chat.voiceToken(id, a.user.id);
   }
@@ -91,7 +91,7 @@ export class MeetingsController {
     return this.meetings.mine(a.user.id);
   }
 
-  @Post() @AppOnly('meetings') @RateLimit(30, 3600)
+  @Post() @AppOnly('meetings') @RequirePro() @RateLimit(30, 3600)
   create(@Auth() a: AuthContext, @ZBody(meetingBody) b: z.infer<typeof meetingBody>) {
     return this.meetings.create(a.user.id, b);
   }
@@ -194,7 +194,7 @@ export class StreamsController {
     return this.streams.chat(id, a?.user.id ?? null);
   }
 
-  @Post('streams/:id/chat') @AppOnly() @RateLimit(120, 60)
+  @Post('streams/:id/chat') @AppOnly() @RequirePro() @RateLimit(120, 60)
   say(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(liveChatBody) b: z.infer<typeof liveChatBody>) {
     return this.streams.say(id, a.user.id, b.body);
   }

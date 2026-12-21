@@ -388,6 +388,8 @@ export const drmVideoBody = z.object({ videoId: z.string().min(1).max(80) });
 export const planPriceBody = z.object({
   monthlyMinor: minorAmount.nullable(),
   yearlyMinor: minorAmount.nullable(),
+  /** The first month for people who never had Pro. Left out: unchanged. */
+  introMonthlyMinor: minorAmount.nullable().optional(),
   currency,
   confirm: z.literal(true),
 });

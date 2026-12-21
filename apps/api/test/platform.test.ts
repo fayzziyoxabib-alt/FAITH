@@ -342,6 +342,9 @@ describe('creator studio', () => {
   it('keeps private communities private and enforces moderation', async () => {
     const owner = await t.signUp(['create']);
     const member = await t.signUp(['discover']);
+    const free = await t.signUp(['discover']);
+    // Writing in a community is a Pro tool; the member has it, so what is tested here is membership.
+    await t.givePro(member.id);
     const open = (await owner.agent.post('/v1/communities').send({ name: t.unique('Public club'), description: 'Open' }).expect(201)).body;
     const closed = (await owner.agent.post('/v1/communities').send({ name: t.unique('Inner circle'), description: 'Closed', visibility: 'PRIVATE' }).expect(201)).body;
     await owner.agent.post(`/v1/communities/${closed.slug}/posts`).send({ title: 'Members only', body: 'Private note' }).expect(201);
@@ -353,6 +356,8 @@ describe('creator studio', () => {
     await member.agent.post(`/v1/communities/${closed.slug}/posts`).send({ title: 'x', body: 'y' }).expect(403);
 
     await member.agent.post(`/v1/communities/${open.slug}/join`).expect(201);
+    await free.agent.post(`/v1/communities/${open.slug}/join`).expect(201);
+    await free.agent.post(`/v1/communities/${open.slug}/posts`).send({ title: 'x', body: 'y' }).expect(403);
     const post = (await member.agent.post(`/v1/communities/${open.slug}/posts`).send({ title: 'Hello', body: 'First post' }).expect(201)).body;
     await member.agent.post(`/v1/posts/${post.id}/comments`).send({ body: 'And a comment' }).expect(201);
     await member.agent.post(`/v1/posts/${post.id}/hide`).expect(403);

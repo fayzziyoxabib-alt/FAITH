@@ -5,6 +5,8 @@ import type { PrismaClient } from './generated/prisma/client';
 
 /** 125,000 soum, in tiyin. */
 const PRO_MONTHLY_TIYIN = 12_500_000n;
+const PRO_YEARLY_TIYIN = 125_000_000n;
+const PRO_INTRO_TIYIN = 9_900_000n;
 
 /**
  * FAITH's own TON wallet, as the founder gave it on 2026-12-04 (mainnet, workchain 0, checksum
@@ -65,6 +67,9 @@ export async function seedReference(db: PrismaClient): Promise<void> {
   // yet, so a price changed later in Admin → Settings is never overwritten by a reseed.
   const pro = await db.subscriptionPlan.upsert({ where: { key: 'pro' }, update: {}, create: { key: 'pro', name: 'Pro', monthlyMinor: PRO_MONTHLY_TIYIN, currency: 'UZS' } });
   await db.subscriptionPlan.updateMany({ where: { key: 'pro', monthlyMinor: null }, data: { monthlyMinor: PRO_MONTHLY_TIYIN, currency: 'UZS' } });
+  // A year for 1,250,000 soum and a first month for 99,000 (2026-12-22), likewise only where none is set.
+  await db.subscriptionPlan.updateMany({ where: { key: 'pro', currency: 'UZS', yearlyMinor: null }, data: { yearlyMinor: PRO_YEARLY_TIYIN } });
+  await db.subscriptionPlan.updateMany({ where: { key: 'pro', currency: 'UZS', introMonthlyMinor: null }, data: { introMonthlyMinor: PRO_INTRO_TIYIN } });
 
   const limit = async (planId: string, limits: Record<string, number>) => {
     for (const [name, value] of Object.entries(limits)) {

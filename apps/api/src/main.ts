@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { deliverWebhooks, drainOutbox, expireSubscriptions, purgeExpired, refreshRates, settleBadges } from '@faith/automation';
+import { deliverWebhooks, drainOutbox, expireSubscriptions, holdListings, purgeExpired, refreshRates, remindRenewals, settleBadges } from '@faith/automation';
 import { BadgesService } from './identity/badges';
 import { AppModule } from './app.module';
 import { BackupService } from './core/backup.service';
@@ -98,6 +98,13 @@ function startWorker(prisma: PrismaService, backup: BackupService) {
   timers.push(
     setInterval(() => { expireSubscriptions(prisma.db).catch((err) => logger.error({ err }, 'expiry failed')); }, 3_600_000),
     setInterval(() => { settleBadges(prisma.db).catch((err) => logger.error({ err }, 'badges failed')); }, 300_000),
+    // A listing of someone whose Pro ended goes off sale within five minutes, and back when Pro returns.
+    setInterval(() => {
+      holdListings(prisma.db)
+        .then((r) => { if (r.held || r.released) logger.info(r, 'listings held or released'); })
+        .catch((err: unknown) => logger.error({ err }, 'listing holds failed'));
+    }, 300_000),
+    setInterval(() => { remindRenewals(prisma.db).catch((err: unknown) => logger.error({ err }, 'renewal reminders failed')); }, 3_600_000),
     setInterval(purge, 6 * 3_600_000),
     setTimeout(purge, 60_000),
   );

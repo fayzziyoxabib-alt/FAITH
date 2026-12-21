@@ -6,7 +6,7 @@ import {
 } from '@faith/validators';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, RequirePro } from '../auth/context';
 import { StorageService } from '../core/adapters';
 import { DrmService } from '../core/drm.service';
 import { forbidden } from '../core/errors';
@@ -210,12 +210,12 @@ export class CreatorController {
     return this.creator.join(slug, a.user.id);
   }
 
-  @Post('communities/:slug/posts')
+  @Post('communities/:slug/posts') @RequirePro()
   post(@Auth() a: AuthContext, @Param('slug') slug: string, @ZBody(postBody) b: z.infer<typeof postBody>) {
     return this.creator.post(slug, a.user.id, b);
   }
 
-  @Post('posts/:id/comments')
+  @Post('posts/:id/comments') @RequirePro()
   comment(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(commentBody) b: z.infer<typeof commentBody>) {
     return this.creator.comment(id, a.user.id, b.body);
   }

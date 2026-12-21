@@ -41,8 +41,11 @@ export const RequirePermission = (...p: Permission[]) => SetMetadata(PERMISSION_
 export const RequireFeature = (f: Feature) => SetMetadata(FEATURE_KEY, f);
 /** Route is for people who work on FAITH, not only watch and buy: see `mayWork`. */
 export const RequirePro = () => SetMetadata(PRO_KEY, true);
-/** Pro while it lasts, a verified campus's teachers and rector (the campus pays its own fee), and staff. */
-export const mayWork = (a: AuthContext) => a.pro || a.permissions.has('course.manage') || a.permissions.has('admin.access');
+/**
+ * Pro while it lasts. Also a campus's rector, teachers and students (the campus pays its own fee)
+ * and staff. Everyone else only looks and buys.
+ */
+export const mayWork = (a: AuthContext) => a.pro || a.permissions.has('course.manage') || a.permissions.has('admin.access') || a.roles.some((r) => (CAMPUS_ROLES as readonly string[]).includes(r));
 /**
  * For actions that cannot be undone or that move money or power: the session must have been
  * opened by a sign-in within the last `minutes`. A stolen session cookie is then useless for

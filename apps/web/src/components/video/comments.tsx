@@ -373,6 +373,11 @@ export function VideoComments({ videoId, me, loginHref }: { videoId: string; me:
           <Composer me={me} placeholder={t('videoComments.placeholder')} onSubmit={post} testId="video-comment-input" />
         ) : viewer && !viewer.commentsOn ? (
           <p className="card p-4 text-sm text-muted">{t('videoComments.off')}</p>
+        ) : viewer?.signedIn ? (
+          <div className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm" data-testid="video-comment-pro">
+            <span className="text-muted">{t('videoComments.proOnly')}</span>
+            <LinkButton href="/app/billing" size="sm" variant="secondary">{t('videoComments.proCta')}</LinkButton>
+          </div>
         ) : viewer && !viewer.signedIn ? (
           <div className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
             <span className="text-muted">{t('videoComments.signIn')}</span>

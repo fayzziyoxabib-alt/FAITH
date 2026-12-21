@@ -7,7 +7,7 @@ import { DEFAULT_COMMISSION_BPS, SETTING_KEYS } from '@/lib/settings-keys';
 import { date, fileSize, percent } from '@/lib/format';
 import { toMajorString } from '@faith/money';
 
-type Plan = { key: string; name: string; monthlyMinor: string | null; yearlyMinor: string | null; currency: string; _count: { subscriptions: number } };
+type Plan = { key: string; name: string; monthlyMinor: string | null; yearlyMinor: string | null; introMonthlyMinor: string | null; currency: string; _count: { subscriptions: number } };
 type Setting = { key: string; value: unknown };
 type Flag = { key: string; description: string; enabled: boolean; rolloutPct: number };
 type Backups = { enabled: boolean; keepDays: number; ownPassphrase: boolean; storage: string; items: { name: string; size: number; createdAt: string }[] };
@@ -40,6 +40,7 @@ export default async function AdminSettings() {
                 endpoint="/admin/plans/pro" method="PATCH" submitLabel={t('common.save')} success={t('common.saved')} extra={{ confirm: true, currency: pro.currency }}
                 fields={[
                   { name: 'monthlyMinor', label: t('admin.monthlyPrice', { currency: pro.currency }), type: 'money', currency: pro.currency, defaultValue: pro.monthlyMinor ? toMajorString(BigInt(pro.monthlyMinor), pro.currency) : '' },
+                  { name: 'introMonthlyMinor', label: t('admin.introPrice', { currency: pro.currency }), type: 'money', currency: pro.currency, defaultValue: pro.introMonthlyMinor ? toMajorString(BigInt(pro.introMonthlyMinor), pro.currency) : '' },
                   { name: 'yearlyMinor', label: t('admin.yearlyPrice', { currency: pro.currency }), type: 'money', currency: pro.currency, defaultValue: pro.yearlyMinor ? toMajorString(BigInt(pro.yearlyMinor), pro.currency) : '' },
                 ]}
               />

@@ -285,6 +285,100 @@ export async function deliverWebhooks(db: PrismaClient, opts: WebhookOptions): P
   return { delivered, failed };
 }
 
+type HoldDb = Pick<PrismaClient, 'planHold' | 'product' | 'serviceListing' | 'job'>;
+
+/** People who keep selling without Pro: the owner, staff, and a campus's rector and teachers (the campus pays its own fee). */
+const HOLD_EXEMPT = ['founder', 'moderator', 'finance', 'support', 'dispatcher', 'super_support', 'admin', 'super_admin', 'university', 'educator'];
+
+/** How a held listing is off sale, and how it is on sale again. */
+const HOLD_STATES = {
+  product: { live: 'PUBLISHED', held: 'ARCHIVED' },
+  service: { live: 'PUBLISHED', held: 'PAUSED' },
+  job: { live: 'OPEN', held: 'CLOSED' },
+} as const;
+type HoldKind = keyof typeof HOLD_STATES;
+
+async function setStatus(db: HoldDb, kind: HoldKind, ids: string[], from: string, to: string) {
+  if (!ids.length) return;
+  // Only rows still where this left them: whatever changed meanwhile is someone's decision.
+  const where = { id: { in: ids }, status: from };
+  if (kind === 'product') await db.product.updateMany({ where: where as Prisma.ProductWhereInput, data: { status: to as 'PUBLISHED' } });
+  if (kind === 'service') await db.serviceListing.updateMany({ where: where as Prisma.ServiceListingWhereInput, data: { status: to as 'PUBLISHED' } });
+  if (kind === 'job') await db.job.updateMany({ where: where as Prisma.JobWhereInput, data: { status: to as 'OPEN' } });
+}
+
+/** Puts a person's held listings back on sale. Called the moment their Pro starts again. */
+export async function releaseHolds(db: HoldDb, userId?: string): Promise<number> {
+  const holds = await db.planHold.findMany({ where: userId ? { userId } : {}, select: { id: true, kind: true, targetId: true } });
+  for (const kind of Object.keys(HOLD_STATES) as HoldKind[]) {
+    const ids = holds.filter((h) => h.kind === kind).map((h) => h.targetId);
+    await setStatus(db, kind, ids, HOLD_STATES[kind].held, HOLD_STATES[kind].live);
+  }
+  if (holds.length) await db.planHold.deleteMany({ where: { id: { in: holds.map((h) => h.id) } } });
+  return holds.length;
+}
+
+/**
+ * A free account is a viewer, so when someone's Pro ends, what they sell goes off sale: their
+ * products (a course's and a paid video's too), services and jobs. Buyers keep what they bought,
+ * free courses and videos stay, and nothing is deleted. When Pro returns, all of it goes back.
+ * Only people who had Pro are touched: listings made before Pro existed stay as they are.
+ */
+export async function holdListings(db: PrismaClient): Promise<{ held: number; released: number }> {
+  const now = new Date();
+  const active = { status: 'ACTIVE' as const, currentPeriodEnd: { gt: now } };
+  const exempt = { role: { key: { in: HOLD_EXEMPT } } };
+  const lapsed: Prisma.UserWhereInput = { AND: [{ subscriptions: { some: {} } }, { subscriptions: { none: active } }, { roles: { none: exempt } }] };
+  const back = await db.planHold.findMany({ where: { user: { OR: [{ subscriptions: { some: active } }, { roles: { some: exempt } }] } }, distinct: ['userId'], select: { userId: true } });
+  let released = 0;
+  for (const b of back) released += await releaseHolds(db, b.userId);
+
+  const [products, services, jobs] = await Promise.all([
+    db.product.findMany({ where: { status: 'PUBLISHED', store: { owner: lapsed } }, take: 1000, select: { id: true, store: { select: { ownerId: true } } } }),
+    db.serviceListing.findMany({ where: { status: 'PUBLISHED', freelancer: lapsed }, take: 1000, select: { id: true, freelancerId: true } }),
+    db.job.findMany({ where: { status: 'OPEN', postedBy: lapsed }, take: 1000, select: { id: true, postedById: true } }),
+  ]);
+  const rows: { kind: HoldKind; userId: string; targetId: string }[] = [
+    ...products.map((p) => ({ kind: 'product' as const, userId: p.store.ownerId, targetId: p.id })),
+    ...services.map((s) => ({ kind: 'service' as const, userId: s.freelancerId, targetId: s.id })),
+    ...jobs.map((j) => ({ kind: 'job' as const, userId: j.postedById, targetId: j.id })),
+  ];
+  if (rows.length) {
+    await db.$transaction(async (tx) => {
+      await tx.planHold.createMany({ data: rows, skipDuplicates: true });
+      for (const kind of Object.keys(HOLD_STATES) as HoldKind[]) {
+        await setStatus(tx, kind, rows.filter((r) => r.kind === kind).map((r) => r.targetId), HOLD_STATES[kind].live, HOLD_STATES[kind].held);
+      }
+    });
+  }
+  return { held: rows.length, released };
+}
+
+/**
+ * Three days before a period ends, tells the person what continuing costs. Nothing is charged by
+ * itself, so this is how Pro carries on. Not for a period they already paid the next one for, nor
+ * for one they canceled.
+ */
+export async function remindRenewals(db: PrismaClient): Promise<number> {
+  const now = new Date();
+  const due = await db.subscription.findMany({
+    where: { status: 'ACTIVE', cancelAtPeriodEnd: false, remindedAt: null, currentPeriodEnd: { gt: now, lte: new Date(now.getTime() + 3 * 86_400_000) } },
+    take: 500, select: { id: true, userId: true, interval: true, currentPeriodEnd: true, plan: { select: { monthlyMinor: true, yearlyMinor: true, currency: true } } },
+  });
+  let sent = 0;
+  for (const s of due) {
+    const ahead = await db.subscription.count({ where: { userId: s.userId, status: 'ACTIVE', currentPeriodEnd: { gt: s.currentPeriodEnd! } } });
+    await db.subscription.update({ where: { id: s.id }, data: { remindedAt: now } });
+    if (ahead) continue;
+    const amount = s.interval === 'YEARLY' ? s.plan.yearlyMinor : s.plan.monthlyMinor;
+    await db.notification.create({
+      data: { userId: s.userId, kind: 'billing.renew_soon', params: { amountMinor: amount?.toString() ?? '', currency: s.plan.currency }, href: '/app/billing' },
+    });
+    sent += 1;
+  }
+  return sent;
+}
+
 /** Ends subscriptions whose paid period is over and that will not renew. */
 export async function expireSubscriptions(db: PrismaClient): Promise<number> {
   const { count } = await db.subscription.updateMany({

@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, LinkButton, PageHeader, SectionTitle } from '@
 import { api } from '@/lib/api';
 import { ORG_EDITORS, type MyOrg, type VideoCard } from '@/lib/campus';
 import { pageContext } from '@/lib/page';
+import { mayWork } from '@/lib/plan';
 
 type Mine = VideoCard & { visibility: string; status: string; description: string; orgId: string | null; commentsOn: boolean; org: { name: string; slug: string } | null };
 
@@ -22,7 +23,7 @@ export default async function MyVideos() {
   const maySell = me.permissions.includes('product.manage');
   const channels = orgs.filter((o) => o.status === 'VERIFIED' && ORG_EDITORS.includes(o.memberRole)).map((o) => ({ id: o.id, name: o.name }));
   // The API's own rule: Pro, campus teachers and staff publish; an organization's editors do for it.
-  const mayPublish = me.pro || channels.length > 0 || me.permissions.includes('course.manage') || me.permissions.includes('admin.access');
+  const mayPublish = mayWork(me) || channels.length > 0;
   return (
     <>
       <PageHeader title={t('campus.myVideos')} description={t('campus.myVideosBody')} />

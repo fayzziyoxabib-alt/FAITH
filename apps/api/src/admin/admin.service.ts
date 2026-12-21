@@ -312,12 +312,13 @@ export class AdminService {
     return this.prisma.db.subscriptionPlan.findMany({ include: { features: true, _count: { select: { subscriptions: true } } }, orderBy: { createdAt: 'asc' } });
   }
 
-  async setPlanPrice(actorId: string, key: string, body: { monthlyMinor: string | null; yearlyMinor: string | null; currency: string }) {
+  async setPlanPrice(actorId: string, key: string, body: { monthlyMinor: string | null; yearlyMinor: string | null; introMonthlyMinor?: string | null; currency: string }) {
     const plan = await this.prisma.db.subscriptionPlan.update({
       where: { key },
       data: {
         monthlyMinor: body.monthlyMinor ? BigInt(body.monthlyMinor) : null,
         yearlyMinor: body.yearlyMinor ? BigInt(body.yearlyMinor) : null,
+        ...(body.introMonthlyMinor !== undefined ? { introMonthlyMinor: body.introMonthlyMinor ? BigInt(body.introMonthlyMinor) : null } : {}),
         currency: body.currency,
       },
     });

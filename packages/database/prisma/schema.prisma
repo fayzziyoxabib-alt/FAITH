@@ -58,6 +58,7 @@ model User {
   reportsAbout        ContentReport[]        @relation("ReportsAbout")
   blocks              UserBlock[]            @relation("Blocker")
   blockedBy           UserBlock[]            @relation("Blocked")
+  planHolds           PlanHold[]
   sessions            Session[]
   authTokens          AuthToken[]
   roles               UserRole[]             @relation("RoleHolder")
@@ -446,6 +447,8 @@ model SubscriptionPlan {
   /// Configured in admin. Null until an administrator sets a price, which keeps upgrades closed.
   monthlyMinor BigInt?
   yearlyMinor  BigInt?
+  /// The first month for someone who never had this plan. Null: no offer.
+  introMonthlyMinor BigInt?
   currency     String   @default("USD")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -480,6 +483,10 @@ model Subscription {
   canceledAt         DateTime?
   /// The verified badge the subscriber asked for at checkout (a role key, never "founder").
   badgeKind          String?
+  /// Priced at the first-month offer, which a person gets once.
+  intro              Boolean            @default(false)
+  /// When the person was told this period is about to end.
+  remindedAt         DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   payments           Payment[]
@@ -2106,6 +2113,21 @@ model ContentReport {
   @@unique([reporterId, kind, targetId])
   @@index([status, createdAt])
   @@index([kind, targetId])
+}
+
+/// A listing taken off sale because its owner's Pro ended: a product (also a course's or a paid
+/// video's), a service or a job. It goes back on sale when Pro returns, unless it changed meanwhile.
+model PlanHold {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// product, service or job
+  kind      String
+  targetId  String
+  createdAt DateTime @default(now())
+
+  @@unique([kind, targetId])
+  @@index([userId])
 }
 
 /// The blocker no longer sees what the blocked person writes, and neither can message the other.

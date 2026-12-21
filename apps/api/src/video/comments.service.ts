@@ -6,7 +6,7 @@
  */
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@faith/database';
-import type { AuthContext } from '../auth/context';
+import { mayWork, type AuthContext } from '../auth/context';
 import { badRequest, conflict, forbidden, notFound, tooMany } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
@@ -34,14 +34,14 @@ const view = {
 } satisfies Prisma.VideoCommentSelect;
 type Row = Prisma.VideoCommentGetPayload<{ select: typeof view }>;
 
-type Viewer = { id: string | null; isOwner: boolean; canModerate: boolean };
+type Viewer = { id: string | null; isOwner: boolean; canModerate: boolean; mayWork: boolean };
 
 @Injectable()
 export class VideoCommentsService {
   constructor(private readonly prisma: PrismaService, private readonly videos: VideoService, private readonly audit: AuditService, private readonly safety: SafetyService) {}
 
   private viewer(a: AuthContext | undefined, ownerId: string): Viewer {
-    return { id: a?.user.id ?? null, isOwner: !!a && a.user.id === ownerId, canModerate: !!a?.permissions.has(MODERATE) };
+    return { id: a?.user.id ?? null, isOwner: !!a && a.user.id === ownerId, canModerate: !!a?.permissions.has(MODERATE), mayWork: !!a && mayWork(a) };
   }
 
   private shape(c: Row, ownerId: string, v: Viewer) {
@@ -90,7 +90,7 @@ export class VideoCommentsService {
       items: items.map((c) => this.shape(c, video.ownerId, v)),
       next: more ? items[items.length - 1]!.id : null,
       ...(total === undefined ? {} : { total }),
-      viewer: { signedIn: !!v.id, canComment: !!v.id && video.commentsOn && video.status === 'VISIBLE', commentsOn: video.commentsOn, isOwner: v.isOwner },
+      viewer: { signedIn: !!v.id, canComment: !!v.id && v.mayWork && video.commentsOn && video.status === 'VISIBLE', commentsOn: video.commentsOn, isOwner: v.isOwner },
     };
   }
 

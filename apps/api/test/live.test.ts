@@ -5,7 +5,7 @@ import { WebSocket } from 'ws';
 import { MediaService } from '../src/core/media.service';
 import { TestApp } from './harness';
 
-const t = new TestApp();
+const t = new TestApp({ pro: true });
 let socketUrl = '';
 const WEB = 'http://localhost:3000';
 const verifier = new TokenVerifier('fake-media-key', 'fake-media-secret-for-tests-only-0123456789');

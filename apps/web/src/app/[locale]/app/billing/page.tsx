@@ -11,7 +11,9 @@ import { pageContext } from '@/lib/page';
 type Plan = { key: string; name: string; monthlyMinor: string | null; yearlyMinor: string | null; currency: string; features: { featureKey: string; limit: number | null }[] };
 type State = {
   plan: Plan | null;
-  subscription: { status: string; interval: string; currentPeriodEnd: string; cancelAtPeriodEnd: boolean } | null;
+  subscription: { status: string; interval: string; currentPeriodEnd: string; cancelAtPeriodEnd: boolean; badgeKind: string | null } | null;
+  quote: { currency: string; startsAt: string; offers: { interval: 'MONTHLY' | 'YEARLY'; intro: boolean; todayMinor: string; listMinor: string; nextMinor: string; nextAt: string; offPct: number }[] } | null;
+  next: { amountMinor: string | null; currency: string; at: string } | null;
   history: { id: string; status: string; interval: string; priceMinor: string; currency: string; createdAt: string; plan: { name: string } }[];
   payments: { active: string; providers: { name: string; live: boolean; label: string }[] };
 };
@@ -24,6 +26,15 @@ export default async function BillingPage() {
   const simulated = !state.payments.providers.some((p) => p.name === state.payments.active && p.live);
   // Paid by transfer to FAITH's card: there is no card to link, so the wallet shows only cards linked before.
   const transfer = state.payments.active === 'transfer';
+  // Prices as the server set them for this person: the first-month offer only if they never had Pro.
+  const q = state.quote;
+  const offers = (q?.offers ?? []).map((o) => ({
+    interval: o.interval, primary: o.interval === 'MONTHLY', label: t(`app.billing.intervals.${o.interval}`), price: m(o.todayMinor, q!.currency),
+    was: o.intro || o.offPct > 0 ? m(o.listMinor, q!.currency) : undefined,
+    badge: o.intro ? t('pricing.newUser') : o.offPct > 0 ? t('pricing.off', { pct: o.offPct }) : undefined,
+    note: o.intro ? t('pricing.monthlyNote', { intro: m(o.todayMinor, q!.currency), price: m(o.nextMinor, q!.currency) }) : o.interval === 'YEARLY' ? t('pricing.yearlyNote') : undefined,
+    next: t('app.billing.nextLabel', { price: m(o.nextMinor, q!.currency), date: d(o.nextAt) }),
+  }));
   return (
     <>
       <PageHeader title={t('nav.billing')} description={t('app.billing.body')} />
@@ -36,6 +47,9 @@ export default async function BillingPage() {
               {sub.cancelAtPeriodEnd ? t('app.billing.endsOn', { date: d(sub.currentPeriodEnd) }) : t('app.billing.renewsOn', { date: d(sub.currentPeriodEnd) })}
             </p>
           )}
+          {state.next?.amountMinor && (
+            <p className="mt-1 text-sm font-medium" data-testid="next-due">{t('app.billing.nextLabel', { price: m(state.next.amountMinor, state.next.currency), date: d(state.next.at) })}</p>
+          )}
           {sub && (
             <div className="mt-4">
               {sub.cancelAtPeriodEnd
@@ -44,21 +58,19 @@ export default async function BillingPage() {
             </div>
           )}
         </Card>
-        {pro && !sub && (
+        {pro && (
           <Card className="p-5 lg:col-span-2">
-            <SectionTitle title={t('app.billing.upgrade')} />
-            <ul className="mb-4 grid gap-1 text-sm text-muted sm:grid-cols-2">
+            <SectionTitle title={sub ? t('app.billing.payAhead') : t('app.billing.upgrade')} />
+            {sub && <p className="mb-4 text-sm text-muted">{t('app.billing.payAheadBody')}</p>}
+            {!sub && <ul className="mb-4 grid gap-1 text-sm text-muted sm:grid-cols-2">
               {pro.features.filter((f) => !f.featureKey.startsWith('limit.')).map((f) => <li key={f.featureKey}>{t(`app.features.${f.featureKey.replace('.', '_')}`)}</li>)}
-            </ul>
-            {pro.monthlyMinor || pro.yearlyMinor ? (
+            </ul>}
+            {offers.length ? (
               <ProCheckout
                 cards={cards} transfer={transfer}
                 title={t('app.billing.chooseBadge')} body={t('app.billing.chooseBadgeBody')} chooseFirst={t('app.billing.chooseBadgeFirst')}
                 kinds={BADGE_KINDS.map((k) => ({ kind: k, label: t(`badges.kinds.${k}`) }))}
-                offers={[
-                  ...(pro.monthlyMinor ? [{ interval: 'MONTHLY' as const, primary: true, label: t('app.billing.monthly', { price: m(pro.monthlyMinor, pro.currency) }) }] : []),
-                  ...(pro.yearlyMinor ? [{ interval: 'YEARLY' as const, label: t('app.billing.yearly', { price: m(pro.yearlyMinor, pro.currency) }) }] : []),
-                ]}
+                offers={offers} presetKind={sub ? (sub.badgeKind ?? BADGE_KINDS[0]) : undefined}
               />
             ) : <p className="text-sm text-muted">{t('app.billing.priceNotSet')}</p>}
             {simulated && <div className="mt-4"><SimulatedNotice>{t('app.billing.simulated')}</SimulatedNotice></div>}

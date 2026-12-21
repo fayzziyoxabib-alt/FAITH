@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TestApp } from './harness';
 
-const t = new TestApp();
+const t = new TestApp({ pro: true });
 beforeAll(async () => { await t.start(); });
 afterAll(() => t.stop());
 

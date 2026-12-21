@@ -1024,8 +1024,7 @@
     "free": {
       "watch": "Ver y buscar videos, cursos y anuncios",
       "buy": "Comprar productos, cursos y servicios",
-      "chat": "Comentar y escribir en privado a los autores de videos",
-      "learn": "Estudiar cursos y unirse a comunidades"
+      "learn": "Estudiar los cursos que compraste"
     },
     "after": "Pro dura un mes desde el día del pago. Al terminar, la cuenta vuelve a ser gratuita: ver y comprar se mantiene, y las herramientas para vender y publicar se cierran. No se borra nada, y todo se abre de nuevo al renovar Pro.",
     "pro": {
@@ -1035,8 +1034,17 @@
       "work": "Ofrecer servicios y postularte a empleos",
       "brand": "Publicar empleos, campañas y anuncios",
       "apps": "Publicar aplicaciones y usar claves API",
-      "badge": "Insignia FAITH Verified"
-    }
+      "badge": "Insignia FAITH Verified",
+      "chat": "Comentar, escribir en privado y publicar en comunidades",
+      "meet": "Organizar reuniones y videollamadas"
+    },
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "perYear": "al año",
+    "newUser": "Oferta para nuevos usuarios",
+    "monthlyNote": "Primer mes {intro}, después {price}/mes.",
+    "off": "{pct}% de descuento",
+    "yearlyNote": "Un solo pago por 12 meses"
   },
   "about": {
     "title": "Un sistema operativo para el emprendimiento digital",
@@ -1271,7 +1279,8 @@
         "campus_logins_due": "{name} ha pagado. Dale su usuario en 24 horas",
         "campus_logins_ready": "{name}: usuario y contraseña listos",
         "recording_ready": "Grabación lista: {title}. Mírala en 48 horas",
-        "recording_failed": "No se grabó: {title}"
+        "recording_failed": "No se grabó: {title}",
+        "billing_renew_soon": "Pro {amount}: termina en 3 días. Paga para continuar."
       }
     },
     "settings": {
@@ -1308,7 +1317,7 @@
     "billing": {
       "body": "Tu plan y tu historial de pagos.",
       "current": "Plan actual",
-      "renewsOn": "Se renueva el {date}",
+      "renewsOn": "Activo hasta el {date}",
       "endsOn": "Termina el {date}",
       "cancel": "Cancelar suscripción",
       "cancelConfirm": "¿Cancelar la suscripción Pro?",
@@ -1330,7 +1339,10 @@
       "chooseBadgeFirst": "Elige tu rol para continuar.",
       "transferStep": "Transferencia a FAITH",
       "transferBody": "En la página siguiente verás la tarjeta o la billetera cripto de FAITH (USD₮, TON). Transfiere el importe y sube el comprobante: Pro se activa cuando nuestro equipo lo revise.",
-      "transferCta": "Continuar al pago · {price}"
+      "transferCta": "Continuar al pago · {price}",
+      "nextLabel": "Próximo pago: {price} el {date}",
+      "payAhead": "Pagar el próximo periodo por adelantado",
+      "payAheadBody": "Pro no se renueva solo: paga aquí para continuar. El nuevo periodo empieza el día en que termina el actual, sin perder ningún día."
     },
     "ai": {
       "title": "Asistente de IA",
@@ -2269,7 +2281,8 @@
         "COPYRIGHT": "Derechos de autor",
         "OTHER": "Otro"
       }
-    }
+    },
+    "introPrice": "Primer mes (solo usuarios nuevos), {currency}"
   },
   "badges": {
     "verified": "FAITH Verified",
@@ -3355,7 +3368,9 @@
     "removed": "Comentario eliminado",
     "loading": "Cargando comentarios…",
     "failed": "No se pudieron cargar los comentarios. Recarga la página.",
-    "justNow": "justo ahora"
+    "justNow": "justo ahora",
+    "proOnly": "Los comentarios y mensajes se abren con Pro.",
+    "proCta": "Ver Pro"
   },
   "getApp": {
     "eyebrow": "La app de FAITH",

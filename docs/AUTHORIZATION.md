@@ -61,11 +61,21 @@ person cannot buy their own product or apply to their own organisation's job.
 in `packages/config` (`FREE_LIMITS`, `PRO_LIMITS`). The Pro price is not set by the code; until
 staff set it in Admin → Settings, upgrading is closed.
 
-A free account is a viewer: it watches, buys, comments, writes to people and takes courses. Every
-role that sells or publishes works only while Pro is active, and `@RequirePro()` (`mayWork`) covers
-the routes that hang on no role, such as publishing a video. Pro is read from the subscription on
-every request, so the tools close the moment the period ends. Nothing is deleted. Campus teachers
-and staff do not need Pro.
+A free account only looks and buys: it watches, searches, buys and studies what it bought, and it
+may answer someone who wrote to it first. Everything else works only while Pro is active: every
+role that sells or publishes, and through `@RequirePro()` (`mayWork`) the routes that hang on no
+role, such as publishing a video, comments, starting a conversation, community posts and chat, and
+hosting a meeting. Pro is read from the subscription on every request, so the tools close the
+moment the period ends. A campus's rector, teachers and students and staff do not need Pro.
+
+When Pro ends, the worker (`holdListings`, every five minutes) takes the person's products (a
+course's and a paid video's included), services and jobs off sale and records each in `PlanHold`;
+paying again puts them back at once (`releaseHolds`). Buyers keep what they bought, and nothing is
+deleted.
+
+Pro is monthly or yearly. A first month at `introMonthlyMinor` is given once, to someone who never
+had Pro, decided on the server. Nothing renews by itself yet: three days before a period ends the
+person is reminded (`remindRenewals`), and a period paid ahead starts when the current one ends.
 
 ## Sensitive actions
 

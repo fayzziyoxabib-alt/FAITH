@@ -135,6 +135,7 @@ describe('v2', () => {
     const rector = await t.signUp([], { displayName: 'Rector' });
     const teacher = await t.signUp(['create'], { displayName: 'Teacher' });
     const stranger = await t.signUp();
+    await t.givePro(stranger.id);
     const org = await t.db.organization.create({
       data: { name: 'Rec Uni', slug: t.unique('rec-uni'), type: 'UNIVERSITY', status: 'VERIFIED', members: { create: [{ userId: rector.id, role: 'OWNER' }, { userId: teacher.id, role: 'TEACHER' }] } },
     });
@@ -247,9 +248,9 @@ describe('v2', () => {
     await p.agent.post('/v1/seller/stores').send({ name: 'Second', currency: 'UZS' }).expect(403);
     await p.agent.post('/v1/ads').send({ placement: 'MARKETPLACE_TOP', title: 'Promo', currency: 'USD', budgetMinor: '5000' }).expect(403);
     await p.agent.post('/v1/affiliates').send({ productId: 'any' }).expect(403);
-    // A viewer again: they watch and comment, and what they published is still there.
+    // A viewer again: they watch, and what they published is still there; commenting waits for Pro.
     await p.agent.get(`/v1/videos/${video.id}/stream`).set(PLAYER).expect(206);
-    await p.agent.post(`/v1/videos/${video.id}/comments`).send({ body: 'Salom' }).expect(201);
+    await p.agent.post(`/v1/videos/${video.id}/comments`).send({ body: 'Salom' }).expect(403);
 
     await t.givePro(p.id);
     await p.agent.post('/v1/videos').send({ uploadId: again.id, title: 'Back to work' }).expect(201);
@@ -260,6 +261,9 @@ describe('v2', () => {
     const owner = await t.signUp(['create'], { displayName: channel });
     const viewer = await t.signUp();
     const other = await t.signUp();
+    const free = await t.signUp();
+    await t.givePro(viewer.id);
+    await t.givePro(other.id);
     const title = t.unique('Algebra darsi');
     const post = async (extra: object) => {
       const { id } = await upload(owner, 'video', fixtures.mp4, 'e.mp4');
@@ -276,6 +280,8 @@ describe('v2', () => {
     const write = (p: Person, body: string) => p.agent.post(`/v1/videos/${video.id}/message`).send({ body });
     await t.http.post(`/v1/videos/${video.id}/message`).send({ body: 'Salom' }).expect(401);
     await write(owner, 'Salom').expect(400);
+    // Writing to people is a Pro tool: a free account only looks and buys.
+    await write(free, 'Salom').expect(403);
     const first = (await write(viewer, 'Salom, savolim bor').expect(201)).body as { id: string };
     expect((await write(viewer, 'Yana bir savol').expect(201)).body.id).toBe(first.id);
     const thread = (await owner.agent.get(`/v1/conversations/${first.id}`).expect(200)).body as { subject: string; messages: { body: string }[] };

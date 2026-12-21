@@ -1024,8 +1024,7 @@
     "free": {
       "watch": "Video, kurs ve ilanları izleme ve arama",
       "buy": "Ürün, kurs ve hizmet satın alma",
-      "chat": "Yorum yazma ve video sahibine özel mesaj",
-      "learn": "Kurslarda öğrenme ve topluluklara katılma"
+      "learn": "Satın aldığınız kurslarla öğrenme"
     },
     "after": "Pro, ödendiği günden itibaren bir ay geçerlidir. Süre bitince hesap yeniden ücretsiz olur: izleme ve satın alma kalır, satış ve yayınlama araçları kapanır. Hiçbir şey silinmez, Pro yenilenince her şey yeniden açılır.",
     "pro": {
@@ -1035,8 +1034,17 @@
       "work": "Hizmet sunma ve işlere başvurma",
       "brand": "İş ilanı, kampanya ve reklam",
       "apps": "Uygulama yayınlama ve API anahtarları",
-      "badge": "FAITH Verified rozeti"
-    }
+      "badge": "FAITH Verified rozeti",
+      "chat": "Yorum, özel mesaj ve topluluklarda yazma",
+      "meet": "Toplantı ve görüntülü arama açma"
+    },
+    "monthly": "Aylık",
+    "yearly": "Yıllık",
+    "perYear": "yıllık",
+    "newUser": "Yeni kullanıcılara özel",
+    "monthlyNote": "İlk ay {intro}, sonraki aylarda {price}/ay.",
+    "off": "%{pct} indirim",
+    "yearlyNote": "12 ay için tek seferlik ödeme"
   },
   "about": {
     "title": "Dijital girişimcilik için işletim sistemi",
@@ -1271,7 +1279,8 @@
         "campus_logins_due": "{name} ödedi. 24 saat içinde kullanıcı adı verin",
         "campus_logins_ready": "{name}: kullanıcı adı ve parola hazır",
         "recording_ready": "Kayıt hazır: {title}. 48 saat içinde izleyin",
-        "recording_failed": "Kaydedilemedi: {title}"
+        "recording_failed": "Kaydedilemedi: {title}",
+        "billing_renew_soon": "Pro {amount}: 3 gün sonra bitiyor. Devam etmek için ödeyin."
       }
     },
     "settings": {
@@ -1308,7 +1317,7 @@
     "billing": {
       "body": "Planınız ve ödeme geçmişiniz.",
       "current": "Mevcut plan",
-      "renewsOn": "{date} tarihinde yenilenir",
+      "renewsOn": "{date} tarihine kadar etkin",
       "endsOn": "{date} tarihinde sona erer",
       "cancel": "Aboneliği iptal et",
       "cancelConfirm": "Pro aboneliği iptal edilsin mi?",
@@ -1330,7 +1339,10 @@
       "chooseBadgeFirst": "Devam etmek için rolünüzü seçin.",
       "transferStep": "FAITH'e transfer",
       "transferBody": "Sonraki sayfada FAITH’in kartı veya kripto cüzdanı (USD₮, TON) görünür. Tutarı gönderin ve dekontu yükleyin: ekibimiz kontrol edince Pro açılır.",
-      "transferCta": "Ödemeye geç · {price}"
+      "transferCta": "Ödemeye geç · {price}",
+      "nextLabel": "Sonraki ödeme: {price}, {date}",
+      "payAhead": "Sonraki dönemi önceden öde",
+      "payAheadBody": "Pro kendiliğinden yenilenmez: devam etmek için buradan ödeyin. Yeni dönem mevcut dönemin bittiği gün başlar, hiçbir gün kaybolmaz."
     },
     "ai": {
       "title": "Yapay zeka asistanı",
@@ -2269,7 +2281,8 @@
         "COPYRIGHT": "Telif hakkı",
         "OTHER": "Diğer"
       }
-    }
+    },
+    "introPrice": "İlk ay (yalnızca yeni kullanıcılar), {currency}"
   },
   "badges": {
     "verified": "FAITH Verified",
@@ -3355,7 +3368,9 @@
     "removed": "Yorum silindi",
     "loading": "Yorumlar yükleniyor…",
     "failed": "Yorumlar yüklenemedi. Sayfayı yenileyin.",
-    "justNow": "az önce"
+    "justNow": "az önce",
+    "proOnly": "Yorum ve mesajlar Pro ile açılır.",
+    "proCta": "Pro’yu gör"
   },
   "getApp": {
     "eyebrow": "FAITH uygulaması",

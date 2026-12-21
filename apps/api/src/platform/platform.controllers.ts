@@ -39,12 +39,12 @@ export class CommunicationController {
     return this.comms.conversations(a.user.id);
   }
 
-  @Post('conversations')
+  @Post('conversations') @RequirePro()
   start(@Auth() a: AuthContext, @ZBody(conversationBody) b: z.infer<typeof conversationBody>) {
     return this.comms.start(a.user.id, b);
   }
 
-  @Post('videos/:id/message') @AppOnly() @RateLimit(20, 3600)
+  @Post('videos/:id/message') @AppOnly() @RequirePro() @RateLimit(20, 3600)
   messageVideoOwner(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(messageBody) b: z.infer<typeof messageBody>) {
     return this.comms.messageVideoOwner(id, a.user.id, b.body);
   }
@@ -60,7 +60,7 @@ export class CommunicationController {
   }
 
   /** A video call from a conversation: a private meeting for its participants, its link posted in the thread. */
-  @Post('conversations/:id/call') @HttpCode(200) @RateLimit(20, 3600)
+  @Post('conversations/:id/call') @HttpCode(200) @RequirePro() @RateLimit(20, 3600)
   call(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.comms.call(id, a.user.id);
   }

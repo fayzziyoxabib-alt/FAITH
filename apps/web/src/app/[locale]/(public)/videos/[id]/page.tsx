@@ -6,6 +6,7 @@ import { VideoPlayer } from '@/components/campus/videos';
 import { BuyNow } from '@/components/commerce/buy-link';
 import { EmptyState, LinkButton } from '@/components/ui/primitives';
 import { FormDialog } from '@/components/ui/client';
+import { mayWork } from '@/lib/plan';
 import { VideoComments } from '@/components/video/comments';
 import { Link } from '@/i18n/navigation';
 import { api, getMe } from '@/lib/api';
@@ -86,6 +87,7 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
           {!v.mine && (
             <span className="ms-auto" data-testid="message-owner">
               {!me ? <LinkButton href={`/login?next=/videos/${v.id}`} variant="secondary" size="sm">{t('campus.videos.message')}</LinkButton>
+                : !mayWork(me) ? <LinkButton href="/app/billing" variant="secondary" size="sm" title={t('videoComments.proOnly')}>{t('campus.videos.message')}</LinkButton>
                 : inApp ? <LinkButton href={`/open?next=${encodeURIComponent(`/videos/${v.id}`)}`} variant="secondary" size="sm">{t('campus.videos.message')}</LinkButton>
                   : (
                     <FormDialog

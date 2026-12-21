@@ -1024,8 +1024,7 @@
     "free": {
       "watch": "Videolar, kurslar va eʼlonlarni koʻrish, qidirish",
       "buy": "Mahsulot, kurs va xizmat sotib olish",
-      "chat": "Izoh yozish va video egasiga shaxsiy xabar yuborish",
-      "learn": "Kurslarda oʻqish va hamjamiyatlarga qoʻshilish"
+      "learn": "Sotib olgan kurslaringizni oʻqish"
     },
     "after": "Pro toʻlangan kundan boshlab bir oy ishlaydi. Muddat tugasa, akkaunt yana bepul holatga qaytadi: koʻrish va xarid qilish qoladi, sotish va joylash vositalari yopiladi. Hech narsa oʻchirilmaydi, Pro yangilansa hammasi qayta ochiladi.",
     "pro": {
@@ -1035,8 +1034,17 @@
       "work": "Xizmat taklif qilish va ishga ariza topshirish",
       "brand": "Vakansiya eʼlon qilish, kampaniya va reklama",
       "apps": "Ilova chiqarish va API kalitlar",
-      "badge": "FAITH Verified galochkasi"
-    }
+      "badge": "FAITH Verified galochkasi",
+      "chat": "Izoh, shaxsiy xabar va hamjamiyatlarda yozish",
+      "meet": "Uchrashuv va video qoʻngʻiroq ochish"
+    },
+    "monthly": "Oylik",
+    "yearly": "Yillik",
+    "perYear": "yiliga",
+    "newUser": "Yangi foydalanuvchilar uchun",
+    "monthlyNote": "Birinchi oy {intro}, keyingi oylardan {price}/oy.",
+    "off": "{pct}% chegirma",
+    "yearlyNote": "12 oy uchun bir martalik toʻlov"
   },
   "about": {
     "title": "Raqamli tadbirkorlik uchun operatsion tizim",
@@ -1271,7 +1279,8 @@
         "campus_logins_due": "{name} toʻladi. 24 soat ichida login bering",
         "campus_logins_ready": "{name}: login va parol tayyor",
         "recording_ready": "Yozuv tayyor: {title}. 48 soat ichida koʻring",
-        "recording_failed": "Efir yozib olinmadi: {title}"
+        "recording_failed": "Efir yozib olinmadi: {title}",
+        "billing_renew_soon": "Pro {amount}: 3 kundan keyin tugaydi. Davom ettirish uchun toʻlang."
       }
     },
     "settings": {
@@ -1308,7 +1317,7 @@
     "billing": {
       "body": "Tarifingiz va toʻlovlar tarixi.",
       "current": "Joriy tarif",
-      "renewsOn": "{date} da yangilanadi",
+      "renewsOn": "{date} gacha faol",
       "endsOn": "{date} da tugaydi",
       "cancel": "Obunani bekor qilish",
       "cancelConfirm": "Pro obunasini bekor qilasizmi?",
@@ -1330,7 +1339,10 @@
       "chooseBadgeFirst": "Davom etish uchun rolingizni tanlang.",
       "transferStep": "FAITH ga oʻtkazma",
       "transferBody": "Keyingi sahifada FAITH kartasi yoki kripto hamyoni (USD₮, TON) chiqadi. Summani oʻtkazing va chekni yuklang: xodimlarimiz tekshirgach Pro yoqiladi.",
-      "transferCta": "Toʻlovga oʻtish · {price}"
+      "transferCta": "Toʻlovga oʻtish · {price}",
+      "nextLabel": "Keyingi toʻlov: {price}, {date}",
+      "payAhead": "Keyingi davrni oldindan toʻlash",
+      "payAheadBody": "Pro oʻzi uzaymaydi: davom ettirish uchun shu yerdan toʻlang. Yangi davr hozirgisi tugagan kundan boshlanadi, bironta kun yoʻqolmaydi."
     },
     "ai": {
       "title": "AI assistent",
@@ -2269,7 +2281,8 @@
         "COPYRIGHT": "Mualliflik huquqi",
         "OTHER": "Boshqa"
       }
-    }
+    },
+    "introPrice": "Birinchi oy (faqat yangi foydalanuvchilar), {currency}"
   },
   "badges": {
     "verified": "FAITH Verified",
@@ -3355,7 +3368,9 @@
     "removed": "Izoh oʻchirildi",
     "loading": "Izohlar yuklanmoqda…",
     "failed": "Izohlarni yuklab boʻlmadi. Sahifani yangilang.",
-    "justNow": "hozirgina"
+    "justNow": "hozirgina",
+    "proOnly": "Izoh va xabar yozish Pro tarifida ochiladi.",
+    "proCta": "Proʼni koʻrish"
   },
   "getApp": {
     "eyebrow": "FAITH ilovasi",

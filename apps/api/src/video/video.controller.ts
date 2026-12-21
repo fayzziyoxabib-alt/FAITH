@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { pageQuery, videoBody, videoCommentBody, videoCommentPinBody, videoUpdateBody } from '@faith/validators';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, mayWork } from '../auth/context';
+import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, RequirePro, mayWork } from '../auth/context';
 import { AppOnly } from '../auth/app-only';
 import { StorageService } from '../core/adapters';
 import { forbidden } from '../core/errors';
@@ -66,7 +66,7 @@ export class VideoController {
     return this.comments.list(id, a, { cursor, parent });
   }
 
-  @Post('videos/:id/comments') @RateLimit(120, 600)
+  @Post('videos/:id/comments') @RequirePro() @RateLimit(120, 600)
   comment(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(videoCommentBody) b: z.infer<typeof videoCommentBody>) {
     return this.comments.create(id, a, b);
   }

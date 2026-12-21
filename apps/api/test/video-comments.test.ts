@@ -3,7 +3,7 @@ import { fixtures, TestApp } from './harness';
 
 /** Comments under videos: who reads, who writes, who is told, and who takes a comment down. */
 describe('video comments', () => {
-  const t = new TestApp();
+  const t = new TestApp({ pro: true });
   beforeAll(async () => { await t.start(); });
   afterAll(async () => { await t.stop(); });
 
@@ -12,8 +12,6 @@ describe('video comments', () => {
   type Page = { items: C[]; next: string | null; total?: number; viewer: { signedIn: boolean; canComment: boolean; commentsOn: boolean; isOwner: boolean } };
 
   async function publish(owner: Person) {
-    // Publishing is a Pro tool; commenting is not.
-    await t.givePro(owner.id);
     const upload = (await owner.agent.post('/v1/uploads?purpose=video').attach('file', fixtures.mp4, 'clip.mp4').expect(201)).body as { id: string };
     return (await owner.agent.post('/v1/videos').send({ uploadId: upload.id, title: t.unique('Trading basics'), visibility: 'PUBLIC' }).expect(201)).body as { id: string };
   }

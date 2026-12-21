@@ -14,6 +14,9 @@ export class TestApp {
   db!: PrismaClient;
   private seq = 0;
 
+  /** With `pro`, everyone signed up gets Pro unless asked `free`: for tests about talking, not about plans. */
+  constructor(private readonly opts: { pro?: boolean } = {}) {}
+
   async start() {
     this.db = createPrismaClient(process.env.DATABASE_URL!);
     await seedReference(this.db);
@@ -49,7 +52,7 @@ export class TestApp {
     await agent.post('/v1/auth/verify-email').send({ token }).expect(200);
     if (personas.length) await agent.post('/v1/onboarding').send({ personas, answers: {} }).expect(200);
     // Roles beyond browsing and buying work only with Pro, so people who take one get Pro here.
-    if (personas.some((p) => p !== 'discover') && !opts.free) {
+    if ((this.opts.pro || personas.some((p) => p !== 'discover')) && !opts.free) {
       const id = ((await agent.get('/v1/me').expect(200)).body as { id: string }).id;
       await this.givePro(id);
     }
