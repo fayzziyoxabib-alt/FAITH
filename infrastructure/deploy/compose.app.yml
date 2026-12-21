@@ -1,0 +1,69 @@
+# One release of FAITH: the API (with its worker loop) and the web app. deploy.sh runs it twice
+# over, as the projects faith-blue and faith-green: the new release starts next to the running one,
+# and nginx moves to it only when it is healthy.
+#
+# Addresses are fixed, so nginx never waits for DNS and finds everything again after a reboot.
+
+x-app: &app
+  image: faith:${TAG:?}
+  init: true
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+services:
+  api:
+    <<: *app
+    # Migrations, then the newest backup if the database is empty, then the API.
+    command: ['node', '--env-file=/run/faith.env', 'scripts/render-start.mjs']
+    environment:
+      # These win over ENV_FILE: they follow from where this runs, not from a choice.
+      NODE_ENV: production
+      API_PORT: '4000'
+      WEB_ORIGIN: https://${DOMAIN:?}
+      API_ORIGIN: https://${DOMAIN:?}
+      TRUST_PROXY_HOPS: '1'
+      RUN_WORKER: 'true'
+      STORAGE_DIR: /data/storage
+    volumes:
+      - ${ENV_PATH:?}:/run/faith.env:ro
+      - storage:/data/storage
+    stop_grace_period: 30s
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4000/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      # A first start may restore a whole backup before it listens.
+      start_period: 600s
+    networks:
+      faith:
+        aliases: ['api-${COLOR:?}']
+        ipv4_address: ${API_IP:?}
+
+  web:
+    <<: *app
+    working_dir: /repo/apps/web
+    command: ['node', 'node_modules/next/dist/bin/next', 'start', '--port', '3000']
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://api-${COLOR:?}:4000
+      NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    networks:
+      faith:
+        ipv4_address: ${WEB_IP:?}
+
+volumes:
+  storage: { name: faith_storage, external: true }
+
+networks:
+  faith: { name: faith, external: true }

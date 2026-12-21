@@ -44,6 +44,8 @@ API, the worker and the web app locally. Both files are written but were not exe
 because Docker is not installed in this environment. The compose stack is development-configured
 on purpose (simulated payments, development mailbox) and is not a production template.
 
+The live server is run by `infrastructure/deploy/`, on every push to main: see `docs/DEPLOY.md`.
+
 ## Before going live
 
 1. A licensed payment partner contract and a verified adapter, with refunds and reconciliation.

@@ -1,0 +1,63 @@
+# What stays up from one release to the next: nginx, the certificate renewer, and PostgreSQL when
+# DATABASE_URL points at the host `postgres`. Run by deploy.sh as the project faith-edge.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    container_name: faith-nginx
+    restart: unless-stopped
+    # Reloads twice a day, so a renewed certificate is picked up.
+    command: ['sh', '-c', '(while sleep 43200; do nginx -s reload; done) & exec nginx -g "daemon off;"']
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - ./acme:/var/www/certbot:ro
+      - nginx-cache:/var/cache/nginx
+    logging: *logging
+    networks: { faith: { ipv4_address: 172.30.77.2 } }
+
+  certbot:
+    image: certbot/certbot
+    container_name: faith-certbot
+    restart: unless-stopped
+    init: true
+    entrypoint: ['sh', '-c', 'while sleep 43200; do certbot renew --webroot -w /var/www/certbot --quiet; done']
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./acme:/var/www/certbot
+    logging: *logging
+    networks: { faith: { ipv4_address: 172.30.77.3 } }
+
+  db:
+    image: postgres:18
+    container_name: faith-db
+    profiles: [db]
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-faith}
+      POSTGRES_DB: ${POSTGRES_DB:-faith}
+      POSTGRES_PASSWORD_FILE: /run/db-password
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./env/db-password:/run/db-password:ro
+    # No published port: only the containers on this network reach the database.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    logging: *logging
+    networks: { faith: { ipv4_address: 172.30.77.5, aliases: [postgres] } }
+
+volumes:
+  nginx-cache: { name: faith_nginx_cache }
+  pgdata: { name: faith_pgdata, external: true }
+
+networks:
+  faith: { name: faith, external: true }

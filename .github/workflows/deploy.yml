@@ -1,0 +1,249 @@
+name: Deploy
+
+# Every push to main goes live on the server behind https://faithagency.uz, without downtime:
+# the server clones the commit, builds the image, starts the new containers next to the old ones,
+# waits until they are healthy, and only then moves nginx over. If anything fails, the old
+# containers simply keep serving. The server's part is infrastructure/deploy/deploy.sh.
+#
+# Repository secrets (Settings > Secrets and variables > Actions), see docs/DEPLOY.md:
+#   SSH_HOST   the server's IP address
+#   SSH_USER   root, or a user with passwordless sudo
+#   SSH_KEY    the private key of that user, the whole file
+#   GH_TOKEN   a fine-grained token that may read this repository's contents, nothing else
+#   ENV_FILE   the whole production .env (infrastructure/deploy/env.production.example)
+# Optional:
+#   SSH_KNOWN_HOSTS (secret)   the server's host key, so nobody can pose as the server
+#   SSH_PORT        (variable) when SSH does not listen on 22
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+# One deploy at a time; a running one is never cut short, and only the newest waiting one follows.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  DOMAIN: faithagency.uz
+
+jobs:
+  deploy:
+    name: Deploy to the server
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check the secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          missing=""
+          for name in SSH_HOST SSH_USER SSH_KEY GH_TOKEN ENV_FILE; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see docs/DEPLOY.md)"
+            exit 1
+          fi
+
+      - name: Connect to the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy)
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            check=yes
+          else
+            echo "::notice::SSH_KNOWN_HOSTS is not set, so the server's host key is trusted on sight."
+            check=accept-new
+          fi
+          cat > ~/.ssh/config <<EOF
+          Host server
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking $check
+            ConnectTimeout 20
+            ServerAliveInterval 30
+            ServerAliveCountMax 10
+          EOF
+          uid=$(ssh server id -u) || { echo "::error::Cannot sign in to the server: check SSH_HOST, SSH_USER and SSH_KEY"; exit 1; }
+          if [ "$uid" = 0 ]; then
+            echo "SUDO=" >> "$GITHUB_ENV"
+          elif ssh server sudo -n true; then
+            echo "SUDO=sudo -n" >> "$GITHUB_ENV"
+          else
+            echo "::error::SSH_USER must be root or have passwordless sudo"
+            exit 1
+          fi
+
+      # ${DOMAIN} is filled in below; every other $name belongs to nginx.
+      - name: Write the nginx settings
+        run: |
+          mkdir -p out
+          cat > out/http.conf <<'NGINX'
+          server_tokens off;
+
+          # Port 80: the certificate check, everything else moves to HTTPS.
+          server {
+            listen 80 default_server;
+            server_name _;
+            return 444;
+          }
+          server {
+            listen 80;
+            server_name ${DOMAIN} www.${DOMAIN};
+            location /.well-known/acme-challenge/ { root /var/www/certbot; }
+            location / { return 301 https://${DOMAIN}$request_uri; }
+          }
+          NGINX
+
+          cat > out/https.conf <<'NGINX'
+          map $http_upgrade $connection_upgrade { default upgrade; '' ''; }
+
+          # Next's own files never change once built. Kept here, those of the previous release still
+          # load for people whose page was open while a new release went live.
+          proxy_cache_path /var/cache/nginx/static levels=1:2 keys_zone=next_static:10m max_size=1g inactive=30d use_temp_path=off;
+
+          ssl_certificate     /etc/letsencrypt/live/faith/fullchain.pem;
+          ssl_certificate_key /etc/letsencrypt/live/faith/privkey.pem;
+          ssl_protocols       TLSv1.2 TLSv1.3;
+          ssl_session_cache   shared:SSL:10m;
+          ssl_session_timeout 1d;
+          ssl_session_tickets off;
+
+          # A name that is not ours gets no answer.
+          server {
+            listen 443 ssl default_server;
+            server_name _;
+            ssl_reject_handshake on;
+          }
+          server {
+            listen 443 ssl;
+            http2 on;
+            server_name www.${DOMAIN};
+            return 301 https://${DOMAIN}$request_uri;
+          }
+
+          server {
+            listen 443 ssl;
+            http2 on;
+            server_name ${DOMAIN};
+
+            # Lesson videos go up to 300 MB; the rest is room for the form around the file.
+            client_max_body_size 310m;
+
+            gzip on;
+            gzip_vary on;
+            gzip_proxied any;
+            gzip_comp_level 5;
+            gzip_min_length 1024;
+            gzip_types text/plain text/css text/xml application/json application/javascript application/xml application/manifest+json image/svg+xml;
+
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            # Overwritten, not appended: FAITH's rate limits trust this address.
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            proxy_buffer_size 16k;
+            proxy_buffers 8 16k;
+            # Videos stream through memory instead of being copied to disk first.
+            proxy_max_temp_file_size 0;
+
+            # The API, straight from here instead of through the web app.
+            location /api/v1/ {
+              proxy_pass http://faith_api/v1/;
+              proxy_read_timeout 300s;
+              proxy_send_timeout 300s;
+            }
+            # Chat and presence (WebSocket /v1/realtime) and the developers' public API.
+            location /v1/ {
+              proxy_pass http://faith_api;
+              proxy_read_timeout 1h;
+              proxy_send_timeout 1h;
+            }
+            location /_next/static/ {
+              proxy_pass http://faith_web;
+              proxy_set_header Host $host;
+              proxy_set_header Connection '';
+              proxy_set_header Accept-Encoding '';
+              proxy_max_temp_file_size 64m;
+              proxy_cache next_static;
+              proxy_cache_key $uri;
+              proxy_cache_valid 200 30d;
+              proxy_cache_lock on;
+              proxy_cache_use_stale error timeout updating;
+            }
+            location / {
+              proxy_pass http://faith_web;
+              proxy_read_timeout 60s;
+            }
+          }
+          NGINX
+          sed -i "s/\${DOMAIN}/$DOMAIN/g" out/*.conf
+
+      # The token reaches git through its environment, so it is in no command line and no file.
+      - name: Write the clone script
+        run: |
+          cat > out/clone.sh <<'CLONE'
+          set -euo pipefail
+          repo=$1 sha=$2 dir=/opt/faith/repo
+          IFS= read -r GH_TOKEN
+          export GH_TOKEN GIT_TERMINAL_PROMPT=0
+          if ! command -v git >/dev/null; then
+            apt-get update -qq && apt-get install -y -qq git
+          fi
+          [ -d "$dir/.git" ] || git init -q "$dir"
+          cd "$dir"
+          git -c credential.helper= \
+            -c 'credential.helper=!f() { [ "$1" = get ] && printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' \
+            fetch --quiet --depth 1 "https://github.com/$repo.git" "$sha" \
+            || { echo "::error::GitHub refused the clone: GH_TOKEN needs Contents: Read on $repo"; exit 1; }
+          git checkout --quiet --force --detach FETCH_HEAD
+          git clean -ffdxq
+          git log -1 --format='Cloned %h %s'
+          CLONE
+
+      - name: Send the settings
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          (umask 077; printf '%s\n' "$ENV_FILE" | tr -d '\r' > out/env)
+          tar -C out -cf - . | ssh server "$SUDO sh -c 'umask 077; mkdir -p /opt/faith/incoming && tar -C /opt/faith/incoming --no-same-owner -xf -'"
+          rm out/env
+
+      - name: Clone the repository on the server
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: printf '%s\n' "$GH_TOKEN" | ssh server "$SUDO bash /opt/faith/incoming/clone.sh '$GITHUB_REPOSITORY' '$GITHUB_SHA'"
+
+      - name: Build, check and switch over
+        run: ssh server "$SUDO bash /opt/faith/repo/infrastructure/deploy/deploy.sh '$DOMAIN' '$GITHUB_SHA'"
+
+      - name: Open the site from outside
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors --max-time 30 -o /dev/null -w 'https://%{url.host} answers %{http_code} in %{time_total}s\n' "https://$DOMAIN/"
+
+      - name: Forget the key
+        if: always()
+        run: rm -rf ~/.ssh/deploy out

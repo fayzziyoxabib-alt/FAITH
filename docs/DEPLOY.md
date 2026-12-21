@@ -1,0 +1,77 @@
+# Serverga chiqarish (CI/CD)
+
+`main` ga push qilinganda `.github/workflows/deploy.yml` FAITH'ni https://faithagency.uz ga chiqaradi.
+Faqat `.md` fayllar yoki `docs/` o'zgarsa, ishlamaydi. Qo'lda ishga tushirish: **Actions → Deploy → Run workflow**.
+
+## Qanday ishlaydi
+
+1. Server `GH_TOKEN` bilan aynan shu commitni clone qiladi (`/opt/faith/repo`).
+2. `ENV_FILE` tekshiriladi. Xato bo'lsa, nima noto'g'riligi yoziladi, qiymatlar ko'rsatilmaydi.
+3. Docker image yig'iladi. Eski versiya bu vaqtda ishlab turadi.
+4. Yangi konteynerlar eskisining yonida ko'tariladi (blue / green), migratsiyalar bajariladi.
+5. API, sayt va bosh sahifa sog'lom bo'lsa, nginx yangisiga o'tadi, keyin eskisi to'xtatiladi.
+6. Istalgan qadam xato bersa, yangisi o'chiriladi va eski versiya ishlayveradi.
+
+SSL sertifikat birinchi deployda Let's Encrypt'dan olinadi va o'zi yangilanadi.
+
+| Konteyner | Vazifasi |
+|---|---|
+| `faith-nginx` | 80 va 443 port, HTTPS, chat WebSocket |
+| `faith-certbot` | Sertifikatni yangilash |
+| `faith-db` | PostgreSQL 18, tashqariga yopiq |
+| `faith-blue-*` yoki `faith-green-*` | API (worker bilan) va sayt |
+
+## Birinchi marta sozlash
+
+1. **Server:** Ubuntu 22.04 yoki 24.04, kamida 4 GB RAM (8 GB yaxshiroq), 40 GB disk. 22, 80 va 443
+   portlar ochiq bo'lsin; 80 va 443 da boshqa dastur turmasin. Docker bo'lmasa, deploy o'zi o'rnatadi.
+2. **DNS:** `faithagency.uz` va `www` uchun A yozuvi, qiymati server IP manzili.
+3. **SSH kalit:** o'z kompyuteringizda alohida kalit yarating (parolsiz) va ochiq qismini serverga qo'shing:
+   ```
+   ssh-keygen -t ed25519 -f faith_deploy -N ""
+   ssh-copy-id -i faith_deploy.pub root@SERVER_IP
+   ```
+4. **GitHub → Settings → Secrets and variables → Actions → New repository secret:**
+
+   | Nomi | Qiymati |
+   |---|---|
+   | `SSH_HOST` | Server IP manzili |
+   | `SSH_USER` | `root` yoki parolsiz `sudo` huquqi bor foydalanuvchi |
+   | `SSH_KEY` | `faith_deploy` faylining to'liq matni (`.pub` emas) |
+   | `GH_TOKEN` | Pastga qarang |
+   | `ENV_FILE` | To'ldirilgan `.env` ning to'liq matni |
+   | `SSH_KNOWN_HOSTS` | Ixtiyoriy, tavsiya etiladi: `ssh-keyscan SERVER_IP` natijasi |
+
+   SSH porti 22 bo'lmasa, **Variables** bo'limida `SSH_PORT` qo'shing.
+5. **GH_TOKEN:** GitHub → Settings → Developer settings → Fine-grained tokens. Repository access: faqat
+   `FAITH`. Permissions: **Contents: Read-only**. Muddati tugasa, deploy to'xtaydi: yangisini qo'yish kerak.
+6. **ENV_FILE:** `infrastructure/deploy/env.production.example` ni to'ldiring. Kompyuterdagi `.env` to'g'ri
+   kelmaydi: unda lokal baza va sinov to'lovi yozilgan, deploy uni qabul qilmaydi.
+7. **Google Cloud Console:** `https://faithagency.uz/api/v1/auth/oauth/google/callback` manzilini qo'shing.
+
+## Ma'lumotlarni ko'chirish
+
+Yangi baza bo'sh bo'lsa va `ENV_FILE` da R2 kalitlari hamda Render'dagi `APP_ENCRYPTION_KEY` tursa, birinchi
+deploy R2'dagi **eng oxirgi zaxirani** o'zi tiklaydi. Undan keyingi yozuvlar yo'qolmasligi uchun:
+
+1. Eski saytda **Admin → Sozlamalar → Zaxira** bo'limida yangi zaxira oling.
+2. Render'dagi `faith-api` ni darhol to'xtating (Suspend).
+3. Birinchi deployni ishga tushiring.
+
+Render va yangi server bir vaqtda ishlamasin: odamlar ikki xil bazaga yozadi va ikkalasi zaxirani bitta
+R2 papkasiga qo'yadi.
+
+## Foydali buyruqlar (serverda)
+
+```
+docker ps                                            # nimalar ishlayapti
+cat /opt/faith/current                               # blue yoki green
+docker logs -f --tail 100 faith-green-api-1          # API jurnali
+docker exec -it faith-db psql -U faith faith         # baza
+```
+
+- **Orqaga qaytish:** `git revert <commit>` va push. Baza migratsiyasi orqaga qaytmaydi.
+- **`.env` ni o'zgartirish:** `ENV_FILE` secretini yangilang va deployni qo'lda ishga tushiring.
+- **Baza paroli:** faqat birinchi ishga tushishda o'rnatiladi. Keyin o'zgartirsangiz, avval bazaning o'zida
+  `ALTER USER` bilan o'zgartiring.
+- **Baza va fayllar** `faith_pgdata` va `faith_storage` volume'larida. Ularni o'chirmang.
