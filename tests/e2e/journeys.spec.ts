@@ -81,7 +81,7 @@ test('seller publishes, buyer pays, refund reverses access', async ({ page, brow
   await expect(buyer.getByTestId('library-item').filter({ hasText: title })).toBeVisible();
 
   await page.goto(url('/app/seller/orders'));
-  await expect(page.getByRole('cell', { name: '-$3.50' }).or(page.getByRole('cell', { name: '−$3.50' }))).toBeVisible();
+  await expect(page.getByRole('cell', { name: '-$30.00' }).or(page.getByRole('cell', { name: '−$30.00' }))).toBeVisible();
   await expect(page.getByRole('cell', { name: '$70.00' })).toBeVisible();
 
   await buyer.goto(url('/app/orders'));
