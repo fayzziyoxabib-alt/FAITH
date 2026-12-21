@@ -213,6 +213,9 @@ if ! $LIVE; then
   chmod 444 "$ROOT/env/trial-password"
   export POSTGRES_USER=faith POSTGRES_DB=faith DB_PASSWORD_PATH="$ROOT/env/trial-password"
   export TRIAL_DATABASE_URL="postgresql://faith:$(cat "$ROOT/env/trial-password")@faith-trial-db:5432/faith"
+  # Always from the newest backup: a trial then shows whether going live would work with today's data.
+  docker rm -f faith-trial-db >/dev/null 2>&1 || true
+  docker volume rm faith_trial_pgdata >/dev/null 2>&1 || true
   start_db faith-trial-db faith-trial-db faith_trial_pgdata
 else
   if [ ! -e "$ROOT/live" ] && [ -n "$CURRENT" ]; then
@@ -249,6 +252,7 @@ wait_healthy() { # wait_healthy <service> <seconds>
   logs "$1"; die "$1 was not healthy within $2 seconds"
 }
 wait_healthy api 900
+app "$COLOR" logs --no-color api 2>&1 | grep -oE '\[restore\] .*' || true
 wait_healthy web 180
 # A real page, drawn from the new API and the database.
 app "$COLOR" exec -T web node -e "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" \
