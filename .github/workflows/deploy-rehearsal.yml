@@ -1,0 +1,129 @@
+name: Deploy rehearsal
+
+# The deploy on a throwaway machine with real Docker and nginx, next to another site. It uses no
+# secrets and no real server.
+on:
+  push:
+    branches: [deploy-test]
+
+permissions:
+  contents: read
+
+env:
+  DOMAIN: faith-rehearsal.test
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: A server with another site
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
+          nginx -v; free -m | sed -n 2,3p; df -h / | tail -1
+          echo "127.0.0.1 $DOMAIN www.$DOMAIN other.test" | sudo tee -a /etc/hosts
+          sudo mkdir -p /srv/other /etc/ssl/other /opt/faith/letsencrypt/live/faith
+          echo 'the other site' | sudo tee /srv/other/index.html
+          selfsign() { sudo openssl req -x509 -newkey rsa:2048 -nodes -days 5 -subj "/CN=$2" -addext "subjectAltName=$3" -keyout "$1/privkey.pem" -out "$1/fullchain.pem" 2>/dev/null; sudo cp "$1/fullchain.pem" "/usr/local/share/ca-certificates/$2.crt"; }
+          selfsign /etc/ssl/other other.test DNS:other.test
+          selfsign /opt/faith/letsencrypt/live/faith "$DOMAIN" "DNS:$DOMAIN,DNS:www.$DOMAIN"
+          sudo update-ca-certificates >/dev/null
+          sudo tee /etc/nginx/sites-available/other >/dev/null <<'N'
+          server { listen 80; listen [::]:80; listen 443 ssl; listen [::]:443 ssl; server_name other.test; root /srv/other;
+            ssl_certificate /etc/ssl/other/fullchain.pem; ssl_certificate_key /etc/ssl/other/privkey.pem; }
+          N
+          sudo ln -s /etc/nginx/sites-available/other /etc/nginx/sites-enabled/other
+          sudo nginx -t && (sudo systemctl restart nginx || sudo nginx)
+          curl -fsS https://other.test/
+          md5sum /etc/nginx/nginx.conf /etc/nginx/sites-available/* > /tmp/before
+          curl -sk https://127.0.0.1/ | md5sum > /tmp/default-before
+      - name: What deploy.yml sends
+        run: |
+          python3 - <<'P'
+          import yaml
+          steps = yaml.safe_load(open('.github/workflows/deploy.yml'))['jobs']['deploy']['steps']
+          open('/tmp/nginx-step.sh', 'w').write(next(s['run'] for s in steps if s['name'] == 'Write the nginx settings'))
+          P
+          cd /tmp && bash -e nginx-step.sh && cat > /tmp/send.sh <<'S'
+          # send.sh <payment provider>: the settings as the workflow leaves them on the server
+          sudo mkdir -p /opt/faith/incoming && sudo cp /tmp/out/*.conf /opt/faith/incoming/
+          [ -f /tmp/k ] || openssl rand -hex 24 > /tmp/k
+          k=$(cat /tmp/k)
+          sudo tee /opt/faith/incoming/env >/dev/null <<V
+          NODE_ENV=development
+          DATABASE_URL=postgresql://faith:$k@postgres:5432/faith
+          APP_ENCRYPTION_KEY=$k
+          DOWNLOAD_SIGNING_SECRET="$k"
+          MOCK_PAYMENT_WEBHOOK_SECRET=$k
+          PAYMENT_PROVIDER=$1
+          ALLOW_MOCK_PAYMENTS=false
+          PUBLIC_DEMO=true
+          BACKUP_ENABLED=false
+          STORAGE_DRIVER=local
+          EMAIL_FROM=FAITH <no-reply@example.test>
+          V
+          sudo chmod 600 /opt/faith/incoming/env
+          S
+          sudo cp -a "$GITHUB_WORKSPACE" /opt/faith/repo
+          cat > /tmp/watch.sh <<'S'
+          # watch.sh <url> <file>: one line for every request that fails
+          while :; do curl -fsS -o /dev/null --max-time 5 "$1" 2>>"$2" || true; echo . >> "$2.n"; sleep 0.2; done
+          S
+          nohup bash /tmp/watch.sh https://other.test/ /tmp/other-failures >/dev/null 2>&1 &
+      - name: First deploy
+        run: |
+          bash /tmp/send.sh transfer
+          time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 1111111111111111
+          [ "$(cat /opt/faith/current)" = blue ]
+      - name: The site, as browsers and apps use it
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
+          want() { echo "$1: $3 (want $2)"; [ "$3" = "$2" ]; }
+          S=https://$DOMAIN
+          want 'home page' 200 "$(code $S/)"
+          want 'courses' 200 "$(code $S/courses)"
+          want 'API through /api/v1' 200 "$(code $S/api/v1/health)"
+          want 'public API path' 200 "$(code $S/v1/health)"
+          want 'http moves to https' "301 $S/x" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://$DOMAIN/x)"
+          want 'www moves' "301 $S/x" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.$DOMAIN/x)"
+          ws() { code --http1.1 --max-time 3 -H "Origin: $1" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' $S/v1/realtime || true; }
+          want 'chat socket' 101 "$(ws $S)"
+          want 'chat socket from a foreign site' 403 "$(ws https://evil.example)"
+          want 'sign-in reaches the API' 401 "$(code -X POST -H "Origin: $S" -H 'content-type: application/json' -d '{"email":"a@b.co","password":"wrongpass1"}' $S/api/v1/auth/login)"
+          head -c 60000000 /dev/zero > /tmp/big
+          big=$(code -X POST -H "Origin: $S" -F file=@/tmp/big "$S/api/v1/uploads?purpose=lesson"); echo "60 MB upload, signed out: $big"; [ "$big" != 413 ]
+          js=$(curl -s $S/ | grep -oE '/_next/static/[^"\\]+\.js' | head -1); want "script $js" 200 "$(code $S$js)"; want 'and again from the cache' 200 "$(code $S$js)"
+          sudo find /var/cache/faith-nginx -type f | head -2 | grep -q . && echo 'nginx kept it'
+          want 'other site' 'the other site' "$(curl -s https://other.test/)"
+          curl -sk https://127.0.0.1/ | md5sum | diff - /tmp/default-before && echo 'an unknown name still gets the same site'
+          md5sum /etc/nginx/nginx.conf /etc/nginx/sites-available/* | diff - /tmp/before && echo 'no other nginx file changed'
+          ! ss -ltnH | awk '{print $4}' | grep -E ':(4000|3000|5432|1840[12]|1830[12])$' | grep -v '^127.0.0.1:' && echo 'nothing of FAITH is open to the internet'
+          sudo docker exec faith-blue-api-1 id -u
+          want 'files folder is writable' ok "$(sudo docker exec faith-blue-api-1 sh -c 'touch /data/storage/x && rm /data/storage/x && echo ok')"
+      - name: Second deploy, without a dropped request
+        run: |
+          nohup bash /tmp/watch.sh https://$DOMAIN/api/v1/health /tmp/faith-failures >/dev/null 2>&1 &
+          nohup bash /tmp/watch.sh https://$DOMAIN/ /tmp/home-failures >/dev/null 2>&1 &
+          bash /tmp/send.sh transfer
+          time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 2222222222222222
+          [ "$(cat /opt/faith/current)" = green ]
+          sudo docker ps --format '{{.Names}} {{.Status}}'
+      - name: A broken release changes nothing
+        run: |
+          bash /tmp/send.sh nonsense
+          if sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 3333333333333333; then echo 'it should have failed'; exit 1; fi
+          [ "$(cat /opt/faith/current)" = green ]
+          curl -fsS https://$DOMAIN/api/v1/health | head -c 30
+      - name: Dropped requests, and a newer nginx
+        run: |
+          sudo pkill -f watch.sh || true
+          for f in other faith home; do echo "$f: $(wc -l < /tmp/$f-failures.n) requests, $(wc -l < /tmp/$f-failures) failed"; sort /tmp/$f-failures | uniq -c; done
+          sudo mkdir -p /tmp/new && sudo cp /etc/nginx/sites-enabled/zz-faith.conf /tmp/new/ && sudo sed -i 's/^  server_name/  http2 on;\n  server_name/' /tmp/new/zz-faith.conf
+          sudo docker run --rm -v /tmp/new:/etc/nginx/conf.d:ro -v /opt/faith/letsencrypt:/opt/faith/letsencrypt:ro nginx:1.28 sh -c 'mkdir -p /var/cache/faith-nginx && nginx -t'
+          [ ! -s /tmp/other-failures ] && [ ! -s /tmp/faith-failures ] && [ ! -s /tmp/home-failures ]
+      - name: Logs
+        if: failure()
+        run: |
+          sudo docker ps -a; for c in $(sudo docker ps -aq); do sudo docker logs --tail 30 $c 2>&1; done
+          sudo tail -20 /var/log/nginx/error.log; sudo nginx -t
