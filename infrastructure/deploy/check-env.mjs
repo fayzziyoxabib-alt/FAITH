@@ -3,7 +3,10 @@
  * Checks ENV_FILE before anything is built, and says in one go what is wrong with it. Never prints
  * a value: deploy logs may be read by others.
  *
- *   node check-env.mjs <env file> <output folder>
+ *   node check-env.mjs <env file> <output folder> [trial]
+ *
+ * A trial uses its own database, payments and mail (compose.trial.yml), so what is wrong with those
+ * is only listed then, for the day the site goes live.
  *
  * Writes for deploy.sh: `db-password` (when the database runs on this server) and `settings`
  * (DB_LOCAL, POSTGRES_USER, POSTGRES_DB, MEDIA_ORIGIN).
@@ -12,11 +15,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const [file, out] = process.argv.slice(2);
+const [file, out, mode] = process.argv.slice(2);
 // The same parser `node --env-file` uses when the API starts.
 const env = Object.fromEntries(Object.entries(parseEnv(readFileSync(file, 'utf8'))).filter(([, v]) => v.trim() !== ''));
 const errors = [];
 const notes = [];
+/** Matters only once people can reach the site. */
+const live = (problem) => (mode === 'trial' ? notes.push(`before going live: ${problem}`) : errors.push(problem));
 const LOOPBACK = /^(localhost|127\.\d+\.\d+\.\d+|\[?::1\]?|0\.0\.0\.0)$/i;
 
 const url = (name) => {
@@ -30,11 +35,11 @@ const url = (name) => {
 
 const settings = { DB_LOCAL: 'false', POSTGRES_USER: 'faith', POSTGRES_DB: 'faith', MEDIA_ORIGIN: '' };
 let password = '';
-if (!env.DATABASE_URL) errors.push('DATABASE_URL is missing');
+if (!env.DATABASE_URL) live('DATABASE_URL is missing');
 else {
   const db = url('DATABASE_URL');
   if (db && LOOPBACK.test(db.hostname)) {
-    errors.push('DATABASE_URL points at localhost, which inside a container is the container itself. For a database on this server use postgresql://faith:<password>@postgres:5432/faith');
+    live('DATABASE_URL points at localhost, which inside a container is the container itself. For a database on this server use postgresql://faith:<password>@postgres:5432/faith');
   } else if (db?.hostname === 'postgres') {
     settings.DB_LOCAL = 'true';
     settings.POSTGRES_USER = decodeURIComponent(db.username);
@@ -57,11 +62,11 @@ for (const name of ['REDIS_URL', 'S3_ENDPOINT', 'LIVEKIT_URL', 'SMTP_URL']) {
 }
 
 // The simulator marks orders paid without money, so it never reaches the live site, demo or not.
-if ((env.PAYMENT_PROVIDER ?? 'mock') === 'mock') errors.push('PAYMENT_PROVIDER is mock (or missing): set PAYMENT_PROVIDER=transfer');
-if (env.ALLOW_MOCK_PAYMENTS === 'true') errors.push('ALLOW_MOCK_PAYMENTS must be false');
+if ((env.PAYMENT_PROVIDER ?? 'mock') === 'mock') live('PAYMENT_PROVIDER is mock (or missing): set PAYMENT_PROVIDER=transfer');
+if (env.ALLOW_MOCK_PAYMENTS === 'true') live('ALLOW_MOCK_PAYMENTS must be false');
 
 const mailOn = !!env.SMTP_URL && env.EMAIL_DRIVER !== 'dev';
-if (!mailOn && env.PUBLIC_DEMO !== 'true') errors.push('email is not set up: add SMTP_URL and EMAIL_FROM (and remove EMAIL_DRIVER=dev), or keep PUBLIC_DEMO=true as on Render');
+if (!mailOn && env.PUBLIC_DEMO !== 'true') live('email is not set up: add SMTP_URL and EMAIL_FROM (and remove EMAIL_DRIVER=dev), or keep PUBLIC_DEMO=true as on Render');
 else if (!mailOn) notes.push('no SMTP_URL: confirmation and password emails are not sent');
 
 if (env.STORAGE_DRIVER === 's3') {

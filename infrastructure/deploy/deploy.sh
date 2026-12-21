@@ -172,7 +172,7 @@ memory=$(awk '/^(MemAvailable|SwapFree):/ { kb += $2 } END { print int(kb / 1024
 
 say 'checking ENV_FILE'
 docker run --rm -v "$ROOT/incoming/env:/in/env:ro" -v "$HERE/check-env.mjs:/in/check-env.mjs:ro" -v "$ROOT/env:/out" \
-  node:24-bookworm-slim node /in/check-env.mjs /in/env /out || die 'fix the ENV_FILE secret and run the deploy again'
+  node:24-bookworm-slim node /in/check-env.mjs /in/env /out "$($LIVE || echo trial)" || die 'fix the ENV_FILE secret and run the deploy again'
 setting() { sed -n "s/^$1=//p" "$ROOT/env/settings"; }
 export POSTGRES_USER POSTGRES_DB DB_PASSWORD_PATH="$ROOT/env/db-password"
 POSTGRES_USER=$(setting POSTGRES_USER) POSTGRES_DB=$(setting POSTGRES_DB)

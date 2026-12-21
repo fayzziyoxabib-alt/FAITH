@@ -1,6 +1,7 @@
 # Added to compose.app.yml until the site has gone live on this server. The trial must not reach
 # out: it works on its own copy of the data, and leaves backups, webhooks and calls to the site
-# people are still using.
+# people are still using. Payments and mail are set here too, so a trial runs before ENV_FILE is
+# ready for visitors.
 
 services:
   api:
@@ -8,3 +9,7 @@ services:
       DATABASE_URL: ${TRIAL_DATABASE_URL:?}
       RUN_WORKER: 'false'
       MEDIA_PROVIDER: none
+      PAYMENT_PROVIDER: transfer
+      ALLOW_MOCK_PAYMENTS: 'false'
+      PUBLIC_DEMO: 'true'
+      EMAIL_DRIVER: dev
