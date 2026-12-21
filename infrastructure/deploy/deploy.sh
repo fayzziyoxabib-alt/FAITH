@@ -9,20 +9,23 @@
 # 2. Start the new release next to the old one (blue / green) and wait until it is healthy.
 # 3. Point nginx at it and check the site from outside the containers.
 # 4. Only then stop the old release. A failure at any step leaves the old release serving.
+#
+# nginx is the server's own and may serve other sites. FAITH adds one file to its settings,
+# zz-faith.conf, has nginx check the whole before every reload, and takes the file back if it objects.
 set -Eeuo pipefail
 
 DOMAIN=${1:?domain}
 SHA=${2:?commit}
 ROOT=${FAITH_ROOT:-/opt/faith}
 HERE="$ROOT/repo/infrastructure/deploy"
-SUBNET=172.30.77.0/24
+ACME=/var/www/faith-acme
 APP_UID=10001
-export DOMAIN TAG=${SHA:0:12}
+export DOMAIN TAG=${SHA:0:12} PATH=/usr/local/sbin:/usr/sbin:/sbin:$PATH
 
 say() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
-mkdir -p "$ROOT"/{env,nginx/conf.d,letsencrypt,acme}
+mkdir -p "$ROOT"/{env,nginx,letsencrypt}
 chmod 700 "$ROOT/env"
 exec 9>"$ROOT/deploy.lock"
 flock -n 9 || die 'another deploy is running on this server'
@@ -30,20 +33,18 @@ flock -n 9 || die 'another deploy is running on this server'
 CURRENT=$(cat "$ROOT/current" 2>/dev/null || true)
 if [ "$CURRENT" = blue ]; then COLOR=green; else COLOR=blue; fi
 
-address() { # address <api|web> <color>
+port() { # port <api|web> <color>
   case "$1-$2" in
-    api-blue) echo 172.30.77.11 ;; web-blue) echo 172.30.77.12 ;;
-    api-green) echo 172.30.77.21 ;; web-green) echo 172.30.77.22 ;;
+    api-blue) echo 18401 ;; web-blue) echo 18301 ;;
+    api-green) echo 18402 ;; web-green) echo 18302 ;;
   esac
 }
 
 app() { # app <color> <compose arguments>
   local color=$1; shift
-  COLOR=$color API_IP=$(address api "$color") WEB_IP=$(address web "$color") ENV_PATH="$ROOT/env/$color.env" \
+  COLOR=$color API_LOCAL_PORT=$(port api "$color") WEB_LOCAL_PORT=$(port web "$color") ENV_PATH="$ROOT/env/$color.env" \
     docker compose -p "faith-$color" -f "$HERE/compose.app.yml" "$@"
 }
-edge() { docker compose -p faith-edge --project-directory "$ROOT" -f "$HERE/compose.edge.yml" "$@"; }
-running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ]; }
 has_cert() { [ -s "$ROOT/letsencrypt/live/faith/fullchain.pem" ]; }
 
 STARTED=false SWITCHED=false DONE=false
@@ -51,9 +52,9 @@ on_exit() {
   local code=$?
   set +e
   if ! $DONE && $STARTED; then
-    if $SWITCHED && [ -d "$ROOT/nginx/previous" ]; then
-      say "going back to $CURRENT"
-      install_nginx "$ROOT/nginx/previous"
+    if $SWITCHED; then
+      say 'putting the nginx settings back as they were'
+      restore_nginx
       sleep 3
     fi
     say "removing the failed release ($COLOR)"
@@ -67,28 +68,50 @@ trap on_exit EXIT
 
 # --- nginx ---------------------------------------------------------------------------------------
 
-# Writes the settings for one color into nginx/staged and has nginx itself check them.
-stage_nginx() { # stage_nginx <color>
-  local dir="$ROOT/nginx/staged"
-  rm -rf "$dir" && mkdir -p "$dir"
-  cp "$ROOT/incoming/http.conf" "$dir/"
-  if has_cert; then
-    cp "$ROOT/incoming/https.conf" "$dir/"
-    cat > "$dir/upstream.conf" <<EOF
-upstream faith_api { server $(address api "$1"):4000; keepalive 32; }
-upstream faith_web { server $(address web "$1"):3000; keepalive 32; }
-EOF
-  fi
-  docker run --rm -v "$dir:/etc/nginx/conf.d:ro" -v "$ROOT/letsencrypt:/etc/letsencrypt:ro" nginx:1.28-alpine nginx -t \
-    || die 'nginx refuses its settings (the nginx part of deploy.yml); nothing was changed'
+# The folder of site files this nginx reads, whoever set it up (Debian, nginx.org, a hosting panel).
+# The one read last comes first, and the file is named zz-: a name no site claims goes to the site
+# nginx reads first, and that must stay the one it was.
+site_folder() {
+  local all dir pattern
+  all=$(nginx -T 2>/dev/null)
+  for pattern in 'sites-enabled/\*(\.conf)?' 'conf\.d/\*\.conf' 'vhost/nginx/\*\.conf'; do
+    dir=$(grep -oE "^[[:space:]]*include[[:space:]]+[^;#]*$pattern;" <<<"$all" | head -1 | sed -E 's/^[[:space:]]*include[[:space:]]+//; s#/[^/]*;$##') || true
+    if [ -n "$dir" ]; then
+      case "$dir" in /*) ;; *) dir="/etc/nginx/$dir" ;; esac
+      if [ -d "$dir" ]; then echo "$dir"; return 0; fi
+    fi
+  done
+  return 1
 }
-# Copies a folder of settings over the live one. nginx reloads without dropping a connection.
-install_nginx() { # install_nginx <folder>
-  local f
-  cp "$1"/*.conf "$ROOT/nginx/conf.d/"
-  for f in "$ROOT"/nginx/conf.d/*.conf; do [ -e "$1/${f##*/}" ] || rm -f "$f"; done
-  if running faith-nginx; then docker exec faith-nginx nginx -s reload; fi
-  edge up -d nginx
+# Puts FAITH's settings for one color in place. The other sites keep working whatever happens:
+# nginx checks everything together first, and is reloaded, never restarted.
+install_nginx() { # install_nginx <color>
+  local result
+  {
+    cat "$ROOT/incoming/http.conf"
+    if has_cert; then
+      printf '\nupstream faith_api { server 127.0.0.1:%s; keepalive 32; }\n' "$(port api "$1")"
+      printf 'upstream faith_web { server 127.0.0.1:%s; keepalive 32; }\n' "$(port web "$1")"
+      cat "$ROOT/incoming/https.conf"
+    fi
+  } > "$ROOT/nginx/next.conf"
+  # Older versions switch HTTP/2 on per port, for every site at once: there it stays as they have it.
+  if ! printf '1.25.1\n%s\n' "$NGINX_VERSION" | sort -CV; then sed -i '/^ *http2 on;$/d' "$ROOT/nginx/next.conf"; fi
+  if [ ! -s /proc/net/if_inet6 ]; then sed -i '/listen \[::\]/d' "$ROOT/nginx/next.conf"; fi
+  SWITCHED=true
+  cp "$ROOT/nginx/next.conf" "$SITE"
+  if ! result=$(nginx -t 2>&1); then
+    printf '%s\n' "$result" >&2
+    die 'nginx refuses the FAITH settings'
+  fi
+  if grep -q "conflicting server name \"\(www\.\)\?$DOMAIN\"" <<<"$result"; then
+    die "another site on this server already uses the name $DOMAIN: remove it from that site's server_name"
+  fi
+  nginx -s reload
+}
+restore_nginx() {
+  if [ -e "$ROOT/nginx/previous.conf" ]; then cp "$ROOT/nginx/previous.conf" "$SITE"; else rm -f "$SITE"; fi
+  if nginx -t 2>/dev/null; then nginx -s reload; fi
 }
 
 # --- 0. the server -------------------------------------------------------------------------------
@@ -100,18 +123,32 @@ fi
 docker compose version >/dev/null 2>&1 || die 'Docker Compose v2 is missing: install the docker-compose-plugin package'
 docker info >/dev/null 2>&1 || die 'Docker is installed but not running'
 
-if ! running faith-nginx; then
+if ! command -v nginx >/dev/null; then
   busy=$(ss -ltnpH '( sport = :80 or sport = :443 )' || true)
   if [ -n "$busy" ]; then
     printf '%s\n' "$busy" | grep -oE '"[^"]+"' | sort -u >&2 || true
-    die 'port 80 or 443 is taken by the program above; stop it first (for example: systemctl disable --now nginx)'
+    die 'port 80 or 443 is taken by the program above, which is not nginx'
   fi
+  say 'installing nginx'
+  apt-get update -qq && apt-get install -y -qq nginx
+  systemctl enable --now nginx
 fi
+nginx -t 2>/dev/null || die "the server's nginx settings already have a mistake (see: nginx -t). Nothing was changed"
+NGINX_VERSION=$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+SITE="$(site_folder)/zz-faith.conf" || die 'cannot tell where this nginx keeps its sites (no conf.d or sites-enabled)'
+mkdir -p "$ACME" /var/cache/faith-nginx
+chmod 755 "$ACME"
+rm -f "$ROOT/nginx/previous.conf"
+if [ -e "$SITE" ]; then cp "$SITE" "$ROOT/nginx/previous.conf"; fi
+
 if ! has_cert && ! getent ahostsv4 "$DOMAIN" >/dev/null; then
   die "$DOMAIN has no address in DNS yet: add an A record with this server's IP, then run the deploy again"
 fi
 free=$(df --output=avail -BG "$ROOT" | tail -1 | tr -dc 0-9)
 [ "$free" -ge 8 ] || die "only $free GB of disk left; a build needs 8 GB"
+# A build that runs out of memory could take the server's other sites down with it.
+memory=$(awk '/^(MemAvailable|SwapFree):/ { kb += $2 } END { print int(kb / 1024) }' /proc/meminfo)
+[ "$memory" -ge 3000 ] || die "only $memory MB of memory and swap are free; a build needs 3000 MB. Add swap or memory first"
 
 # --- 1. settings and image -----------------------------------------------------------------------
 
@@ -119,7 +156,7 @@ say 'checking ENV_FILE'
 docker run --rm -v "$ROOT/incoming/env:/in/env:ro" -v "$HERE/check-env.mjs:/in/check-env.mjs:ro" -v "$ROOT/env:/out" \
   node:24-bookworm-slim node /in/check-env.mjs /in/env /out || die 'fix the ENV_FILE secret and run the deploy again'
 setting() { sed -n "s/^$1=//p" "$ROOT/env/settings"; }
-export POSTGRES_USER POSTGRES_DB
+export POSTGRES_USER POSTGRES_DB DB_PASSWORD_PATH="$ROOT/env/db-password"
 POSTGRES_USER=$(setting POSTGRES_USER) POSTGRES_DB=$(setting POSTGRES_DB)
 # PostgreSQL reads its password as its own user; the folder itself is closed to everyone but root.
 chmod 444 "$ROOT/env/db-password"
@@ -132,12 +169,12 @@ docker build -f "$ROOT/repo/infrastructure/docker/Dockerfile" -t "faith:$TAG" --
 
 # --- 2. the new release, next to the old one -----------------------------------------------------
 
-docker network inspect faith >/dev/null 2>&1 || docker network create --subnet "$SUBNET" faith >/dev/null
+docker network inspect faith >/dev/null 2>&1 || docker network create faith >/dev/null
 docker volume create faith_storage >/dev/null
 docker volume create faith_pgdata >/dev/null
 if [ "$(setting DB_LOCAL)" = true ]; then
   say 'database'
-  edge --profile db up -d --wait db || die 'PostgreSQL did not start'
+  docker compose -p faith-db -f "$HERE/compose.db.yml" up -d --wait || die 'PostgreSQL did not start'
 fi
 
 say "starting $COLOR"
@@ -172,8 +209,8 @@ names=(-d "$DOMAIN")
 if getent ahostsv4 "www.$DOMAIN" >/dev/null; then names+=(-d "www.$DOMAIN"); fi
 if ! has_cert || { [ ${#names[@]} -gt 2 ] && ! openssl x509 -in "$ROOT/letsencrypt/live/faith/fullchain.pem" -noout -ext subjectAltName | grep -q "DNS:www.$DOMAIN"; }; then
   say 'certificate'
-  if ! has_cert; then stage_nginx "$COLOR"; install_nginx "$ROOT/nginx/staged"; sleep 2; fi
-  if ! docker run --rm -v "$ROOT/letsencrypt:/etc/letsencrypt" -v "$ROOT/acme:/var/www/certbot" certbot/certbot certonly \
+  if ! has_cert; then install_nginx "$COLOR"; sleep 2; fi
+  if ! docker run --rm -v "$ROOT/letsencrypt:/etc/letsencrypt" -v "$ACME:/var/www/certbot" certbot/certbot certonly \
     --webroot -w /var/www/certbot --cert-name faith "${names[@]}" --expand --non-interactive --agree-tos --register-unsafely-without-email; then
     has_cert || die "Let's Encrypt could not reach http://$DOMAIN on this server: check the A record and that ports 80 and 443 are open"
     echo 'the certificate was not extended to www; keeping the current one'
@@ -181,12 +218,7 @@ if ! has_cert || { [ ${#names[@]} -gt 2 ] && ! openssl x509 -in "$ROOT/letsencry
 fi
 
 say "switching nginx to $COLOR"
-rm -rf "$ROOT/nginx/previous"
-if [ -n "$CURRENT" ]; then cp -r "$ROOT/nginx/conf.d" "$ROOT/nginx/previous"; fi
-stage_nginx "$COLOR"
-SWITCHED=true
-install_nginx "$ROOT/nginx/staged"
-edge up -d certbot
+install_nginx "$COLOR"
 
 check() { curl -fsS -o /dev/null --max-time 20 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN$1"; }
 sleep 2
@@ -208,6 +240,10 @@ if [ -n "$CURRENT" ]; then
 fi
 # Keep this image and the one before it.
 docker image ls faith --format '{{.Tag}}' | awk 'NR > 2' | while read -r old; do docker image rm "faith:$old" >/dev/null 2>&1 || true; done
-docker builder prune -f --filter until=336h >/dev/null 2>&1 || true
+# Once a week: renew the certificate when it is due, and let nginx read it again.
+cat > /etc/cron.d/faith-certificate <<EOF
+PATH=$PATH
+17 4 * * 1 root docker run --rm -v $ROOT/letsencrypt:/etc/letsencrypt -v $ACME:/var/www/certbot certbot/certbot renew --webroot -w /var/www/certbot --quiet && nginx -t -q && nginx -s reload
+EOF
 
 say "https://$DOMAIN now runs $TAG ($COLOR)"

@@ -3,7 +3,8 @@ name: Deploy
 # Every push to main goes live on the server behind https://faithagency.uz, without downtime:
 # the server clones the commit, builds the image, starts the new containers next to the old ones,
 # waits until they are healthy, and only then moves nginx over. If anything fails, the old
-# containers simply keep serving. The server's part is infrastructure/deploy/deploy.sh.
+# containers simply keep serving. nginx is the server's own, shared with its other sites, which
+# the deploy never touches. The server's part is infrastructure/deploy/deploy.sh.
 #
 # Repository secrets (Settings > Secrets and variables > Actions), see docs/DEPLOY.md:
 #   SSH_HOST   the server's IP address
@@ -100,53 +101,52 @@ jobs:
         run: |
           mkdir -p out
           cat > out/http.conf <<'NGINX'
-          server_tokens off;
+          # FAITH. Written by its deploy (.github/workflows/deploy.yml); changes made here are overwritten.
+          # The server's other sites share this nginx, so nothing here is a default server and nothing is
+          # set outside FAITH's own server blocks; names shared by all sites start with faith_.
 
           # Port 80: the certificate check, everything else moves to HTTPS.
           server {
-            listen 80 default_server;
-            server_name _;
-            return 444;
-          }
-          server {
             listen 80;
+            listen [::]:80;
             server_name ${DOMAIN} www.${DOMAIN};
-            location /.well-known/acme-challenge/ { root /var/www/certbot; }
+            server_tokens off;
+            location /.well-known/acme-challenge/ { root /var/www/faith-acme; }
             location / { return 301 https://${DOMAIN}$request_uri; }
           }
           NGINX
 
           cat > out/https.conf <<'NGINX'
-          map $http_upgrade $connection_upgrade { default upgrade; '' ''; }
+
+          map $http_upgrade $faith_connection { default upgrade; '' ''; }
 
           # Next's own files never change once built. Kept here, those of the previous release still
           # load for people whose page was open while a new release went live.
-          proxy_cache_path /var/cache/nginx/static levels=1:2 keys_zone=next_static:10m max_size=1g inactive=30d use_temp_path=off;
+          proxy_cache_path /var/cache/faith-nginx levels=1:2 keys_zone=faith_static:10m max_size=1g inactive=30d use_temp_path=off;
 
-          ssl_certificate     /etc/letsencrypt/live/faith/fullchain.pem;
-          ssl_certificate_key /etc/letsencrypt/live/faith/privkey.pem;
-          ssl_protocols       TLSv1.2 TLSv1.3;
-          ssl_session_cache   shared:SSL:10m;
-          ssl_session_timeout 1d;
-          ssl_session_tickets off;
-
-          # A name that is not ours gets no answer.
-          server {
-            listen 443 ssl default_server;
-            server_name _;
-            ssl_reject_handshake on;
-          }
           server {
             listen 443 ssl;
+            listen [::]:443 ssl;
             http2 on;
             server_name www.${DOMAIN};
+            server_tokens off;
+            ssl_certificate     /opt/faith/letsencrypt/live/faith/fullchain.pem;
+            ssl_certificate_key /opt/faith/letsencrypt/live/faith/privkey.pem;
             return 301 https://${DOMAIN}$request_uri;
           }
 
           server {
             listen 443 ssl;
+            listen [::]:443 ssl;
             http2 on;
             server_name ${DOMAIN};
+            server_tokens off;
+
+            ssl_certificate     /opt/faith/letsencrypt/live/faith/fullchain.pem;
+            ssl_certificate_key /opt/faith/letsencrypt/live/faith/privkey.pem;
+            ssl_protocols       TLSv1.2 TLSv1.3;
+            ssl_session_cache   shared:faith_ssl:10m;
+            ssl_session_timeout 1d;
 
             # Lesson videos go up to 300 MB; the rest is room for the form around the file.
             client_max_body_size 310m;
@@ -165,7 +165,7 @@ jobs:
             proxy_set_header X-Forwarded-Host $host;
             proxy_set_header X-Forwarded-Proto https;
             proxy_set_header Upgrade $http_upgrade;
-            proxy_set_header Connection $connection_upgrade;
+            proxy_set_header Connection $faith_connection;
             proxy_buffer_size 16k;
             proxy_buffers 8 16k;
             # Videos stream through memory instead of being copied to disk first.
@@ -189,7 +189,7 @@ jobs:
               proxy_set_header Connection '';
               proxy_set_header Accept-Encoding '';
               proxy_max_temp_file_size 64m;
-              proxy_cache next_static;
+              proxy_cache faith_static;
               proxy_cache_key $uri;
               proxy_cache_valid 200 30d;
               proxy_cache_lock on;

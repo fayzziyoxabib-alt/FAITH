@@ -1,0 +1,34 @@
+# PostgreSQL on this server, used when DATABASE_URL points at the host `postgres`. It stays up from
+# one release to the next. Run by deploy.sh as the project faith-db.
+
+services:
+  db:
+    image: postgres:18
+    container_name: faith-db
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_PASSWORD_FILE: /run/db-password
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ${DB_PASSWORD_PATH:?}:/run/db-password:ro
+    # No published port: only the containers on this network reach the database.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+    networks:
+      faith:
+        aliases: [postgres]
+
+volumes:
+  pgdata: { name: faith_pgdata, external: true }
+
+networks:
+  faith: { name: faith, external: true }

@@ -2,7 +2,7 @@
 # over, as the projects faith-blue and faith-green: the new release starts next to the running one,
 # and nginx moves to it only when it is healthy.
 #
-# Addresses are fixed, so nginx never waits for DNS and finds everything again after a reboot.
+# The ports are open on 127.0.0.1 only: the server's own nginx reaches them, the internet does not.
 
 x-app: &app
   image: faith:${TAG:?}
@@ -31,6 +31,7 @@ services:
     volumes:
       - ${ENV_PATH:?}:/run/faith.env:ro
       - storage:/data/storage
+    ports: ['127.0.0.1:${API_LOCAL_PORT:?}:4000']
     stop_grace_period: 30s
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4000/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
@@ -42,7 +43,6 @@ services:
     networks:
       faith:
         aliases: ['api-${COLOR:?}']
-        ipv4_address: ${API_IP:?}
 
   web:
     <<: *app
@@ -52,15 +52,14 @@ services:
       NODE_ENV: production
       INTERNAL_API_URL: http://api-${COLOR:?}:4000
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+    ports: ['127.0.0.1:${WEB_LOCAL_PORT:?}:3000']
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 6
       start_period: 120s
-    networks:
-      faith:
-        ipv4_address: ${WEB_IP:?}
+    networks: [faith]
 
 volumes:
   storage: { name: faith_storage, external: true }
