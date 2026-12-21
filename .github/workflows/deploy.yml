@@ -6,6 +6,9 @@ name: Deploy
 # containers simply keep serving. nginx is the server's own, shared with its other sites, which
 # the deploy never touches. The server's part is infrastructure/deploy/deploy.sh.
 #
+# Until the first run with "go live" ticked, a deploy is a trial: everything runs on the server and
+# is checked there, on its own copy of the data, without the domain.
+#
 # Repository secrets (Settings > Secrets and variables > Actions), see docs/DEPLOY.md:
 #   SSH_HOST   the server's IP address
 #   SSH_USER   root, or a user with passwordless sudo
@@ -21,6 +24,11 @@ on:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      go_live:
+        description: "First opening of the site: the domain leads to the server, the newest backup is made, Render is stopped"
+        type: boolean
+        default: false
 
 # One deploy at a time; a running one is never cut short, and only the newest waiting one follows.
 concurrency:
@@ -239,10 +247,17 @@ jobs:
         run: printf '%s\n' "$GH_TOKEN" | ssh server "$SUDO bash /opt/faith/incoming/clone.sh '$GITHUB_REPOSITORY' '$GITHUB_SHA'"
 
       - name: Build, check and switch over
-        run: ssh server "$SUDO bash /opt/faith/repo/infrastructure/deploy/deploy.sh '$DOMAIN' '$GITHUB_SHA'"
+        env:
+          MODE: ${{ inputs.go_live && 'go-live' || '' }}
+        run: ssh server "$SUDO bash /opt/faith/repo/infrastructure/deploy/deploy.sh '$DOMAIN' '$GITHUB_SHA' $MODE"
 
       - name: Open the site from outside
-        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors --max-time 30 -o /dev/null -w 'https://%{url.host} answers %{http_code} in %{time_total}s\n' "https://$DOMAIN/"
+        run: |
+          if ! ssh server "$SUDO test -e /opt/faith/live"; then
+            echo "::notice::FAITH runs on the server, not yet open to visitors: run Deploy with go live ticked once $DOMAIN leads there."
+            exit 0
+          fi
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors --max-time 30 -o /dev/null -w 'https://%{url.host} answers %{http_code} in %{time_total}s\n' "https://$DOMAIN/"
 
       - name: Forget the key
         if: always()
