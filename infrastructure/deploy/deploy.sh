@@ -159,7 +159,7 @@ points_here() {
   done
   return 1
 }
-if $LIVE && ! has_cert && ! points_here "$DOMAIN"; then
+if $LIVE && [ ! -e "$ROOT/live" ] && ! points_here "$DOMAIN"; then
   die "$DOMAIN does not lead to this server yet: its A record must hold this server's IP. Run the deploy without go-live until it does"
 fi
 free=$(df --output=avail -BG "$ROOT" | tail -1 | tr -dc 0-9)
