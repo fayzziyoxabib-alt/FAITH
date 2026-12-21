@@ -54,7 +54,7 @@ export default async function PricingPage() {
         <Card className="flex flex-col p-6">
           <h2 className="font-display text-xl font-semibold">{t('app.plans.free')}</h2>
           <p className="mt-1 text-sm text-muted">{t('pricing.freeBody')}</p>
-          <p className="mt-5 font-display text-4xl font-semibold">{money('0', 'USD', locale)}</p>
+          <p className="mt-5 font-display text-4xl font-semibold">{money('0', pro?.currency ?? 'UZS', locale)}</p>
           <ul className="mt-5 mb-6 space-y-2 text-sm">
             {(['watch', 'buy', 'learn'] as const).map((k) => <li key={k} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{t(`pricing.free.${k}`)}</li>)}
           </ul>
@@ -64,7 +64,7 @@ export default async function PricingPage() {
           <h2 className="font-display text-xl font-semibold">{t('app.plans.pro')}</h2>
           <p className="mt-1 text-sm text-muted">{t('pricing.proBody')}</p>
           {monthly ? (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3">
               <PriceBlock
                 testId="price-monthly" title={t('pricing.monthly')} per={t('pricing.perMonth')} currency={pro!.currency}
                 badge={intro ? t('pricing.newUser') : undefined} was={intro ? m(monthly) : undefined} price={m(intro ?? monthly)} minor={String(intro ?? monthly)}
