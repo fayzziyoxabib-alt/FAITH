@@ -13,10 +13,12 @@ import { Link } from '@/i18n/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
+import { courseFacts } from '@/lib/structured';
+import { JsonLd } from '@/components/seo/json-ld';
 
 type Lesson = { id: string; title: string; durationSec: number | null; isPreview: boolean; completed: boolean; locked: boolean; body: string | null; hasVideo: boolean; drm?: boolean; hasQuiz?: boolean };
 type Course = {
-  slug: string; title: string; summary: string; level: string; access: boolean; enrolled: boolean; completedAt: string | null;
+  slug: string; title: string; summary: string; language?: string; level: string; access: boolean; enrolled: boolean; completedAt: string | null;
   /** How the viewer got in: their own purchase, enrollment, membership of the organization, or teaching it. */
   accessBy?: string | null; membersFree?: boolean;
   org?: { name: string; slug: string; logoKey: string | null } | null;
@@ -42,6 +44,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const done = lessons.filter((l) => l.completed).length;
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <JsonLd data={courseFacts(locale, t('courses.title'), c)} />
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('courses.title'), href: '/courses' }, { label: c.title }]} />
       <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
         {c.creator.profile?.displayName}

@@ -11,7 +11,7 @@ type Row = VideoCard & { owner: { profile: { displayName: string; username: stri
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/videos', t('campus.videosTitle'), t('campus.videosBody'));
+  return pageMetadata('/videos', t('seo.videos.title'), t('seo.videos.description'));
 }
 
 /** Public videos from people and organizations on FAITH: lectures, lessons, talks. */

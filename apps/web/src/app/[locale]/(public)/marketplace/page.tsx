@@ -12,7 +12,7 @@ const SORTS = ['relevance', 'newest', 'price_asc', 'price_desc', 'rating', 'popu
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/marketplace', t('market.title'), t('market.body'));
+  return pageMetadata('/marketplace', t('seo.marketplace.title'), t('seo.marketplace.description'));
 }
 
 export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Search> }) {

@@ -3372,5 +3372,47 @@
     "wallTitle": "Buni FAITH ilovasida oching",
     "wallBody": "Video, chat va jonli efirlar faqat ilovada ishlaydi: u kontentni skrinshot va ekran yozishdan himoya qiladi.",
     "wallOpen": "Ilovada ochish"
+  },
+  "seo": {
+    "home": {
+      "title": "FAITH: onlayn kurslar, freelance, ish va raqamli mahsulotlar",
+      "description": "Oʻzbekistondagi yagona akkauntli platforma: onlayn kurslar, frilanserlar va xizmatlar, vakansiyalar, raqamli mahsulotlar savdosi hamda hamjamiyatlar."
+    },
+    "courses": {
+      "title": "Onlayn kurslar: oʻzbek tilida oʻrganing",
+      "description": "Mutaxassislar va oʻquv markazlaridan onlayn kurslar: video darslar, testlar va oʻz tezligingizda oʻqish. Bepul kurslar ham bor."
+    },
+    "marketplace": {
+      "title": "Raqamli mahsulotlar: shablon, kod, dizayn va kurslar",
+      "description": "Tayyor sayt shablonlari, dizayn fayllari, dastur kodlari va kurslarni ijodkorlarning oʻzidan xarid qiling yoki oʻz mahsulotingizni soting."
+    },
+    "jobs": {
+      "title": "Ish va vakansiyalar: Oʻzbekiston va masofaviy ish",
+      "description": "Tashkilotlarning ochiq vakansiyalari: ofis, gibrid va masofaviy ish. Portfoliongiz bilan toʻgʻridan-toʻgʻri ariza yuboring."
+    },
+    "services": {
+      "title": "Freelance xizmatlar: dizayn, sayt va marketing",
+      "description": "Mustaqil mutaxassislarni aniq narx va muddat bilan yollang: dizayn, sayt yaratish, marketing, matn va boshqa xizmatlar."
+    },
+    "orgs": {
+      "title": "Universitetlar va oʻquv markazlari",
+      "description": "Hujjatlari FAITH tomonidan tekshirilgan universitetlar, oʻquv markazlari va kompaniyalar: kurslari, yangiliklari va tadbirlari."
+    },
+    "communities": {
+      "title": "Hamjamiyatlar: soha odamlari bilan muloqot",
+      "description": "Dizaynerlar, dasturchilar, tadbirkorlar va talabalar hamjamiyatlari: jonli chat, postlar va video uchrashuvlar."
+    },
+    "videos": {
+      "title": "Videolar: darslar va maslahatlar",
+      "description": "Ijodkorlar, ustozlar va tashkilotlarning videolari: darslar, maslahatlar va loyihalar."
+    },
+    "pricing": {
+      "title": "Narxlar: bepul boshlang",
+      "description": "FAITHʼda roʻyxatdan oʻtish bepul. Sotuvchilar faqat savdo boʻlganda {rate} komissiya toʻlaydi. Pro tarifi imkoniyatlari bilan tanishing."
+    },
+    "download": {
+      "title": "FAITH ilovasini yuklab olish: Windows va Android",
+      "description": "FAITH ilovasini kompyuter yoki telefoningizga oʻrnating: kurslar, chat va videolar bitta akkauntda."
+    }
   }
 }

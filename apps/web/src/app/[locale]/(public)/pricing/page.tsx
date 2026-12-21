@@ -12,7 +12,7 @@ type Plan = { key: string; monthlyMinor: string | null; yearlyMinor: string | nu
 
 export async function generateMetadata() {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
-  return pageMetadata('/pricing', t('pricing.title'), t('pricing.body', { rate: percent(DEFAULT_COMMISSION_BPS, locale) }));
+  return pageMetadata('/pricing', t('seo.pricing.title'), t('seo.pricing.description', { rate: percent(DEFAULT_COMMISSION_BPS, locale) }));
 }
 
 export default async function PricingPage() {

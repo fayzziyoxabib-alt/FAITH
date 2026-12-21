@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/meta';
 import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { IntlScope } from '@/components/auth/scope';
 import { OrgLogo, VideoTile } from '@/components/campus/cards';
@@ -34,7 +35,7 @@ async function load(id: string): Promise<Full | 'members' | null> {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const v = await load(id).catch(() => null);
-  return typeof v === 'object' && v ? { title: v.title, description: v.description.slice(0, 160) } : {};
+  return typeof v === 'object' && v ? pageMetadata(`/videos/${id}`, v.title, v.description) : {};
 }
 
 /** Watching a video. Members-only videos open for the organization's own people. */

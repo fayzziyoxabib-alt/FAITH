@@ -9,6 +9,8 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getMe, tryPublicApi } from '@/lib/api';
 import { money, number, percent } from '@/lib/format';
 import { pageMetadata } from '@/lib/meta';
+import { siteFacts } from '@/lib/structured';
+import { JsonLd } from '@/components/seo/json-ld';
 import type { Campaign, Job, Paged, ProductCard } from '@/lib/types';
 import { DEFAULT_COMMISSION_BPS, PERSONAS } from '@faith/config';
 import { commissionFor } from '@faith/money';
@@ -29,7 +31,7 @@ const words = (tagline: string) => tagline.split(/(?<=[.。．!！])\s*/u).map((
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
-  const meta = await pageMetadata('', `FAITH: ${t('brand.philosophy')}`, t('brand.vision'));
+  const meta = await pageMetadata('', t('seo.home.title'), t('seo.home.description'));
   return { ...meta, title: { absolute: meta.title as string } };
 }
 
@@ -55,6 +57,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={siteFacts(t('seo.home.description'))} />
       <AmbientBackground />
       <PrimaryNavigation overlay />
       <main id="main">

@@ -12,7 +12,7 @@ const TYPES = ['', 'UNIVERSITY', 'LEARNING_CENTER', 'BUSINESS', 'BRAND', 'AGENCY
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/orgs', t('campus.directoryTitle'), t('campus.directoryBody'));
+  return pageMetadata('/orgs', t('seo.orgs.title'), t('seo.orgs.description'));
 }
 
 /** Organizations FAITH has verified: universities, learning centres and companies. */

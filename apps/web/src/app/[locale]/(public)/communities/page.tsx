@@ -8,7 +8,7 @@ type Row = { slug: string; name: string; description: string; visibility: string
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/communities', t('communities.title'), t('communities.body'));
+  return pageMetadata('/communities', t('seo.communities.title'), t('seo.communities.description'));
 }
 
 export default async function CommunitiesPage() {

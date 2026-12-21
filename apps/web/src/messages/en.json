@@ -3372,5 +3372,47 @@
     "wallTitle": "Open this in the FAITH app",
     "wallBody": "Video, chat and broadcasts run only in the app, which protects them from screenshots and screen recording.",
     "wallOpen": "Open in the app"
+  },
+  "seo": {
+    "home": {
+      "title": "FAITH: online courses, freelance, jobs and digital products",
+      "description": "One account for work and learning in Uzbekistan: online courses, freelancers and services, jobs, digital products and communities."
+    },
+    "courses": {
+      "title": "Online courses from working professionals",
+      "description": "Online courses from professionals and training centres: video lessons, tests and study at your own pace. Some courses are free."
+    },
+    "marketplace": {
+      "title": "Digital products: templates, code, design and courses",
+      "description": "Website templates, design files, source code and courses straight from their makers. Buy them, or sell your own."
+    },
+    "jobs": {
+      "title": "Jobs in Uzbekistan and remote work",
+      "description": "Open jobs from organizations: office, hybrid and remote. Apply directly with your portfolio."
+    },
+    "services": {
+      "title": "Freelance services: design, websites and marketing",
+      "description": "Hire independent specialists with a clear price and deadline: design, websites, marketing, writing and more."
+    },
+    "orgs": {
+      "title": "Universities and training centres",
+      "description": "Universities, training centres and companies whose documents FAITH has checked: their courses, news and events."
+    },
+    "communities": {
+      "title": "Communities for people in your field",
+      "description": "Communities of designers, developers, founders and students: live chat, posts and video meetings."
+    },
+    "videos": {
+      "title": "Videos: lessons and advice",
+      "description": "Videos from creators, teachers and organizations: lessons, advice and projects."
+    },
+    "pricing": {
+      "title": "Pricing: start for free",
+      "description": "Signing up to FAITH is free. Sellers pay a {rate} commission only when they sell. See what the Pro plan adds."
+    },
+    "download": {
+      "title": "Download the FAITH app for Windows and Android",
+      "description": "Install FAITH on your computer or phone: courses, chat and videos in one account."
+    }
   }
 }

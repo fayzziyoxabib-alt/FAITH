@@ -11,7 +11,7 @@ type Row = { slug: string; title: string; summary: string; level: string; creato
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/courses', t('courses.title'), t('courses.body'));
+  return pageMetadata('/courses', t('seo.courses.title'), t('seo.courses.description'));
 }
 
 export default async function CoursesPage() {

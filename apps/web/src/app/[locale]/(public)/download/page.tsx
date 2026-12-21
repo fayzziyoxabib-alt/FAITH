@@ -8,7 +8,7 @@ import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/download', t('download.title'), t('download.body'));
+  return pageMetadata('/download', t('seo.download.title'), t('seo.download.description'));
 }
 
 export default async function DownloadPage() {

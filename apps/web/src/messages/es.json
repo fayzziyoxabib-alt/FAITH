@@ -3372,5 +3372,47 @@
     "wallTitle": "Ábrelo en la app de FAITH",
     "wallBody": "El vídeo, el chat y los directos solo funcionan en la app, que los protege de capturas y grabaciones.",
     "wallOpen": "Abrir en la app"
+  },
+  "seo": {
+    "home": {
+      "title": "FAITH: cursos en línea, freelance, empleo y productos digitales",
+      "description": "Una sola cuenta para trabajar y aprender en Uzbekistán: cursos en línea, freelancers y servicios, empleo, productos digitales y comunidades."
+    },
+    "courses": {
+      "title": "Cursos en línea de profesionales",
+      "description": "Cursos en línea de profesionales y centros de formación: clases en vídeo, pruebas y estudio a tu ritmo. También hay cursos gratis."
+    },
+    "marketplace": {
+      "title": "Productos digitales: plantillas, código, diseño y cursos",
+      "description": "Plantillas web, archivos de diseño, código fuente y cursos directamente de sus creadores. Cómpralos o vende los tuyos."
+    },
+    "jobs": {
+      "title": "Empleo en Uzbekistán y trabajo remoto",
+      "description": "Ofertas abiertas de organizaciones: oficina, híbrido y remoto. Postúlate directamente con tu portafolio."
+    },
+    "services": {
+      "title": "Servicios freelance: diseño, webs y marketing",
+      "description": "Contrata a especialistas independientes con precio y plazo claros: diseño, webs, marketing, textos y más."
+    },
+    "orgs": {
+      "title": "Universidades y centros de formación",
+      "description": "Universidades, centros de formación y empresas cuyos documentos ha revisado FAITH: sus cursos, noticias y eventos."
+    },
+    "communities": {
+      "title": "Comunidades de gente de tu sector",
+      "description": "Comunidades de diseñadores, desarrolladores, emprendedores y estudiantes: chat en vivo, publicaciones y videollamadas."
+    },
+    "videos": {
+      "title": "Vídeos: clases y consejos",
+      "description": "Vídeos de creadores, profesores y organizaciones: clases, consejos y proyectos."
+    },
+    "pricing": {
+      "title": "Precios: empieza gratis",
+      "description": "Registrarse en FAITH es gratis. Los vendedores pagan una comisión del {rate} solo cuando venden. Mira qué añade el plan Pro."
+    },
+    "download": {
+      "title": "Descarga la app de FAITH para Windows y Android",
+      "description": "Instala FAITH en tu ordenador o teléfono: cursos, chat y vídeos en una sola cuenta."
+    }
   }
 }

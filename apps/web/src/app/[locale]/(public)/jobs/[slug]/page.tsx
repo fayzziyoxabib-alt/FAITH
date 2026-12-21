@@ -7,6 +7,8 @@ import type { Job } from '@/lib/types';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
+import { jobFacts } from '@/lib/structured';
+import { JsonLd } from '@/components/seo/json-ld';
 
 type Detail = Job & { description: string; application: { status: string } | null; saved: boolean; languages: string[]; org: Job['org'] & { about: string | null; website: string | null } };
 
@@ -24,6 +26,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   const statusLabel = (s: string) => (t.has(`status.${s}`) ? t(`status.${s}`) : s);
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <JsonLd data={jobFacts(locale, t('jobs.title'), j)} />
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('jobs.title'), href: '/jobs' }, { label: j.title }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div className="min-w-0">

@@ -10,7 +10,7 @@ type Search = { q?: string; workplace?: string; employmentType?: string; experie
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/jobs', t('jobs.title'), t('jobs.body'));
+  return pageMetadata('/jobs', t('seo.jobs.title'), t('seo.jobs.description'));
 }
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Search> }) {

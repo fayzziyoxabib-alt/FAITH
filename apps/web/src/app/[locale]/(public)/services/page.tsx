@@ -10,7 +10,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
   const t = await getTranslations();
-  return pageMetadata('/services', t('services.title'), t('services.body'));
+  return pageMetadata('/services', t('seo.services.title'), t('seo.services.description'));
 }
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

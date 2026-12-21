@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { api, getMe } from '@/lib/api';
 import type { OrgBrandRow } from '@/lib/campus';
 import { ApiError } from '@/lib/errors';
+import { pageMetadata } from '@/lib/meta';
 import { date, fileUrl } from '@/lib/format';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -33,7 +34,7 @@ async function load(slug: string): Promise<Post | 'members' | null> {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await load(slug).catch(() => null);
-  return typeof p === 'object' && p ? { title: p.title, description: p.body.slice(0, 160) } : {};
+  return typeof p === 'object' && p ? pageMetadata(`/news/${p.slug}`, p.title, p.body) : {};
 }
 
 /** One news item, event or competition: details, the application form, and the results. */

@@ -3372,5 +3372,47 @@
     "wallTitle": "Bunu FAITH uygulamasında açın",
     "wallBody": "Video, sohbet ve canlı yayınlar yalnızca uygulamada çalışır; uygulama içeriği ekran görüntüsü ve kaydından korur.",
     "wallOpen": "Uygulamada aç"
+  },
+  "seo": {
+    "home": {
+      "title": "FAITH: online kurslar, freelance, iş ve dijital ürünler",
+      "description": "Özbekistan’da tek hesapla çalışma ve öğrenme: online kurslar, freelancerlar ve hizmetler, iş ilanları, dijital ürünler ve topluluklar."
+    },
+    "courses": {
+      "title": "Uzmanlardan online kurslar",
+      "description": "Uzmanlardan ve eğitim merkezlerinden online kurslar: video dersler, testler ve kendi hızınızda öğrenme. Ücretsiz kurslar da var."
+    },
+    "marketplace": {
+      "title": "Dijital ürünler: şablon, kod, tasarım ve kurslar",
+      "description": "Web sitesi şablonları, tasarım dosyaları, kaynak kod ve kurslar doğrudan üreticisinden. Satın alın veya kendinizinkini satın."
+    },
+    "jobs": {
+      "title": "İş ilanları: Özbekistan ve uzaktan çalışma",
+      "description": "Kuruluşların açık iş ilanları: ofis, hibrit ve uzaktan. Portfolyonuzla doğrudan başvurun."
+    },
+    "services": {
+      "title": "Freelance hizmetler: tasarım, web sitesi ve pazarlama",
+      "description": "Bağımsız uzmanları net fiyat ve süreyle tutun: tasarım, web sitesi, pazarlama, metin ve daha fazlası."
+    },
+    "orgs": {
+      "title": "Üniversiteler ve eğitim merkezleri",
+      "description": "Belgeleri FAITH tarafından kontrol edilmiş üniversiteler, eğitim merkezleri ve şirketler: kursları, haberleri ve etkinlikleri."
+    },
+    "communities": {
+      "title": "Topluluklar: alanınızdaki insanlarla buluşun",
+      "description": "Tasarımcı, geliştirici, girişimci ve öğrenci toplulukları: canlı sohbet, gönderiler ve görüntülü toplantılar."
+    },
+    "videos": {
+      "title": "Videolar: dersler ve öneriler",
+      "description": "Üreticilerin, öğretmenlerin ve kuruluşların videoları: dersler, öneriler ve projeler."
+    },
+    "pricing": {
+      "title": "Fiyatlar: ücretsiz başlayın",
+      "description": "FAITH’e kayıt ücretsizdir. Satıcılar yalnızca satış olduğunda {rate} komisyon öder. Pro planının sunduklarına bakın."
+    },
+    "download": {
+      "title": "FAITH uygulamasını indirin: Windows ve Android",
+      "description": "FAITH’i bilgisayarınıza veya telefonunuza kurun: kurslar, sohbet ve videolar tek hesapta."
+    }
   }
 }

@@ -14,6 +14,8 @@ import { BadgeCheck, Star } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
+import { productFacts } from '@/lib/structured';
+import { JsonLd } from '@/components/seo/json-ld';
 
 async function load(slug: string, signedIn: boolean) {
   try {
@@ -39,6 +41,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const gallery = [...new Set([p.coverKey, ...p.assets.filter((a) => a.kind === 'IMAGE' && a.storageKey?.startsWith('public/')).map((a) => a.storageKey!)].filter((k): k is string => !!k))];
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-8 sm:px-6 lg:px-8">
+      <JsonLd data={productFacts(locale, t('market.title'), p)} />
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('market.title'), href: '/marketplace' }, { label: p.title }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="min-w-0">
