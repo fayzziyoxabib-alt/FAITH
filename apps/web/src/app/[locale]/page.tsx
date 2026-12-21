@@ -44,11 +44,12 @@ export default async function HomePage() {
   ]);
   const sale = 10_000n;
   const fee = commissionFor(sale, DEFAULT_COMMISSION_BPS);
+  // A zero says nothing to a visitor, so each number appears with its first product, campaign or job.
   const stats = [
     { value: products?.total, label: t('home.statProducts') },
     { value: campaigns?.total, label: t('home.statCampaigns') },
     { value: jobs?.total, label: t('home.statJobs') },
-  ].filter((s) => s.value !== undefined);
+  ].filter((s) => !!s.value);
   const [lead, lit] = splitPhrase(t('brand.philosophy'));
   const band = words(t('brand.tagline'));
 
@@ -72,7 +73,7 @@ export default async function HomePage() {
                 <LinkButton href="/explore" size="lg" variant="secondary">{t('home.ctaExplore')}</LinkButton>
               </div>
               {stats.length > 0 && (
-                <dl className="animate-rise mt-14 grid w-full max-w-2xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10" style={{ '--rise-delay': '600ms' } as React.CSSProperties}>
+                <dl className="animate-rise mt-14 grid w-full gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10" style={{ '--rise-delay': '600ms', gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))`, maxWidth: `${stats.length * 14}rem` } as React.CSSProperties}>
                   {stats.map((s) => (
                     <div key={s.label} className="bg-black/70 px-4 py-3.5 backdrop-blur-md sm:px-5">
                       <dt className="font-mono text-[0.68rem] tracking-wide text-white/45 uppercase [:lang(ar)_&]:normal-case [:lang(zh)_&]:normal-case">{s.label}</dt>
