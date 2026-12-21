@@ -115,12 +115,16 @@ jobs:
           if sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 3333333333333333; then echo 'it should have failed'; exit 1; fi
           [ "$(cat /opt/faith/current)" = green ]
           curl -fsS https://$DOMAIN/api/v1/health | head -c 30
-      - name: Dropped requests, and a newer nginx
+      - name: Dropped requests, and older versions of nginx
         run: |
           sudo pkill -f watch.sh || true
           for f in other faith home; do echo "$f: $(wc -l < /tmp/$f-failures.n) requests, $(wc -l < /tmp/$f-failures) failed"; sort /tmp/$f-failures | uniq -c; done
-          sudo mkdir -p /tmp/new && sudo cp /etc/nginx/sites-enabled/zz-faith.conf /tmp/new/ && sudo sed -i 's/^  server_name/  http2 on;\n  server_name/' /tmp/new/zz-faith.conf
-          sudo docker run --rm -v /tmp/new:/etc/nginx/conf.d:ro -v /opt/faith/letsencrypt:/opt/faith/letsencrypt:ro nginx:1.28 sh -c 'mkdir -p /var/cache/faith-nginx && nginx -t'
+          grep -c 'http2 on;' /etc/nginx/sites-enabled/zz-faith.conf
+          # Ubuntu 22.04 and 24.04 carry these older versions; deploy.sh leaves http2 out for them.
+          sudo mkdir -p /tmp/old && sudo cp /etc/nginx/sites-enabled/zz-faith.conf /tmp/old/ && sudo sed -i '/^ *http2 on;$/d' /tmp/old/zz-faith.conf
+          for v in 1.18 1.24; do
+            sudo docker run --rm -v /tmp/old:/etc/nginx/conf.d:ro -v /opt/faith/letsencrypt:/opt/faith/letsencrypt:ro nginx:$v sh -c 'nginx -v && mkdir -p /var/cache/faith-nginx && nginx -t'
+          done
           [ ! -s /tmp/other-failures ] && [ ! -s /tmp/faith-failures ] && [ ! -s /tmp/home-failures ]
       - name: Logs
         if: failure()
