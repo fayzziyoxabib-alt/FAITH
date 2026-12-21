@@ -97,7 +97,7 @@ jobs:
           time sudo bash /opt/faith/repo/infrastructure/deploy/deploy.sh "$DOMAIN" 1111111111111111 go-live
           sudo docker ps -a --format '{{.Names}}' | sort | tee /tmp/names; ! grep -q trial /tmp/names
           ! sudo docker volume ls -q | grep trial
-          sudo docker exec "faith-$(cat /opt/faith/current)-api-1" node -e 'const e=process.env;if(e.RUN_WORKER!=="true"||new URL(e.DATABASE_URL).hostname!=="postgres")process.exit(1)'
+          sudo docker exec "faith-$(cat /opt/faith/current)-api-1" node --env-file=/run/faith.env -e 'const e=process.env;if(e.RUN_WORKER!=="true"||new URL(e.DATABASE_URL).hostname!=="postgres")process.exit(1)'
       - name: The site, as browsers and apps use it
         run: |
           code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
