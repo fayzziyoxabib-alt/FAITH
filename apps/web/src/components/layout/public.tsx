@@ -90,7 +90,10 @@ export async function Footer() {
         <FaithWordmark height={161} className="h-auto w-[min(90vw,60rem)]" />
       </div>
       <div className="relative">
-        <p className="mx-auto max-w-[92rem] px-4 py-5 font-mono text-[0.7rem] tracking-wide text-subtle sm:px-6 lg:px-8">{t('brand.tagline')}</p>
+        <div className="mx-auto flex max-w-[92rem] flex-wrap justify-between gap-x-8 gap-y-1 px-4 py-5 font-mono text-[0.7rem] tracking-wide text-subtle sm:px-6 lg:px-8">
+          <p>{t('brand.tagline')}</p>
+          <p>© {new Date().getFullYear()} FAITH Agency Group</p>
+        </div>
       </div>
     </footer>
   );

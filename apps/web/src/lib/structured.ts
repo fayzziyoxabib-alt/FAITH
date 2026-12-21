@@ -16,10 +16,13 @@ export const factsText = (data: Fact) => JSON.stringify({ '@context': 'https://s
 const address = (locale: string, path: string) => `${SITE}${locale === routing.defaultLocale ? '' : `/${locale}`}${path}`;
 const faith = { '@id': `${SITE}/#organization` };
 
+/** What people call FAITH when they look for it: the words of the logo, and the address. */
+const NAMES = ['FAITH Agency', 'FAITH Agency Group', 'faithagency.uz'];
+
 export const siteFacts = (description: string): Fact => ({
   '@graph': [
-    { '@type': 'Organization', ...faith, name: 'FAITH', url: SITE, logo: `${SITE}/icons/icon-512.png`, description },
-    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'FAITH', url: SITE, publisher: faith, inLanguage: [...routing.locales] },
+    { '@type': 'Organization', ...faith, name: 'FAITH', alternateName: NAMES, url: SITE, logo: `${SITE}/icons/icon-512.png`, description },
+    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'FAITH', alternateName: NAMES, url: SITE, publisher: faith, inLanguage: [...routing.locales] },
   ],
 });
 
