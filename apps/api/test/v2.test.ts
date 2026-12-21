@@ -203,10 +203,12 @@ describe('v2', () => {
       return p.agent.post('/v1/videos').send({ uploadId: id, title: 'Trading basics', ...extra });
     };
 
-    // Selling needs a role that sells; posting a free video does not.
-    const refused = await post(free, { priceMinor: '1000' });
-    expect([refused.status, refused.body.error.code]).toEqual([403, 'PLAN_UPGRADE_REQUIRED']);
-    const open = (await post(free, {})).body as { id: string };
+    // Without Pro nobody publishes, paid or free.
+    for (const extra of [{ priceMinor: '1000' }, {}]) {
+      const refused = await post(free, extra);
+      expect([refused.status, refused.body.error.code]).toEqual([403, 'PLAN_UPGRADE_REQUIRED']);
+    }
+    const open = (await post(author, {})).body as { id: string };
     await t.http.get(`/v1/videos/${open.id}/stream`).set(PLAYER).expect(206);
 
     const paid = (await post(author, { priceMinor: '2500000', currency: 'UZS' })).body as { id: string };
@@ -230,6 +232,61 @@ describe('v2', () => {
     expect((await free.agent.get(`/v1/videos/${paid.id}`)).body.product.priceFromMinor).toBe('3000000');
     await author.agent.patch(`/v1/videos/${paid.id}`).send({ priceMinor: null }).expect(200);
     await free.agent.get(`/v1/videos/${paid.id}/stream`).set(PLAYER).expect(206);
+  });
+
+  it('opens the tools with Pro and closes them again the moment it ends', async () => {
+    const p = await t.signUp(['sell']);
+    const file = await upload(p, 'video', fixtures.mp4, 'c.mp4');
+    const video = (await p.agent.post('/v1/videos').send({ uploadId: file.id, title: t.unique('Month of work') }).expect(201)).body as { id: string };
+    await p.agent.post('/v1/seller/stores').send({ name: t.unique('Shop'), currency: 'UZS' }).expect(201);
+
+    await t.db.subscription.updateMany({ where: { userId: p.id }, data: { currentPeriodEnd: new Date(Date.now() - 1000) } });
+    expect((await p.agent.get('/v1/me').expect(200)).body).toMatchObject({ pro: false, permissions: ['marketplace.buy'] });
+    const again = await upload(p, 'video', fixtures.mp4, 'd.mp4');
+    await p.agent.post('/v1/videos').send({ uploadId: again.id, title: 'Too late' }).expect(403);
+    await p.agent.post('/v1/seller/stores').send({ name: 'Second', currency: 'UZS' }).expect(403);
+    await p.agent.post('/v1/ads').send({ placement: 'MARKETPLACE_TOP', title: 'Promo', currency: 'USD', budgetMinor: '5000' }).expect(403);
+    await p.agent.post('/v1/affiliates').send({ productId: 'any' }).expect(403);
+    // A viewer again: they watch and comment, and what they published is still there.
+    await p.agent.get(`/v1/videos/${video.id}/stream`).set(PLAYER).expect(206);
+    await p.agent.post(`/v1/videos/${video.id}/comments`).send({ body: 'Salom' }).expect(201);
+
+    await t.givePro(p.id);
+    await p.agent.post('/v1/videos').send({ uploadId: again.id, title: 'Back to work' }).expect(201);
+  });
+
+  it('finds a public video in the search, and lets a viewer write to its owner', async () => {
+    const channel = t.unique('Kanal');
+    const owner = await t.signUp(['create'], { displayName: channel });
+    const viewer = await t.signUp();
+    const other = await t.signUp();
+    const title = t.unique('Algebra darsi');
+    const post = async (extra: object) => {
+      const { id } = await upload(owner, 'video', fixtures.mp4, 'e.mp4');
+      return (await owner.agent.post('/v1/videos').send({ uploadId: id, title, ...extra }).expect(201)).body as { id: string };
+    };
+    const video = await post({});
+    await post({ visibility: 'UNLISTED' });
+    for (const q of [title.toLowerCase(), channel]) {
+      const { videos } = (await t.http.get('/v1/search').query({ q }).expect(200)).body as { videos: object[] };
+      expect(videos).toEqual([{ id: video.id, title, channel }]);
+      expect((await t.http.get('/v1/videos').query({ q }).expect(200)).body.items.map((v: { id: string }) => v.id)).toEqual([video.id]);
+    }
+
+    const write = (p: Person, body: string) => p.agent.post(`/v1/videos/${video.id}/message`).send({ body });
+    await t.http.post(`/v1/videos/${video.id}/message`).send({ body: 'Salom' }).expect(401);
+    await write(owner, 'Salom').expect(400);
+    const first = (await write(viewer, 'Salom, savolim bor').expect(201)).body as { id: string };
+    expect((await write(viewer, 'Yana bir savol').expect(201)).body.id).toBe(first.id);
+    const thread = (await owner.agent.get(`/v1/conversations/${first.id}`).expect(200)).body as { subject: string; messages: { body: string }[] };
+    expect([thread.subject, thread.messages.map((m) => m.body)]).toEqual([title, ['Salom, savolim bor', 'Yana bir savol']]);
+    await owner.agent.post(`/v1/conversations/${first.id}/messages`).send({ body: 'Marhamat' }).expect(201);
+    // Private: each viewer has their own thread, and nobody else opens it.
+    expect((await write(other, 'Salom').expect(201)).body.id).not.toBe(first.id);
+    await other.agent.get(`/v1/conversations/${first.id}`).expect(404);
+
+    await owner.agent.post(`/v1/blocks/${viewer.id}`).expect(200);
+    expect((await write(viewer, 'Hali ham?').expect(403)).body.error.code).toBe('CANNOT_MESSAGE');
   });
 
   it('keeps video, chat and broadcasts inside the apps when the founder says so', async () => {

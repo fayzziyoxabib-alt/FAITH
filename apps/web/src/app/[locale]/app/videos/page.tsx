@@ -3,7 +3,7 @@ import { VideoTile } from '@/components/campus/cards';
 import { VideoUpload } from '@/components/campus/videos';
 import { ActionButton, FormDialog } from '@/components/ui/client';
 import { toMajorString } from '@faith/money';
-import { Badge, Card, EmptyState, PageHeader, SectionTitle } from '@/components/ui/primitives';
+import { Badge, Card, EmptyState, LinkButton, PageHeader, SectionTitle } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
 import { ORG_EDITORS, type MyOrg, type VideoCard } from '@/lib/campus';
 import { pageContext } from '@/lib/page';
@@ -21,10 +21,19 @@ export default async function MyVideos() {
   const [videos, orgs, wall] = await Promise.all([api<Mine[]>('/me/videos'), api<MyOrg[]>('/orgs/mine'), needsApp(me)]);
   const maySell = me.permissions.includes('product.manage');
   const channels = orgs.filter((o) => o.status === 'VERIFIED' && ORG_EDITORS.includes(o.memberRole)).map((o) => ({ id: o.id, name: o.name }));
+  // The API's own rule: Pro, campus teachers and staff publish; an organization's editors do for it.
+  const mayPublish = me.pro || channels.length > 0 || me.permissions.includes('course.manage') || me.permissions.includes('admin.access');
   return (
     <>
       <PageHeader title={t('campus.myVideos')} description={t('campus.myVideosBody')} />
-      {wall ? <AppWall next="/app/videos" className="mb-10" /> : (
+      {!mayPublish ? (
+        <div className="mb-10" data-testid="video-pro-gate">
+          <EmptyState
+            title={t('app.proGate.title', { role: t('campus.uploadVideo') })} description={t('app.proGate.body')}
+            action={<LinkButton href="/app/billing" variant="primary" size="md" arrow>{t('app.proGate.cta')}</LinkButton>}
+          />
+        </div>
+      ) : wall ? <AppWall next="/app/videos" className="mb-10" /> : (
         <Card className="mb-10 p-5 sm:p-6">
           <SectionTitle title={t('campus.uploadVideo')} />
           <VideoUpload orgs={channels} maySell={maySell} />

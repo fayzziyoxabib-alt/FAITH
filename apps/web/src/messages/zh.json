@@ -334,7 +334,7 @@
     "workspace": "工作区",
     "addRole": "添加角色",
     "search": "搜索",
-    "searchHint": "搜索商品、活动、职位和应用",
+    "searchHint": "搜索视频、商品、活动、工作和应用",
     "quickLinks": "快捷链接",
     "tools": "工具",
     "upgrade": "升级到 Pro",
@@ -1014,18 +1014,28 @@
   },
   "pricing": {
     "title": "简单的价格",
-    "body": "免费开始。FAITH 只在您完成销售时收取 {rate}，在此之前不收费。",
-    "freeBody": "开始所需的一切。",
-    "proBody": "适合准备增长的业务。",
+    "body": "观看和购买免费。销售和工作需要 Pro，FAITH 从每笔销售中收取 {rate}。",
+    "freeBody": "适合观众和买家。",
+    "proBody": "适合在 FAITH 上工作和销售的人。",
     "tbd": "稍后公布",
     "perMonth": "每月",
     "upgrade": "前往付款",
-    "note": "{rate} 费用在两种套餐中都适用于已完成的销售。支付处理费和税费另计。",
+    "note": "{rate} 佣金适用于已完成的销售。支付手续费和税费另计。",
     "free": {
-      "marketplace": "在市场中买卖",
-      "rewards": "参与内容奖励活动",
-      "store": "您自己的店面",
-      "courses": "课程和社区"
+      "watch": "观看和搜索视频、课程与信息",
+      "buy": "购买商品、课程和服务",
+      "chat": "发表评论，私信视频作者",
+      "learn": "学习课程，加入社区"
+    },
+    "after": "Pro 自付款之日起有效一个月。到期后账号恢复为免费：仍可观看和购买，销售和发布工具关闭。任何内容都不会删除，续订 Pro 后全部重新开放。",
+    "pro": {
+      "sell": "自己的店铺：销售商品并提现",
+      "video": "发布免费和付费视频",
+      "teach": "开设课程、社区和直播",
+      "work": "提供服务，申请工作",
+      "brand": "发布招聘、活动和广告",
+      "apps": "发布应用，使用 API 密钥",
+      "badge": "FAITH Verified 认证标志"
     }
   },
   "about": {
@@ -3280,7 +3290,10 @@
       "payAndWatch": "付款并观看",
       "notOnSale": "该视频目前未出售。",
       "makeFree": "设为免费",
-      "makeFreeBody": "视频将对所有人开放并停止销售，之前的付款不退还。"
+      "makeFreeBody": "视频将对所有人开放并停止销售，之前的付款不退还。",
+      "message": "发消息",
+      "messageBody": "私信。只有你和视频作者能看到。",
+      "messageText": "你的消息"
     },
     "access": {
       "title": "加入 FAITH",

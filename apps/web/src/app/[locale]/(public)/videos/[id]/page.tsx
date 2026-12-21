@@ -5,6 +5,7 @@ import { OrgLogo, VideoTile } from '@/components/campus/cards';
 import { VideoPlayer } from '@/components/campus/videos';
 import { BuyNow } from '@/components/commerce/buy-link';
 import { EmptyState, LinkButton } from '@/components/ui/primitives';
+import { FormDialog } from '@/components/ui/client';
 import { VideoComments } from '@/components/video/comments';
 import { Link } from '@/i18n/navigation';
 import { api, getMe } from '@/lib/api';
@@ -53,7 +54,8 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
       </div>
     );
   }
-  const wall = !v.locked && await needsApp(me);
+  const inApp = await needsApp(me);
+  const wall = !v.locked && inApp;
   const plan = v.locked ? v.product?.variants[0] : undefined;
   const price = v.product ? money(v.product.priceFromMinor, v.product.currency, locale) : null;
   const channel = v.org ? { name: v.org.name, href: `/orgs/${v.org.slug}`, logo: v.org.logoKey } : { name: v.owner.profile?.displayName ?? '', href: `/creators/${v.owner.profile?.username ?? ''}`, logo: v.owner.profile?.avatarKey ?? null };
@@ -81,6 +83,19 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
           </Link>
           <span className="flex items-center gap-1.5 text-muted"><Eye size={14} />{t('campus.views', { n: numberCompact(v.views, locale) })} · {date(v.createdAt, locale)}</span>
           {v.visibility !== 'PUBLIC' && <span className="rounded-md border border-line px-2 py-0.5 text-xs">{t(`campus.videos.vis.${v.visibility}`)}</span>}
+          {!v.mine && (
+            <span className="ms-auto" data-testid="message-owner">
+              {!me ? <LinkButton href={`/login?next=/videos/${v.id}`} variant="secondary" size="sm">{t('campus.videos.message')}</LinkButton>
+                : inApp ? <LinkButton href={`/open?next=${encodeURIComponent(`/videos/${v.id}`)}`} variant="secondary" size="sm">{t('campus.videos.message')}</LinkButton>
+                  : (
+                    <FormDialog
+                      trigger={t('campus.videos.message')} title={t('campus.videos.message')} description={t('campus.videos.messageBody')} triggerVariant="secondary"
+                      endpoint={`/videos/${v.id}/message`} submitLabel={t('app.messages.send')} redirectTo="/app/messages/{id}"
+                      fields={[{ name: 'body', label: t('campus.videos.messageText'), type: 'textarea', required: true }]}
+                    />
+                  )}
+            </span>
+          )}
           {v.mine && <LinkButton href="/app/videos" variant="ghost" size="sm" className="ms-auto">{t('campus.editVideo')}</LinkButton>}
         </div>
         {v.description && <p className="card mt-4 p-4 text-sm leading-relaxed whitespace-pre-wrap">{v.description}</p>}

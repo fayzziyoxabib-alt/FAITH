@@ -334,7 +334,7 @@
     "workspace": "Çalışma alanı",
     "addRole": "Rol ekle",
     "search": "Ara",
-    "searchHint": "Ürün, kampanya, iş ve uygulama arayın",
+    "searchHint": "Video, ürün, kampanya, iş ve uygulama arayın",
     "quickLinks": "Hızlı bağlantılar",
     "tools": "Araçlar",
     "upgrade": "Pro'ya geçin",
@@ -1014,18 +1014,28 @@
   },
   "pricing": {
     "title": "Basit fiyatlandırma",
-    "body": "Ücretsiz başlayın. FAITH yalnızca satış yaptığınızda {rate} kazanır, öncesinde hiçbir şey almaz.",
-    "freeBody": "Başlamak için gereken her şey.",
-    "proBody": "Büyümeye hazır işletmeler için.",
+    "body": "İzlemek ve satın almak ücretsizdir. Satış yapmak ve çalışmak için Pro gerekir; FAITH her satıştan {rate} alır.",
+    "freeBody": "İzleyiciler ve alıcılar için.",
+    "proBody": "FAITH’te çalışan ve satış yapanlar için.",
     "tbd": "Duyurulacak",
     "perMonth": "aylık",
     "upgrade": "Faturalandırmaya git",
-    "note": "{rate} komisyon her iki planda da tamamlanan satışlara uygulanır. Ödeme işleme ücretleri ve vergiler ayrıdır.",
+    "note": "{rate} komisyon tamamlanan satışlara uygulanır. Ödeme işlem ücretleri ve vergiler ayrıdır.",
     "free": {
-      "marketplace": "Pazar yerinde alım ve satım",
-      "rewards": "İçerik Ödülleri kampanyalarına katılım",
-      "store": "Kendi vitrininiz",
-      "courses": "Kurslar ve topluluklar"
+      "watch": "Video, kurs ve ilanları izleme ve arama",
+      "buy": "Ürün, kurs ve hizmet satın alma",
+      "chat": "Yorum yazma ve video sahibine özel mesaj",
+      "learn": "Kurslarda öğrenme ve topluluklara katılma"
+    },
+    "after": "Pro, ödendiği günden itibaren bir ay geçerlidir. Süre bitince hesap yeniden ücretsiz olur: izleme ve satın alma kalır, satış ve yayınlama araçları kapanır. Hiçbir şey silinmez, Pro yenilenince her şey yeniden açılır.",
+    "pro": {
+      "sell": "Kendi mağazanız: ürün satışı ve para çekme",
+      "video": "Ücretsiz ve ücretli video yayınlama",
+      "teach": "Kurs, topluluk ve canlı yayın açma",
+      "work": "Hizmet sunma ve işlere başvurma",
+      "brand": "İş ilanı, kampanya ve reklam",
+      "apps": "Uygulama yayınlama ve API anahtarları",
+      "badge": "FAITH Verified rozeti"
     }
   },
   "about": {
@@ -3280,7 +3290,10 @@
       "payAndWatch": "Öde ve izle",
       "notOnSale": "Bu video şu anda satışta değil.",
       "makeFree": "Ücretsiz yap",
-      "makeFreeBody": "Video herkese açılır ve satıştan kalkar. Önceki ödemeler iade edilmez."
+      "makeFreeBody": "Video herkese açılır ve satıştan kalkar. Önceki ödemeler iade edilmez.",
+      "message": "Mesaj yaz",
+      "messageBody": "Özel mesaj. Onu yalnızca siz ve video sahibi görür.",
+      "messageText": "Mesajınız"
     },
     "access": {
       "title": "FAITH’e katılım",

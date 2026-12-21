@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { pageQuery, videoBody, videoCommentBody, videoCommentPinBody, videoUpdateBody } from '@faith/validators';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, mayWork } from '../auth/context';
 import { AppOnly } from '../auth/app-only';
 import { StorageService } from '../core/adapters';
 import { forbidden } from '../core/errors';
@@ -35,6 +35,8 @@ export class VideoController {
 
   @Post('videos') @AppOnly() @RateLimit(20, 86_400)
   create(@Auth() a: AuthContext, @ZBody(videoBody) b: z.infer<typeof videoBody>) {
+    // An organization's video rests on the person's role there, which the service checks.
+    if (!b.orgId && !mayWork(a)) throw forbidden('PLAN_UPGRADE_REQUIRED');
     return this.videos.create(a.user.id, b, maySell(a));
   }
 

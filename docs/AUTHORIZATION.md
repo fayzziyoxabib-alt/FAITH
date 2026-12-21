@@ -61,6 +61,12 @@ person cannot buy their own product or apply to their own organisation's job.
 in `packages/config` (`FREE_LIMITS`, `PRO_LIMITS`). The Pro price is not set by the code; until
 staff set it in Admin → Settings, upgrading is closed.
 
+A free account is a viewer: it watches, buys, comments, writes to people and takes courses. Every
+role that sells or publishes works only while Pro is active, and `@RequirePro()` (`mayWork`) covers
+the routes that hang on no role, such as publishing a video. Pro is read from the subscription on
+every request, so the tools close the moment the period ends. Nothing is deleted. Campus teachers
+and staff do not need Pro.
+
 ## Sensitive actions
 
 Admin actions that move money or change rules require an explicit `confirm: true` in the body

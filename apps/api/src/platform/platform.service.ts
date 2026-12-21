@@ -10,6 +10,7 @@ import { PaymentsService } from '../payments/payments.service';
 import { MeetingsService } from '../live/meetings.service';
 import { RealtimeHub } from '../realtime/hub';
 import { SafetyService } from '../safety/safety.service';
+import { VideoService } from '../video/video.service';
 
 const person = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
 
@@ -21,6 +22,7 @@ export class CommunicationService {
     private readonly hub: RealtimeHub,
     private readonly meetings: MeetingsService,
     private readonly safety: SafetyService,
+    private readonly videos: VideoService,
   ) {}
 
   async conversations(userId: string) {
@@ -59,6 +61,23 @@ export class CommunicationService {
     const from = await this.prisma.db.userProfile.findUnique({ where: { userId }, select: { displayName: true } });
     this.hub.toUser(body.recipientId, 'dm.notify', { conversationId: conv.id, from: from?.displayName ?? null, preview: body.body.slice(0, 140) });
     return conv;
+  }
+
+  /**
+   * A private message to whoever uploaded a video, from anyone who may see its page. One thread
+   * per person and video: writing again carries on the same one.
+   */
+  async messageVideoOwner(videoId: string, userId: string, body: string) {
+    const v = await this.videos.watchable(videoId, userId);
+    if (v.ownerId === userId) throw badRequest('CANNOT_MESSAGE_SELF');
+    const ref = { refType: 'VIDEO', refId: v.id };
+    const open = await this.prisma.db.conversation.findFirst({
+      where: { ...ref, AND: [{ participants: { some: { userId } } }, { participants: { some: { userId: v.ownerId } } }] },
+      orderBy: { createdAt: 'asc' }, select: { id: true },
+    });
+    if (!open) return { id: (await this.start(userId, { recipientId: v.ownerId, subject: v.title, body, ...ref })).id };
+    await this.send(open.id, userId, body);
+    return { id: open.id };
   }
 
   async thread(id: string, userId: string) {
@@ -122,16 +141,23 @@ export class CommunicationService {
   /** The shared search behind the command palette. Only public, published records. */
   async search(q: string) {
     const term = q.trim();
-    if (term.length < 2) return { products: [], jobs: [], services: [], campaigns: [], apps: [] };
+    if (term.length < 2) return { videos: [], products: [], jobs: [], services: [], campaigns: [], apps: [] };
     const contains = { contains: term, mode: 'insensitive' as const };
-    const [products, jobs, services, campaigns, apps] = await Promise.all([
+    const [videos, products, jobs, services, campaigns, apps] = await Promise.all([
+      this.prisma.db.video.findMany({
+        where: { visibility: 'PUBLIC', status: 'VISIBLE', OR: this.videos.matching(term) }, orderBy: { views: 'desc' }, take: 6,
+        select: { id: true, title: true, owner: { select: { profile: { select: { displayName: true } } } }, org: { select: { name: true } } },
+      }),
       this.prisma.db.product.findMany({ where: { status: 'PUBLISHED', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.job.findMany({ where: { status: 'OPEN', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.serviceListing.findMany({ where: { status: 'PUBLISHED', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.brandCampaign.findMany({ where: { status: 'ACTIVE', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.appListing.findMany({ where: { status: 'PUBLISHED', name: contains }, take: 5, select: { slug: true, name: true } }),
     ]);
-    return { products, jobs, services, campaigns, apps };
+    return {
+      videos: videos.map((v) => ({ id: v.id, title: v.title, channel: v.org?.name ?? v.owner.profile?.displayName ?? '' })),
+      products, jobs, services, campaigns, apps,
+    };
   }
 }
 

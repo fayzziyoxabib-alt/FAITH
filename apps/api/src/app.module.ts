@@ -124,7 +124,7 @@ export class CreatorModule {}
 export class CampusModule {}
 
 /** Videos anyone can watch: uploads, the feed, members-only videos of an organization. */
-@Module({ imports: [CommerceModule], controllers: [VideoController], providers: [VideoService, VideoCommentsService] })
+@Module({ imports: [CommerceModule], controllers: [VideoController], providers: [VideoService, VideoCommentsService], exports: [VideoService] })
 export class VideoModule {}
 
 /** The support chat: the assistant first, then a person from the team. */
@@ -154,7 +154,7 @@ export class DeveloperModule {}
 export class AiModule {}
 
 @Module({
-  imports: [LiveModule],
+  imports: [LiveModule, VideoModule],
   controllers: [CommunicationController, GrowthController],
   providers: [CommunicationService, GrowthService, InsightService],
 })

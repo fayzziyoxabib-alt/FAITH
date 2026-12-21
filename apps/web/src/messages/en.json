@@ -334,7 +334,7 @@
     "workspace": "Workspace",
     "addRole": "Add a role",
     "search": "Search",
-    "searchHint": "Search products, campaigns, jobs and apps",
+    "searchHint": "Search videos, products, campaigns, jobs and apps",
     "quickLinks": "Quick links",
     "tools": "Tools",
     "upgrade": "Upgrade to Pro",
@@ -1014,18 +1014,28 @@
   },
   "pricing": {
     "title": "Simple pricing",
-    "body": "Start free. FAITH earns {rate} when you make a sale, and nothing before that.",
-    "freeBody": "Everything you need to start.",
-    "proBody": "For businesses ready to grow.",
+    "body": "Watching and buying are free. Selling and working need Pro, and FAITH earns {rate} of each sale.",
+    "freeBody": "For viewers and buyers.",
+    "proBody": "For people who work and sell on FAITH.",
     "tbd": "To be announced",
     "perMonth": "per month",
     "upgrade": "Go to billing",
-    "note": "The {rate} commission applies to completed sales on both plans. Payment processing fees and taxes are separate.",
+    "note": "The {rate} commission applies to completed sales. Payment processing fees and taxes are separate.",
     "free": {
-      "marketplace": "Buy and sell on the marketplace",
-      "rewards": "Join Content Rewards campaigns",
-      "store": "Your own storefront",
-      "courses": "Courses and communities"
+      "watch": "Watch and search videos, courses and listings",
+      "buy": "Buy products, courses and services",
+      "chat": "Comment, and message video owners privately",
+      "learn": "Study courses and join communities"
+    },
+    "after": "Pro lasts one month from the day it is paid. When it ends, the account is free again: watching and buying stay, the tools for selling and publishing close. Nothing is deleted, and everything opens again when Pro is renewed.",
+    "pro": {
+      "sell": "Your own store: sell products and withdraw earnings",
+      "video": "Publish free and paid videos",
+      "teach": "Open courses, communities and live broadcasts",
+      "work": "Offer services and apply for jobs",
+      "brand": "Post jobs, run campaigns and advertise",
+      "apps": "Publish apps and use API keys",
+      "badge": "FAITH Verified badge"
     }
   },
   "about": {
@@ -3280,7 +3290,10 @@
       "payAndWatch": "Pay and watch",
       "notOnSale": "This video is not on sale right now.",
       "makeFree": "Make it free",
-      "makeFreeBody": "Everyone will be able to watch and it stops selling. Earlier payments are not refunded."
+      "makeFreeBody": "Everyone will be able to watch and it stops selling. Earlier payments are not refunded.",
+      "message": "Send a message",
+      "messageBody": "A private message. Only you and the video’s owner see it.",
+      "messageText": "Your message"
     },
     "access": {
       "title": "Joining FAITH",

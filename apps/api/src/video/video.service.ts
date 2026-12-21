@@ -89,10 +89,16 @@ export class VideoService {
     return v;
   }
 
+  /** What a search finds a video by: its title, its description, or whose channel it is on. */
+  matching(q: string): Prisma.VideoWhereInput[] {
+    const contains = { contains: q, mode: 'insensitive' as const };
+    return [{ title: contains }, { description: contains }, { owner: { profile: { displayName: contains } } }, { owner: { profile: { username: contains } } }, { org: { name: contains } }];
+  }
+
   /** The public feed: newest first, with search. */
   async feed(page: number, pageSize: number, q?: string) {
     const where: Prisma.VideoWhereInput = { visibility: 'PUBLIC', status: 'VISIBLE' };
-    if (q) where.OR = [{ title: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }];
+    if (q) where.OR = this.matching(q);
     const [items, total] = await Promise.all([
       this.prisma.db.video.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize, select: card }),
       this.prisma.db.video.count({ where }),

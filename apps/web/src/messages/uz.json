@@ -334,7 +334,7 @@
     "workspace": "Ish maydoni",
     "addRole": "Rol qoʻshish",
     "search": "Qidiruv",
-    "searchHint": "Mahsulot, kampaniya, ish va ilovalarni qidiring",
+    "searchHint": "Video, mahsulot, kampaniya, ish va ilovalarni qidiring",
     "quickLinks": "Tezkor havolalar",
     "tools": "Vositalar",
     "upgrade": "Pro tarifiga oʻtish",
@@ -1014,18 +1014,28 @@
   },
   "pricing": {
     "title": "Oddiy narxlar",
-    "body": "Bepul boshlang. FAITH faqat savdo qilganingizda {rate} oladi, undan oldin hech narsa.",
-    "freeBody": "Boshlash uchun kerak boʻlgan hamma narsa.",
-    "proBody": "Oʻsishga tayyor bizneslar uchun.",
+    "body": "Tomosha qilish va xarid qilish bepul. Sotish va ishlash uchun Pro kerak; har bir savdodan FAITH {rate} oladi.",
+    "freeBody": "Tomoshabin va xaridor uchun.",
+    "proBody": "FAITHʼda ishlaydigan va sotadiganlar uchun.",
     "tbd": "Keyinroq eʼlon qilinadi",
     "perMonth": "oyiga",
     "upgrade": "Hisob-kitobga oʻtish",
-    "note": "{rate} komissiya ikkala tarifda ham yakunlangan savdolarga qoʻllanadi. Toʻlov xizmati xarajatlari va soliqlar alohida.",
+    "note": "{rate} komissiya yakunlangan savdolarga qoʻllanadi. Toʻlov xizmati xarajatlari va soliqlar alohida.",
     "free": {
-      "marketplace": "Marketpleysda xarid va savdo",
-      "rewards": "Kontent mukofotlari kampaniyalarida qatnashish",
-      "store": "Oʻz vitrinangiz",
-      "courses": "Kurslar va hamjamiyatlar"
+      "watch": "Videolar, kurslar va eʼlonlarni koʻrish, qidirish",
+      "buy": "Mahsulot, kurs va xizmat sotib olish",
+      "chat": "Izoh yozish va video egasiga shaxsiy xabar yuborish",
+      "learn": "Kurslarda oʻqish va hamjamiyatlarga qoʻshilish"
+    },
+    "after": "Pro toʻlangan kundan boshlab bir oy ishlaydi. Muddat tugasa, akkaunt yana bepul holatga qaytadi: koʻrish va xarid qilish qoladi, sotish va joylash vositalari yopiladi. Hech narsa oʻchirilmaydi, Pro yangilansa hammasi qayta ochiladi.",
+    "pro": {
+      "sell": "Oʻz doʻkoningiz: mahsulot sotish va pul yechish",
+      "video": "Bepul va pullik video joylash",
+      "teach": "Kurs, hamjamiyat va jonli efir ochish",
+      "work": "Xizmat taklif qilish va ishga ariza topshirish",
+      "brand": "Vakansiya eʼlon qilish, kampaniya va reklama",
+      "apps": "Ilova chiqarish va API kalitlar",
+      "badge": "FAITH Verified galochkasi"
     }
   },
   "about": {
@@ -3280,7 +3290,10 @@
       "payAndWatch": "Toʻlash va koʻrish",
       "notOnSale": "Bu video hozir sotuvda emas.",
       "makeFree": "Bepul qilish",
-      "makeFreeBody": "Video hammaga ochiladi va sotuvdan olinadi. Oldingi toʻlovlar qaytarilmaydi."
+      "makeFreeBody": "Video hammaga ochiladi va sotuvdan olinadi. Oldingi toʻlovlar qaytarilmaydi.",
+      "message": "Xabar yozish",
+      "messageBody": "Shaxsiy xabar. Uni faqat siz va video egasi koʻradi.",
+      "messageText": "Xabaringiz"
     },
     "access": {
       "title": "FAITH’ga ulanish",

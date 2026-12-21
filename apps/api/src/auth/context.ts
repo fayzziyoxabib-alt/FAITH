@@ -31,6 +31,7 @@ const PUBLIC_KEY = 'faith:public';
 const PERMISSION_KEY = 'faith:permission';
 const FEATURE_KEY = 'faith:feature';
 const RECENT_KEY = 'faith:recent-auth';
+const PRO_KEY = 'faith:pro';
 
 /** Route needs no session. A valid session, if present, is still attached. */
 export const Public = () => SetMetadata(PUBLIC_KEY, true);
@@ -38,6 +39,10 @@ export const Public = () => SetMetadata(PUBLIC_KEY, true);
 export const RequirePermission = (...p: Permission[]) => SetMetadata(PERMISSION_KEY, p);
 /** Route needs a subscription entitlement. */
 export const RequireFeature = (f: Feature) => SetMetadata(FEATURE_KEY, f);
+/** Route is for people who work on FAITH, not only watch and buy: see `mayWork`. */
+export const RequirePro = () => SetMetadata(PRO_KEY, true);
+/** Pro while it lasts, a verified campus's teachers and rector (the campus pays its own fee), and staff. */
+export const mayWork = (a: AuthContext) => a.pro || a.permissions.has('course.manage') || a.permissions.has('admin.access');
 /**
  * For actions that cannot be undone or that move money or power: the session must have been
  * opened by a sign-in within the last `minutes`. A stolen session cookie is then useless for
@@ -128,11 +133,13 @@ export class PermissionGuard implements CanActivate {
     const required = this.reflector.getAllAndMerge<Permission[]>(PERMISSION_KEY, targets);
     const feature = this.reflector.getAllAndOverride<Feature | undefined>(FEATURE_KEY, targets);
     const recent = this.reflector.getAllAndOverride<number | undefined>(RECENT_KEY, targets);
-    if (required.length === 0 && !feature && !recent) return true;
+    const pro = this.reflector.getAllAndOverride<boolean | undefined>(PRO_KEY, targets);
+    if (required.length === 0 && !feature && !recent && !pro) return true;
 
     const auth = ctx.switchToHttp().getRequest<AuthedRequest>().auth;
     if (!auth) throw unauthorized();
     if (required.some((p) => !auth.permissions.has(p))) throw forbidden('MISSING_PERMISSION');
+    if (pro && !mayWork(auth)) throw forbidden('PLAN_UPGRADE_REQUIRED');
     if (feature && !(await this.entitlements.has(auth.user.id, feature))) throw forbidden('PLAN_UPGRADE_REQUIRED');
     if (recent && Date.now() - auth.session.createdAt.getTime() > recent * 60_000) throw forbidden('REAUTH_REQUIRED');
     return true;

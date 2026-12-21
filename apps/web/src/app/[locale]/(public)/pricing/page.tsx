@@ -30,7 +30,7 @@ export default async function PricingPage() {
           <p className="mt-1 text-sm text-muted">{t('pricing.freeBody')}</p>
           <p className="mt-5 font-display text-4xl font-semibold">{money('0', 'USD', locale)}</p>
           <ul className="mt-5 mb-6 space-y-2 text-sm">
-            {(['marketplace', 'rewards', 'store', 'courses'] as const).map((k) => <li key={k} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{t(`pricing.free.${k}`)}</li>)}
+            {(['watch', 'buy', 'chat', 'learn'] as const).map((k) => <li key={k} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{t(`pricing.free.${k}`)}</li>)}
           </ul>
           <LinkButton href="/register" variant="secondary" className="mt-auto">{t('nav.register')}</LinkButton>
         </Card>
@@ -41,13 +41,15 @@ export default async function PricingPage() {
           {pro?.monthlyMinor && <p className="text-sm text-muted">{t('pricing.perMonth')}</p>}
           {pro?.monthlyMinor && <Approx minor={pro.monthlyMinor} currency={pro.currency} className="mt-1 text-sm" />}
           <ul className="mt-5 mb-6 grid gap-2 text-sm">
+            {(['sell', 'video', 'teach', 'work', 'brand', 'apps', 'badge'] as const).map((k) => <li key={k} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{t(`pricing.pro.${k}`)}</li>)}
             {FEATURES.map((f) => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{t(`app.features.${f.replace('.', '_')}`)}</li>)}
           </ul>
           <LinkButton href="/app/billing" className="mt-auto">{t('pricing.upgrade')}</LinkButton>
           <PaymentMarks className="mt-5" size="sm" label={t('footer.payments')} />
         </Card>
       </div>
-      <p className="mt-8 text-sm text-muted">{t('pricing.note', { rate: percent(DEFAULT_COMMISSION_BPS, locale) })}</p>
+      <p className="mt-8 text-sm text-muted">{t('pricing.after')}</p>
+      <p className="mt-3 text-sm text-muted">{t('pricing.note', { rate: percent(DEFAULT_COMMISSION_BPS, locale) })}</p>
     </div>
   );
 }

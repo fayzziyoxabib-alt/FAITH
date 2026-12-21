@@ -7,7 +7,7 @@ import {
 import { FREE_LIMITS } from '@faith/config';
 import { z } from 'zod';
 import { AiService } from '../ai/ai.service';
-import { Auth, AuthContext, OptionalAuth, Public, RequirePermission } from '../auth/context';
+import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, RequirePro } from '../auth/context';
 import { EntitlementsService } from '../auth/entitlements.service';
 import { DeveloperService } from '../developer/developer.service';
 import { forbidden, notFound } from '../core/errors';
@@ -42,6 +42,11 @@ export class CommunicationController {
   @Post('conversations')
   start(@Auth() a: AuthContext, @ZBody(conversationBody) b: z.infer<typeof conversationBody>) {
     return this.comms.start(a.user.id, b);
+  }
+
+  @Post('videos/:id/message') @AppOnly() @RateLimit(20, 3600)
+  messageVideoOwner(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(messageBody) b: z.infer<typeof messageBody>) {
+    return this.comms.messageVideoOwner(id, a.user.id, b.body);
   }
 
   @Get('conversations/:id')
@@ -86,12 +91,12 @@ export class GrowthController {
     return this.growth.myAds(a.user.id);
   }
 
-  @Post('ads')
+  @Post('ads') @RequirePro()
   createAd(@Auth() a: AuthContext, @ZBody(adBody) b: z.infer<typeof adBody>) {
     return this.growth.createAd(a.user.id, b);
   }
 
-  @Post('ads/:id/fund')
+  @Post('ads/:id/fund') @RequirePro()
   fund(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(fundBody) b: z.infer<typeof fundBody>) {
     return this.growth.fundAd(id, a.user.id, b.idempotencyKey);
   }
@@ -106,7 +111,7 @@ export class GrowthController {
     return this.growth.myAffiliateLinks(a.user.id);
   }
 
-  @Post('affiliates')
+  @Post('affiliates') @RequirePro()
   link(@Auth() a: AuthContext, @ZBody(affiliateLinkBody) b: z.infer<typeof affiliateLinkBody>) {
     return this.growth.createAffiliateLink(a.user.id, b.productId);
   }

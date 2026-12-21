@@ -183,7 +183,7 @@ export function WorkspaceSwitcher({ active, workspaces }: { active: string; work
   );
 }
 
-type Results = { products: { slug: string; title: string }[]; jobs: { slug: string; title: string }[]; services: { slug: string; title: string }[]; campaigns: { slug: string; title: string }[]; apps: { slug: string; name: string }[] };
+type Results = { videos?: { id: string; title: string; channel: string }[]; products: { slug: string; title: string }[]; jobs: { slug: string; title: string }[]; services: { slug: string; title: string }[]; campaigns: { slug: string; title: string }[]; apps: { slug: string; name: string }[] };
 
 /** Global search and quick navigation. ⌘K or Ctrl+K from anywhere. */
 export function CommandPalette({ dark }: { dark?: boolean }) {
@@ -238,13 +238,14 @@ export function CommandPalette({ dark }: { dark?: boolean }) {
               <Command.Input value={q} onValueChange={setQ} placeholder={t('nav.searchHint')} className="w-full border-b border-line bg-transparent px-4 py-3.5 text-sm outline-none placeholder:text-subtle" />
               <Command.List className="max-h-[50vh] overflow-y-auto p-1">
                 {q.trim().length >= 2 && results && <Command.Empty className="p-6 text-center text-sm text-muted">{t('common.noResults')}</Command.Empty>}
+                {group(t('nav.videos'), (results?.videos ?? []).map((v) => ({ key: v.id, label: v.channel ? `${v.title} · ${v.channel}` : v.title, href: `/videos/${v.id}` })))}
                 {group(t('nav.marketplace'), (results?.products ?? []).map((p) => ({ key: p.slug, label: p.title, href: `/marketplace/${p.slug}` })))}
                 {group(t('nav.rewards'), (results?.campaigns ?? []).map((p) => ({ key: p.slug, label: p.title, href: `/rewards/${p.slug}` })))}
                 {group(t('nav.jobs'), (results?.jobs ?? []).map((p) => ({ key: p.slug, label: p.title, href: `/jobs/${p.slug}` })))}
                 {group(t('nav.services'), (results?.services ?? []).map((p) => ({ key: p.slug, label: p.title, href: `/services/${p.slug}` })))}
                 {group(t('nav.apps'), (results?.apps ?? []).map((p) => ({ key: p.slug, label: p.name, href: `/apps/${p.slug}` })))}
                 {!results && group(t('nav.quickLinks'), [
-                  { key: 'm', label: t('nav.marketplace'), href: '/marketplace' }, { key: 'r', label: t('nav.rewards'), href: '/rewards' },
+                  { key: 'v', label: t('nav.videos'), href: '/videos' }, { key: 'm', label: t('nav.marketplace'), href: '/marketplace' }, { key: 'r', label: t('nav.rewards'), href: '/rewards' },
                   { key: 'j', label: t('nav.jobs'), href: '/jobs' }, { key: 'a', label: t('nav.apps'), href: '/apps' }, { key: 'd', label: t('nav.dashboard'), href: '/app' },
                 ])}
               </Command.List>

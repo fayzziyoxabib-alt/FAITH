@@ -334,7 +334,7 @@
     "workspace": "Espacio de trabajo",
     "addRole": "Añadir rol",
     "search": "Buscar",
-    "searchHint": "Busca productos, campañas, empleos y aplicaciones",
+    "searchHint": "Busca videos, productos, campañas, empleos y aplicaciones",
     "quickLinks": "Accesos rápidos",
     "tools": "Herramientas",
     "upgrade": "Pasar a Pro",
@@ -1014,18 +1014,28 @@
   },
   "pricing": {
     "title": "Precios sencillos",
-    "body": "Empieza gratis. FAITH cobra {rate} solo cuando completas una venta, nada antes.",
-    "freeBody": "Todo lo necesario para empezar.",
-    "proBody": "Para negocios listos para crecer.",
+    "body": "Ver y comprar es gratis. Para vender y trabajar hace falta Pro; FAITH gana {rate} de cada venta.",
+    "freeBody": "Para espectadores y compradores.",
+    "proBody": "Para quienes trabajan y venden en FAITH.",
     "tbd": "Se anunciará más adelante",
     "perMonth": "al mes",
     "upgrade": "Continuar al pago",
-    "note": "La comisión del {rate} se aplica a las ventas completadas en ambos planes. Las tarifas de procesamiento de pagos y los impuestos van aparte.",
+    "note": "La comisión de {rate} se aplica a las ventas completadas. Las tarifas de pago y los impuestos van aparte.",
     "free": {
-      "marketplace": "Compra y venta en el marketplace",
-      "rewards": "Participación en campañas de recompensas",
-      "store": "Tu propia tienda",
-      "courses": "Cursos y comunidades"
+      "watch": "Ver y buscar videos, cursos y anuncios",
+      "buy": "Comprar productos, cursos y servicios",
+      "chat": "Comentar y escribir en privado a los autores de videos",
+      "learn": "Estudiar cursos y unirse a comunidades"
+    },
+    "after": "Pro dura un mes desde el día del pago. Al terminar, la cuenta vuelve a ser gratuita: ver y comprar se mantiene, y las herramientas para vender y publicar se cierran. No se borra nada, y todo se abre de nuevo al renovar Pro.",
+    "pro": {
+      "sell": "Tu propia tienda: vende productos y retira ganancias",
+      "video": "Publicar videos gratuitos y de pago",
+      "teach": "Abrir cursos, comunidades y transmisiones en vivo",
+      "work": "Ofrecer servicios y postularte a empleos",
+      "brand": "Publicar empleos, campañas y anuncios",
+      "apps": "Publicar aplicaciones y usar claves API",
+      "badge": "Insignia FAITH Verified"
     }
   },
   "about": {
@@ -3280,7 +3290,10 @@
       "payAndWatch": "Pagar y ver",
       "notOnSale": "Este vídeo no está a la venta ahora.",
       "makeFree": "Hacerlo gratis",
-      "makeFreeBody": "Todos podrán verlo y dejará de venderse. Los pagos anteriores no se devuelven."
+      "makeFreeBody": "Todos podrán verlo y dejará de venderse. Los pagos anteriores no se devuelven.",
+      "message": "Enviar mensaje",
+      "messageBody": "Un mensaje privado. Solo lo ven tú y el autor del video.",
+      "messageText": "Tu mensaje"
     },
     "access": {
       "title": "Unirse a FAITH",
