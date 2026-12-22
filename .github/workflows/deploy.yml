@@ -19,10 +19,13 @@ name: Deploy
 #   SSH_KNOWN_HOSTS (secret)   the server's host key, so nobody can pose as the server
 #   SSH_PORT        (variable) when SSH does not listen on 22
 
+# A push to main goes live once CI has passed on it (lint, types, tests, build, browser journeys),
+# so a change that breaks something never reaches the site. CI skips pushes of only docs.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
     inputs:
       go_live:
@@ -39,11 +42,14 @@ permissions: {}
 
 env:
   DOMAIN: faithagency.uz
+  # The commit CI checked; a run started by hand takes the newest one.
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   deploy:
     name: Deploy to the server
-    if: github.ref == 'refs/heads/main'
+    # By hand, or after a CI run on a push to main that passed.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -244,12 +250,12 @@ jobs:
       - name: Clone the repository on the server
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: printf '%s\n' "$GH_TOKEN" | ssh server "$SUDO bash /opt/faith/incoming/clone.sh '$GITHUB_REPOSITORY' '$GITHUB_SHA'"
+        run: printf '%s\n' "$GH_TOKEN" | ssh server "$SUDO bash /opt/faith/incoming/clone.sh '$GITHUB_REPOSITORY' '$DEPLOY_SHA'"
 
       - name: Build, check and switch over
         env:
           MODE: ${{ inputs.go_live && 'go-live' || '' }}
-        run: ssh server "$SUDO bash /opt/faith/repo/infrastructure/deploy/deploy.sh '$DOMAIN' '$GITHUB_SHA' $MODE"
+        run: ssh server "$SUDO bash /opt/faith/repo/infrastructure/deploy/deploy.sh '$DOMAIN' '$DEPLOY_SHA' $MODE"
 
       - name: Open the site from outside
         run: |

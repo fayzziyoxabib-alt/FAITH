@@ -17,7 +17,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 180_000,
   expect: { timeout: 15_000 },
-  fullyParallel: false,
+  // Tests stand alone, so CI can split them across machines (--shard); here they run one by one.
+  fullyParallel: true,
   workers: 1,
   retries: 0,
   reporter: [['list']],
