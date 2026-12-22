@@ -246,7 +246,8 @@
     "CANNOT_REPORT_SELF": "No puedes denunciar tu propio contenido.",
     "REPORT_TARGET_NOT_FOUND": "No se encontró o ya fue retirado.",
     "REPORT_NOT_FOUND": "No se encontró la denuncia.",
-    "REPORT_NEEDS_CONSOLE": "Resuélvelo en su propia sección."
+    "REPORT_NEEDS_CONSOLE": "Resuélvelo en su propia sección.",
+    "LEAD_NOT_SENT": "No se envió la solicitud. Inténtalo en un momento o escribe por Telegram."
   },
   "status": {
     "DRAFT": "Borrador",
@@ -396,7 +397,8 @@
     "downloadShort": "Descargar",
     "orgs": "Universidades",
     "news": "Noticias y eventos",
-    "videos": "Vídeos"
+    "videos": "Vídeos",
+    "founder": "Fundador"
   },
   "footer": {
     "platform": "Plataforma",
@@ -1050,7 +1052,49 @@
     "title": "Un sistema operativo para el emprendimiento digital",
     "p1": "FAITH reúne comprar, vender, contratar, aprender y desarrollar en una sola cuenta, para que las personas cambien de rol sin empezar de cero.",
     "p2": "Empezamos en Uzbekistán, en uzbeko, y construimos para el mundo desde el primer día.",
-    "p3": "Todo aquí se basa en una promesa sencilla: comisiones claras, dinero contabilizado y decisiones que una persona puede explicar."
+    "p3": "Todo aquí se basa en una promesa sencilla: comisiones claras, dinero contabilizado y decisiones que una persona puede explicar.",
+    "metaTitle": "Sobre FAITH y su fundador, Fayzziyo",
+    "metaDescription": "FAITH Agency es una plataforma digital creada en Uzbekistán. Fundada por Fayzziyo, ingeniero de software. Contacto: email, teléfono, Telegram o solicitud.",
+    "founder": {
+      "eyebrow": "Fundador",
+      "role": "Fundador e ingeniero de software",
+      "bio1": "Soy ingeniero de software y emprendedor tecnológico de Uzbekistán. Creo productos digitales profesionales, software escalable y experiencias web modernas.",
+      "bio2": "Trabajo en desarrollo web moderno, ingeniería full-stack, tecnologías 3D interactivas y desarrollo de productos digitales.",
+      "bio3": "Soy el fundador de FAITH, una plataforma de creadores y comercio nacida en Uzbekistán y pensada para todo el mundo.",
+      "location": "Uzbekistán",
+      "language": "Idioma principal: uzbeko",
+      "stack": "Tecnologías",
+      "expertise": "Áreas de especialidad",
+      "areas": {
+        "fullstack": "Desarrollo web full-stack",
+        "engineering": "Ingeniería de software",
+        "web3d": "Experiencias web 3D interactivas",
+        "ai": "Integración de IA",
+        "commerce": "Desarrollo de comercio electrónico",
+        "saas": "Productos SaaS",
+        "automation": "Automatización de negocios",
+        "telegram": "Bots y mini apps de Telegram",
+        "api": "Integración de APIs",
+        "architecture": "Arquitectura de plataformas digitales"
+      },
+      "focusTitle": "Enfoque actual",
+      "focus": "Construir FAITH, un ecosistema digital de nueva generación que conecta creadores, empresas, proveedores de servicios y clientes.",
+      "philosophyTitle": "Filosofía",
+      "philosophy": "Creo en convertir ideas en productos que funcionan, escalan y aportan valor. El objetivo no es solo escribir código, sino crear soluciones que resuelvan problemas reales y generen valor a largo plazo.",
+      "contactTitle": "Contacto",
+      "collab": "Abierto a colaboraciones tecnológicas, alianzas de negocio, oportunidades de startups y nuevos proyectos de software.",
+      "email": "Email",
+      "phone": "Teléfono",
+      "telegram": "Telegram",
+      "formTitle": "Envía una solicitud",
+      "formBody": "Deja tu nombre y número y te contactaré.",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "phoneField": "Número de teléfono",
+      "phoneHint": "Un móvil de Uzbekistán, empezando por +998.",
+      "send": "Enviar",
+      "sent": "Solicitud enviada. Te contactaré pronto."
+    }
   },
   "developers": {
     "title": "Desarrolla en FAITH",

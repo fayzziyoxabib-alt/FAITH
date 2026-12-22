@@ -18,6 +18,7 @@ import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody, ZQuery } from '../core/zod';
 import { PayoutsService } from '../finance/payouts.service';
 import { CommunicationService, GrowthService, InsightService } from './platform.service';
+import { leadBody, sendLead } from './lead';
 
 const appQuery = pageQuery.extend({ q: z.string().trim().max(120).optional(), category: z.string().max(40).optional() });
 const devProfileBody = z.object({ name: z.string().trim().min(2).max(120), website: z.string().url().optional(), bio: z.string().trim().max(2000).optional() });
@@ -28,6 +29,12 @@ const decisionBody = z.object({ accept: z.boolean() });
 @Controller()
 export class CommunicationController {
   constructor(private readonly comms: CommunicationService) {}
+
+  /** A request to work with FAITH's founder, from the About page. */
+  @Public() @Post('contact/lead') @HttpCode(200) @RateLimit(5, 3600)
+  lead(@ZBody(leadBody) b: z.infer<typeof leadBody>) {
+    return sendLead(b);
+  }
 
   @Public() @Get('search')
   search(@QText('q') q = '') {

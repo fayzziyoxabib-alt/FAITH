@@ -246,7 +246,8 @@
     "CANNOT_REPORT_SELF": "Kendi içeriğinizi şikâyet edemezsiniz.",
     "REPORT_TARGET_NOT_FOUND": "Bu bulunamadı veya kaldırıldı.",
     "REPORT_NOT_FOUND": "Şikâyet bulunamadı.",
-    "REPORT_NEEDS_CONSOLE": "Bunu kendi bölümünde çözün."
+    "REPORT_NEEDS_CONSOLE": "Bunu kendi bölümünde çözün.",
+    "LEAD_NOT_SENT": "Talep gönderilemedi. Biraz sonra tekrar deneyin veya Telegram’dan yazın."
   },
   "status": {
     "DRAFT": "Taslak",
@@ -396,7 +397,8 @@
     "downloadShort": "İndir",
     "orgs": "Üniversiteler",
     "news": "Haberler ve etkinlikler",
-    "videos": "Videolar"
+    "videos": "Videolar",
+    "founder": "Kurucu"
   },
   "footer": {
     "platform": "Platform",
@@ -1050,7 +1052,49 @@
     "title": "Dijital girişimcilik için işletim sistemi",
     "p1": "FAITH satın almayı, satmayı, işe almayı, öğretmeyi ve geliştirmeyi tek hesapta birleştirir; böylece insanlar roller arasında sıfırdan başlamadan geçebilir.",
     "p2": "Özbekistan'da, Özbekçeyi ilk dilimiz yaparak başlıyoruz ve ilk günden dünyanın geri kalanı için inşa ediyoruz.",
-    "p3": "Buradaki her şey basit bir söze dayanır: net ücretler, kayıtlı para ve bir insanın açıklayabileceği kararlar."
+    "p3": "Buradaki her şey basit bir söze dayanır: net ücretler, kayıtlı para ve bir insanın açıklayabileceği kararlar.",
+    "metaTitle": "FAITH ve kurucusu Fayzziyo hakkında",
+    "metaDescription": "FAITH Agency, Özbekistan’da kurulan dijital bir platformdur. Kurucusu yazılım mühendisi Fayzziyo. İletişim: e-posta, telefon, Telegram veya talep formu.",
+    "founder": {
+      "eyebrow": "Kurucu",
+      "role": "Kurucu ve Yazılım Mühendisi",
+      "bio1": "Özbekistanlı bir yazılım mühendisi ve teknoloji girişimcisiyim. Profesyonel dijital ürünler, ölçeklenebilir yazılımlar ve modern web deneyimleri geliştiriyorum.",
+      "bio2": "Modern web geliştirme, full-stack mühendislik, etkileşimli 3D teknolojiler ve dijital ürün geliştirme alanlarında çalışıyorum.",
+      "bio3": "Özbekistan’da başlayan ve tüm dünya için kurulan içerik üretici ve ticaret platformu FAITH’in kurucusuyum.",
+      "location": "Özbekistan",
+      "language": "Ana dil: Özbekçe",
+      "stack": "Teknolojiler",
+      "expertise": "Uzmanlık alanları",
+      "areas": {
+        "fullstack": "Full-stack web geliştirme",
+        "engineering": "Yazılım mühendisliği",
+        "web3d": "Etkileşimli 3D web deneyimleri",
+        "ai": "Yapay zekâ entegrasyonu",
+        "commerce": "E-ticaret geliştirme",
+        "saas": "SaaS ürün geliştirme",
+        "automation": "İş otomasyonu",
+        "telegram": "Telegram botları ve mini uygulamalar",
+        "api": "API entegrasyonu",
+        "architecture": "Dijital platform mimarisi"
+      },
+      "focusTitle": "Şu anki odak",
+      "focus": "İçerik üreticilerini, işletmeleri, hizmet sağlayıcıları ve müşterileri birleştiren yeni nesil dijital ekosistem FAITH’i kurmak.",
+      "philosophyTitle": "Yaklaşım",
+      "philosophy": "Fikirleri çalışan, ölçeklenen ve değer yaratan ürünlere dönüştürmeye inanıyorum. Amacım sadece kod yazmak değil, gerçek sorunları çözen ve uzun vadeli değer yaratan çözümler kurmak.",
+      "contactTitle": "İletişim",
+      "collab": "Teknoloji iş birliklerine, iş ortaklıklarına, girişim fırsatlarına ve yeni yazılım projelerine açığım.",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "telegram": "Telegram",
+      "formTitle": "Talep bırakın",
+      "formBody": "Adınızı ve numaranızı bırakın, size dönüş yapacağım.",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "phoneField": "Telefon numarası",
+      "phoneHint": "+998 ile başlayan Özbekistan cep numarası.",
+      "send": "Gönder",
+      "sent": "Talebiniz gönderildi. Yakında dönüş yapacağım."
+    }
   },
   "developers": {
     "title": "FAITH üzerinde geliştirin",

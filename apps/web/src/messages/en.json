@@ -246,7 +246,8 @@
     "CANNOT_REPORT_SELF": "You cannot report your own content.",
     "REPORT_TARGET_NOT_FOUND": "This was not found or has been removed.",
     "REPORT_NOT_FOUND": "The report was not found.",
-    "REPORT_NEEDS_CONSOLE": "Handle this in its own section."
+    "REPORT_NEEDS_CONSOLE": "Handle this in its own section.",
+    "LEAD_NOT_SENT": "The request was not sent. Try again in a moment, or write on Telegram."
   },
   "status": {
     "DRAFT": "Draft",
@@ -396,7 +397,8 @@
     "downloadShort": "Download",
     "orgs": "Universities",
     "news": "News & events",
-    "videos": "Videos"
+    "videos": "Videos",
+    "founder": "Founder"
   },
   "footer": {
     "platform": "Platform",
@@ -1050,7 +1052,49 @@
     "title": "The operating system for digital entrepreneurship",
     "p1": "FAITH brings buying, selling, hiring, teaching and building into one account, so people can move between roles without starting over.",
     "p2": "We are starting in Uzbekistan, with Uzbek as our first language, and building for the rest of the world from the first day.",
-    "p3": "Everything here runs on a simple promise: clear fees, recorded money and decisions that a person can explain."
+    "p3": "Everything here runs on a simple promise: clear fees, recorded money and decisions that a person can explain.",
+    "metaTitle": "About FAITH and its founder, Fayzziyo",
+    "metaDescription": "FAITH Agency is a digital platform built in Uzbekistan. Founded by Fayzziyo, a software engineer. Reach him by email, phone, Telegram or a request.",
+    "founder": {
+      "eyebrow": "Founder",
+      "role": "Founder & Software Engineer",
+      "bio1": "I am a software engineer and technology entrepreneur from Uzbekistan, building professional digital products, scalable software and modern web experiences.",
+      "bio2": "I work in modern web development, full-stack engineering, interactive 3D technologies and digital product development.",
+      "bio3": "I am the founder of FAITH, a creator-commerce platform that started in Uzbekistan and is built for the whole world.",
+      "location": "Uzbekistan",
+      "language": "Primary language: Uzbek",
+      "stack": "Technical stack",
+      "expertise": "Areas of expertise",
+      "areas": {
+        "fullstack": "Full-stack web development",
+        "engineering": "Software engineering",
+        "web3d": "Interactive 3D web experiences",
+        "ai": "AI integration",
+        "commerce": "E-commerce development",
+        "saas": "SaaS product development",
+        "automation": "Business automation",
+        "telegram": "Telegram bots and mini apps",
+        "api": "API integration",
+        "architecture": "Digital platform architecture"
+      },
+      "focusTitle": "Current focus",
+      "focus": "Building FAITH, a next-generation digital ecosystem connecting creators, businesses, service providers and customers.",
+      "philosophyTitle": "Philosophy",
+      "philosophy": "I believe in turning ideas into working, scalable and valuable products. The aim is not just writing code but engineering solutions that solve real problems and create long-term value.",
+      "contactTitle": "Contact",
+      "collab": "Open to technology collaborations, business partnerships, startup opportunities and new software projects.",
+      "email": "Email",
+      "phone": "Phone",
+      "telegram": "Telegram",
+      "formTitle": "Send a request",
+      "formBody": "Leave your name and number and I will get back to you.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phoneField": "Phone number",
+      "phoneHint": "An Uzbek mobile number, starting +998.",
+      "send": "Send",
+      "sent": "Your request is sent. I will be in touch soon."
+    }
   },
   "developers": {
     "title": "Build on FAITH",

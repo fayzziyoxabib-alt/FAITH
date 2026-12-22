@@ -54,6 +54,11 @@ const schema = z.object({
    * The dollar price of TON, for payers who pay FAITH's wallet in TON rather than USD₮ (whose
    * amount comes from the Central Bank's dollar rate). `off` turns the TON option off.
    */
+  /**
+   * Where a request left on the About page goes: the founder's lead inbox, which takes a phone
+   * number and a name. `off` closes the form.
+   */
+  LEAD_URL: z.string().trim().default('https://backend.prohome.uz/api/v1/leeds/external/107').transform((v) => (v === 'off' ? '' : v)),
   TON_PRICE_URL: z.string().trim().default('https://tonapi.io/v2/rates?tokens=ton&currencies=usd').transform((v) => (v === 'off' ? '' : v)),
   CLICK_MERCHANT_ID: z.string().optional(),
   CLICK_SECRET_KEY: z.string().optional(),

@@ -246,7 +246,8 @@
     "CANNOT_REPORT_SELF": "您不能举报自己的内容。",
     "REPORT_TARGET_NOT_FOUND": "未找到或已被移除。",
     "REPORT_NOT_FOUND": "未找到该举报。",
-    "REPORT_NEEDS_CONSOLE": "请在其所属版块处理。"
+    "REPORT_NEEDS_CONSOLE": "请在其所属版块处理。",
+    "LEAD_NOT_SENT": "提交失败，请稍后再试，或在 Telegram 上联系我。"
   },
   "status": {
     "DRAFT": "草稿",
@@ -396,7 +397,8 @@
     "downloadShort": "下载",
     "orgs": "大学",
     "news": "新闻与活动",
-    "videos": "视频"
+    "videos": "视频",
+    "founder": "创始人"
   },
   "footer": {
     "platform": "平台",
@@ -1050,7 +1052,49 @@
     "title": "数字创业的操作系统",
     "p1": "FAITH 将购买、销售、招聘、学习和开发整合到一个账户中，让人们在不同角色间切换而无需从头开始。",
     "p2": "我们从乌兹别克斯坦和乌兹别克语起步，从第一天起就面向全球构建。",
-    "p3": "这里的一切都基于一个简单的承诺：清晰的费用、记录在账的资金，以及人能够解释的决定。"
+    "p3": "这里的一切都基于一个简单的承诺：清晰的费用、记录在账的资金，以及人能够解释的决定。",
+    "metaTitle": "关于 FAITH 及其创始人 Fayzziyo",
+    "metaDescription": "FAITH Agency 是诞生于乌兹别克斯坦的数字平台，创始人为软件工程师 Fayzziyo。可通过邮箱、电话、Telegram 或留言联系。",
+    "founder": {
+      "eyebrow": "创始人",
+      "role": "创始人兼软件工程师",
+      "bio1": "我是来自乌兹别克斯坦的软件工程师和科技创业者，致力于打造专业的数字产品、可扩展的软件方案和现代化的网页体验。",
+      "bio2": "我专注于现代网页开发、全栈工程、交互式 3D 技术和数字产品开发。",
+      "bio3": "我是 FAITH 的创始人。FAITH 是一个起源于乌兹别克斯坦、面向全球的创作者与商业平台。",
+      "location": "乌兹别克斯坦",
+      "language": "母语：乌兹别克语",
+      "stack": "技术栈",
+      "expertise": "专长领域",
+      "areas": {
+        "fullstack": "全栈网页开发",
+        "engineering": "软件工程",
+        "web3d": "交互式 3D 网页体验",
+        "ai": "人工智能集成",
+        "commerce": "电子商务开发",
+        "saas": "SaaS 产品开发",
+        "automation": "业务自动化",
+        "telegram": "Telegram 机器人与小程序",
+        "api": "API 集成",
+        "architecture": "数字平台架构"
+      },
+      "focusTitle": "当前重点",
+      "focus": "打造 FAITH：连接创作者、企业、服务提供者和客户的新一代数字生态系统。",
+      "philosophyTitle": "理念",
+      "philosophy": "我相信把想法变成可用、可扩展、有价值的产品。目标不只是写代码，而是构建能解决真实问题、创造长期价值的方案。",
+      "contactTitle": "联系方式",
+      "collab": "欢迎技术合作、商业伙伴关系、创业机会和新的软件项目。",
+      "email": "邮箱",
+      "phone": "电话",
+      "telegram": "Telegram",
+      "formTitle": "提交合作意向",
+      "formBody": "留下姓名和电话，我会与你联系。",
+      "firstName": "名字",
+      "lastName": "姓氏",
+      "phoneField": "电话号码",
+      "phoneHint": "乌兹别克斯坦手机号，以 +998 开头。",
+      "send": "提交",
+      "sent": "已提交，我会尽快与你联系。"
+    }
   },
   "developers": {
     "title": "在 FAITH 上开发",

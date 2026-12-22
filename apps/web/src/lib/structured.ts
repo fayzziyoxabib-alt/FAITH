@@ -16,12 +16,36 @@ export const factsText = (data: Fact) => JSON.stringify({ '@context': 'https://s
 const address = (locale: string, path: string) => `${SITE}${locale === routing.defaultLocale ? '' : `/${locale}`}${path}`;
 const faith = { '@id': `${SITE}/#organization` };
 
+/** FAITH's founder, as the About page presents him, and where to reach him. */
+export const FOUNDER = {
+  name: 'Fayzziyo', email: 'fayzziyoxabib@gmail.com', phone: '+998906950977', phoneText: '+998 90 695 09 77',
+  telegram: 'https://t.me/faithrasmiy', telegramText: '@faithrasmiy', school: 'Riga Nordic University',
+  stack: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Three.js'],
+} as const;
+
+const founder = {
+  '@type': 'Person', '@id': `${SITE}/about#founder`, name: FOUNDER.name, jobTitle: 'Founder & Software Engineer',
+  email: `mailto:${FOUNDER.email}`, telephone: FOUNDER.phone, sameAs: [FOUNDER.telegram], url: `${SITE}/about`,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: FOUNDER.school }, nationality: { '@type': 'Country', name: 'Uzbekistan' },
+  knowsAbout: [...FOUNDER.stack, 'Full-stack web development', 'AI integration', 'E-commerce', 'SaaS'],
+  worksFor: faith,
+};
+
+/** The founder's page: who made FAITH, for people and for search engines. */
+export const founderFacts = (): Fact => ({ '@graph': [{ '@type': 'ProfilePage', '@id': `${SITE}/about`, url: `${SITE}/about`, mainEntity: { '@id': founder['@id'] } }, founder] });
+
 /** What people call FAITH when they look for it: the words of the logo, and the address. */
 const NAMES = ['FAITH Agency', 'FAITH Agency Group', 'faithagency.uz'];
 
 export const siteFacts = (description: string): Fact => ({
   '@graph': [
-    { '@type': 'Organization', ...faith, name: 'FAITH', alternateName: NAMES, url: SITE, logo: `${SITE}/icons/icon-512.png`, description },
+    {
+      '@type': 'Organization', ...faith, name: 'FAITH', alternateName: NAMES, url: SITE, logo: `${SITE}/icons/icon-512.png`, description,
+      // Based in Uzbekistan: not to be taken for an agency of a similar name elsewhere.
+      address: { '@type': 'PostalAddress', addressCountry: 'UZ' }, areaServed: 'UZ', foundingLocation: { '@type': 'Country', name: 'Uzbekistan' },
+      founder: { '@id': founder['@id'], '@type': 'Person', name: FOUNDER.name }, sameAs: [FOUNDER.telegram],
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: FOUNDER.email, telephone: FOUNDER.phone, availableLanguage: ['uz', 'ru', 'en'] },
+    },
     { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'FAITH', alternateName: NAMES, url: SITE, publisher: faith, inLanguage: [...routing.locales] },
   ],
 });

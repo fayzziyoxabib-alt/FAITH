@@ -246,7 +246,8 @@
     "CANNOT_REPORT_SELF": "Oʻz kontentingiz ustidan shikoyat qila olmaysiz.",
     "REPORT_TARGET_NOT_FOUND": "Bu narsa topilmadi yoki olib tashlangan.",
     "REPORT_NOT_FOUND": "Shikoyat topilmadi.",
-    "REPORT_NEEDS_CONSOLE": "Buni oʻz boʻlimida hal qiling."
+    "REPORT_NEEDS_CONSOLE": "Buni oʻz boʻlimida hal qiling.",
+    "LEAD_NOT_SENT": "Ariza yuborilmadi. Birozdan keyin qayta urinib koʻring yoki Telegramʼda yozing."
   },
   "status": {
     "DRAFT": "Qoralama",
@@ -396,7 +397,8 @@
     "downloadShort": "Yuklab olish",
     "orgs": "Universitetlar",
     "news": "Yangiliklar va tadbirlar",
-    "videos": "Videolar"
+    "videos": "Videolar",
+    "founder": "Yaratuvchi"
   },
   "footer": {
     "platform": "Platforma",
@@ -1050,7 +1052,49 @@
     "title": "Raqamli tadbirkorlik uchun operatsion tizim",
     "p1": "FAITH xarid, savdo, ishga olish, oʻqitish va yaratishni bitta akkauntga jamlaydi, shuning uchun odamlar rollar orasida qaytadan boshlamasdan oʻta oladi.",
     "p2": "Biz Oʻzbekistondan, oʻzbek tilini birinchi til qilib boshlayapmiz va birinchi kundan butun dunyo uchun quryapmiz.",
-    "p3": "Bu yerdagi hamma narsa oddiy vaʼdaga tayanadi: aniq komissiya, qayd etilgan pul va inson tushuntira oladigan qarorlar."
+    "p3": "Bu yerdagi hamma narsa oddiy vaʼdaga tayanadi: aniq komissiya, qayd etilgan pul va inson tushuntira oladigan qarorlar.",
+    "metaTitle": "FAITH haqida va uning asoschisi Fayzziyo",
+    "metaDescription": "FAITH Agency — Oʻzbekistonda yaratilgan raqamli platforma. Asoschisi Fayzziyo, dasturiy muhandis. Bogʻlanish: email, telefon, Telegram yoki ariza.",
+    "founder": {
+      "eyebrow": "Yaratuvchi",
+      "role": "Asoschi va dasturiy muhandis",
+      "bio1": "Men Oʻzbekistonlik dasturiy muhandis va texnologik tadbirkorman. Professional raqamli mahsulotlar, kengaytiriladigan dasturiy yechimlar va zamonaviy veb tajribalar yarataman.",
+      "bio2": "Zamonaviy veb dasturlash, full-stack muhandislik, interaktiv 3D texnologiyalar va raqamli mahsulotlar ishlab chiqish yoʻnalishlarida ishlayman.",
+      "bio3": "Men FAITH asoschisiman: Oʻzbekistondan boshlangan va butun dunyoga moʻljallangan kreatorlar va savdo platformasi.",
+      "location": "Oʻzbekiston",
+      "language": "Asosiy til: oʻzbek",
+      "stack": "Texnologiyalar",
+      "expertise": "Yoʻnalishlar",
+      "areas": {
+        "fullstack": "Full-stack veb dasturlash",
+        "engineering": "Dasturiy muhandislik",
+        "web3d": "Interaktiv 3D veb tajribalar",
+        "ai": "Sunʼiy intellekt integratsiyasi",
+        "commerce": "Elektron tijorat",
+        "saas": "SaaS mahsulotlar",
+        "automation": "Biznes avtomatlashtirish",
+        "telegram": "Telegram botlar va mini ilovalar",
+        "api": "API integratsiyasi",
+        "architecture": "Raqamli platforma arxitekturasi"
+      },
+      "focusTitle": "Hozirgi maqsad",
+      "focus": "FAITHʼni qurish: kreatorlar, bizneslar, xizmat koʻrsatuvchilar va mijozlarni bogʻlaydigan yangi avlod raqamli ekotizim.",
+      "philosophyTitle": "Qarash",
+      "philosophy": "Gʻoyani ishlaydigan, kengayadigan va foydali mahsulotga aylantirishga ishonaman. Maqsadim shunchaki kod yozish emas, haqiqiy muammolarni hal qiladigan va uzoq muddatli qiymat yaratadigan yechimlar qurish.",
+      "contactTitle": "Bogʻlanish",
+      "collab": "Texnologik hamkorlik, biznes sherikligi, startap imkoniyatlari va yangi dasturiy loyihalar uchun ochiqman.",
+      "email": "Email",
+      "phone": "Telefon",
+      "telegram": "Telegram",
+      "formTitle": "Ariza qoldiring",
+      "formBody": "Ismingiz va raqamingizni qoldiring, oʻzim bogʻlanaman.",
+      "firstName": "Ism",
+      "lastName": "Familiya",
+      "phoneField": "Telefon raqam",
+      "phoneHint": "Oʻzbekiston mobil raqami, +998 bilan.",
+      "send": "Yuborish",
+      "sent": "Arizangiz yuborildi. Tez orada bogʻlanaman."
+    }
   },
   "developers": {
     "title": "FAITH ustida quring",

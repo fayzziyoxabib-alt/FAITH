@@ -65,7 +65,7 @@ export async function Footer() {
   const columns = [
     { title: t('footer.platform'), links: [['/courses', t('nav.courses')], ['/orgs', t('nav.orgs')], ['/news', t('nav.news')], ['/videos', t('nav.videos')], ['/services', t('nav.services')], ['/marketplace', t('nav.marketplace')], ['/jobs', t('nav.jobs')], ['/rewards', t('nav.rewards')], ['/creators', t('nav.creators')], ['/leaderboard', t('nav.leaderboard')]] },
     { title: t('footer.build'), links: [['/developers', t('nav.developers')], ['/apps', t('nav.apps')], ['/pricing', t('nav.pricing')], ['/explore', t('nav.explore')], ['/download', t('nav.download')]] },
-    { title: t('footer.company'), links: [['/about', t('nav.about')], ['/help', t('nav.help')], ['/terms', t('nav.terms')], ['/privacy', t('nav.privacy')]] },
+    { title: t('footer.company'), links: [['/about', t('nav.about')], ['/about#founder', t('nav.founder')], ['/help', t('nav.help')], ['/terms', t('nav.terms')], ['/privacy', t('nav.privacy')]] },
   ];
   return (
     <footer className="relative overflow-hidden">
