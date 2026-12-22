@@ -157,7 +157,8 @@ export class DeveloperService implements OnModuleInit {
     const app = await this.prisma.db.appListing.findUnique({ where: { slug } });
     if (!app) throw notFound('APP_NOT_FOUND');
     const installed = await this.prisma.db.appInstallation.findUnique({ where: { appId_userId: { appId: app.id, userId } } });
-    if (!installed) throw forbidden('INSTALL_REQUIRED');
+    // Only someone who really has the app (paid for, if it costs money) rates it.
+    if (!installed || !['ACTIVE', 'UNINSTALLED'].includes(installed.status)) throw forbidden('INSTALL_REQUIRED');
     return this.prisma.db.appReview.upsert({
       where: { appId_userId: { appId: app.id, userId } },
       update: { rating, body },

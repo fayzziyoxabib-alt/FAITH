@@ -85,7 +85,8 @@ export class CommunicationService {
       where: { id },
       include: {
         participants: { include: { user: person } },
-        messages: { orderBy: { createdAt: 'asc' }, take: 200, include: { sender: person } },
+        // The latest 200, so a long conversation still shows what was said last.
+        messages: { orderBy: { createdAt: 'desc' }, take: 200, include: { sender: person } },
       },
     });
     if (!conv || !conv.participants.some((p) => p.userId === userId)) throw notFound('CONVERSATION_NOT_FOUND');
@@ -93,7 +94,7 @@ export class CommunicationService {
       where: { conversationId_userId: { conversationId: id, userId } },
       data: { lastReadAt: new Date() },
     });
-    return conv;
+    return { ...conv, messages: conv.messages.reverse() };
   }
 
   async send(id: string, userId: string, body: string) {

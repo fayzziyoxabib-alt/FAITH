@@ -202,7 +202,8 @@ export class CreatorController {
 
   @Post('communities') @RequirePermission('community.manage')
   createCommunity(@Auth() a: AuthContext, @ZBody(communityBody) b: z.infer<typeof communityBody>) {
-    return this.creator.createCommunity(a.user.id, b, a.user.locale);
+    // Only the founder ties a community to a plan, which makes every new subscriber a member.
+    return this.creator.createCommunity(a.user.id, a.roles.includes('founder') ? b : { ...b, grantPlanKey: null }, a.user.locale);
   }
 
   @Post('communities/:slug/join')

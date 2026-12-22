@@ -45,5 +45,6 @@ export function setupOpenApi(app: INestApplication) {
     .addCookieAuth('faith_session')
     .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
     .build();
-  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, config), { jsonDocumentUrl: 'docs/openapi.json' });
+  // The full map of routes, admin ones included, is for development only.
+  if (process.env.NODE_ENV !== 'production') SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, config), { jsonDocumentUrl: 'docs/openapi.json' });
 }

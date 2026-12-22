@@ -100,7 +100,7 @@ export class SupportService {
         assignedTo: { select: { profile: { select: { displayName: true } } } },
         messages: {
           where: after ? { createdAt: { gte: after } } : undefined,
-          orderBy: { createdAt: 'asc' }, take: 200,
+          orderBy: { createdAt: 'desc' }, take: 200,
           select: { id: true, author: true, body: true, createdAt: true, authorUser: { select: { profile: { select: { displayName: true } } } } },
         },
       },
@@ -109,7 +109,7 @@ export class SupportService {
       id: chat.id, status: chat.status, rating: chat.rating, createdAt: chat.createdAt,
       agent: chat.status === 'ACTIVE' ? chat.assignedTo?.profile?.displayName ?? null : null,
       typing: this.busy.has(chat.id),
-      messages: chat.messages.map((m) => ({ id: m.id, author: m.author, body: m.body, createdAt: m.createdAt, name: m.author === 'AGENT' ? m.authorUser?.profile?.displayName ?? null : null })),
+      messages: chat.messages.reverse().map((m) => ({ id: m.id, author: m.author, body: m.body, createdAt: m.createdAt, name: m.author === 'AGENT' ? m.authorUser?.profile?.displayName ?? null : null })),
     };
   }
 

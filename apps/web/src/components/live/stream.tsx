@@ -251,7 +251,7 @@ export function BroadcastViewer({ stream, me, watermark, locale }: {
             {pass.onStage && (
               <div className="absolute inset-x-0 bottom-2 z-30 flex items-center justify-center gap-2 px-2">
                 <MediaToggles />
-                <button onClick={() => void leaveStage()} className="rounded-full bg-[#e5484d] px-4 py-2.5 text-sm font-medium text-white">{t('live.stream.leaveStage')}</button>
+                <button onClick={() => void leaveStage()} className={buttonClass('danger', 'sm')}>{t('live.stream.leaveStage')}</button>
               </div>
             )}
           </LiveKitRoom>

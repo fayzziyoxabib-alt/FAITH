@@ -70,7 +70,8 @@ export class SafetyService {
     const key = { reporterId: userId, kind: input.kind, targetId: input.targetId };
     await this.prisma.db.contentReport.upsert({
       where: { reporterId_kind_targetId: key },
-      update: data,
+      // Reported again after a decision: it goes back to the queue.
+      update: { ...data, status: 'OPEN', decidedById: null, decidedAt: null },
       create: { ...key, ...data, authorId: target.authorId, excerpt: target.excerpt.slice(0, 500) },
     });
     return { status: 'ok' };

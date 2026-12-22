@@ -540,7 +540,12 @@ describe('automation', () => {
   });
 
   it('grants community access when a subscription activates', async () => {
+    // Only the founder ties a community to a plan; anyone else's request loses the tie.
+    const creator = await t.signUp(['create']);
+    const theirs = (await creator.agent.post('/v1/communities').send({ name: t.unique('Spam lounge'), description: 'x', visibility: 'PRIVATE', grantPlanKey: 'pro' }).expect(201)).body;
+    expect((await t.db.community.findUniqueOrThrow({ where: { id: theirs.id } })).grantPlanKey).toBeNull();
     const owner = await t.signUp(['create']);
+    await t.makeStaff(owner.id, 'founder');
     const c = (await owner.agent.post('/v1/communities').send({ name: t.unique('Pro lounge'), description: 'For Pro', visibility: 'PRIVATE', grantPlanKey: 'pro' }).expect(201)).body;
     await t.db.automationRule.upsert({
       where: { key: 'grant-plan-communities' },

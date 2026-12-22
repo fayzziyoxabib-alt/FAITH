@@ -7,3 +7,6 @@ test-results
 playwright-report
 *.log
 public-assets
+
+# Every environment file, whatever its suffix.
+.env*

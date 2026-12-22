@@ -218,10 +218,12 @@ export class VideoService {
   }
 
   async moderate(id: string, actorId: string, status: 'VISIBLE' | 'HIDDEN' | 'REMOVED') {
-    const v = await this.prisma.db.video.findUnique({ where: { id }, select: { id: true, ownerId: true, title: true } });
+    const v = await this.prisma.db.video.findUnique({ where: { id }, select: { id: true, ownerId: true, title: true, productId: true } });
     if (!v) throw notFound('VIDEO_NOT_FOUND');
     await this.prisma.tx(async (tx) => {
       await tx.video.update({ where: { id }, data: { status } });
+      // Taken down, a paid video is no longer sold either; buyers keep what they bought.
+      if (status !== 'VISIBLE' && v.productId) await tx.product.updateMany({ where: { id: v.productId, status: 'PUBLISHED' }, data: { status: 'ARCHIVED' } });
       if (status !== 'VISIBLE') {
         await tx.notification.create({ data: { userId: v.ownerId, kind: 'video.moderated', params: { title: v.title, status }, href: '/app/videos' } });
       }

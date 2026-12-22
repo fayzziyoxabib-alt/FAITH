@@ -151,13 +151,7 @@ export class AuthService {
       throw unauthorized('INVALID_CREDENTIALS');
     }
     if (!(await verify(user.passwordHash!, body.password))) {
-      const failed = user.failedLoginCount + 1;
-      const lock = failed >= LOCK_AFTER;
-      await this.prisma.db.user.update({
-        where: { id: user.id },
-        data: { failedLoginCount: lock ? 0 : failed, lockedUntil: lock ? new Date(Date.now() + LOCK_MINUTES * 60_000) : undefined },
-      });
-      if (lock) await this.audit.security('auth.locked', { userId: user.id, ip: meta.ip });
+      await this.failedAttempt(user.id, meta.ip);
       throw unauthorized('INVALID_CREDENTIALS');
     }
     // Past this point the caller has proven they know the password.
@@ -165,11 +159,29 @@ export class AuthService {
     if (user.status === 'SUSPENDED') throw forbidden('ACCOUNT_SUSPENDED');
     if (user.twoFactorEnabledAt) {
       if (!body.totp) throw unauthorized('TOTP_REQUIRED');
-      await this.assertSecondFactor(user, body.totp);
+      // A wrong code counts like a wrong password, so codes cannot be guessed endlessly.
+      await this.assertSecondFactor(user, body.totp).catch(async (err: unknown) => {
+        await this.failedAttempt(user.id, meta.ip);
+        throw err;
+      });
     }
     await this.prisma.db.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
     await this.audit.security('auth.login', { userId: user.id, ip: meta.ip });
     return this.createSession(user.id, meta);
+  }
+
+  /**
+   * Counts a failed sign-in in the database itself, so attempts sent at the same moment all
+   * count; past the limit the account rests for a while.
+   */
+  private async failedAttempt(userId: string, ip?: string) {
+    const { failedLoginCount } = await this.prisma.db.user.update({ where: { id: userId }, data: { failedLoginCount: { increment: 1 } }, select: { failedLoginCount: true } });
+    if (failedLoginCount < LOCK_AFTER) return;
+    const locked = await this.prisma.db.user.updateMany({
+      where: { id: userId, failedLoginCount: { gte: LOCK_AFTER } },
+      data: { failedLoginCount: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) },
+    });
+    if (locked.count) await this.audit.security('auth.locked', { userId, ip });
   }
 
   async assertSecondFactor(user: User, code: string) {

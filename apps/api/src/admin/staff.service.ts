@@ -3,6 +3,7 @@
  * super admins), and the founder's launch reset that removes every account and everything made
  * with them before real people arrive, leaving only the team the founder names.
  */
+import { SYSTEM_RULES } from '@faith/automation';
 import { Injectable } from '@nestjs/common';
 import { FOUNDER_ROLE, STAFF_ROLES } from '@faith/config';
 import type { launchResetBody, staffInviteBody } from '@faith/validators';
@@ -161,6 +162,15 @@ export class StaffService {
         },
       });
     }, { timeout: 120_000, maxWait: 20_000 });
+    // The platform's own notification rules go with the wipe; they are put back at once, so
+    // sales, purchases and refunds keep telling people without waiting for a restart.
+    for (const rule of SYSTEM_RULES) {
+      await db.automationRule.upsert({
+        where: { key: rule.key },
+        update: { name: rule.name, trigger: rule.trigger, actions: rule.actions },
+        create: { key: rule.key, name: rule.name, trigger: rule.trigger, actions: rule.actions },
+      });
+    }
     logger.warn({ backup: backup.name, tables: wipe.length, team: team.length }, 'launch reset: every account removed');
     return { backup: backup.name, removed: preview.counts, team: team.map((m) => ({ email: m.email, roles: m.roles })) };
   }

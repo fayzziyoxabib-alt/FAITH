@@ -136,7 +136,8 @@ export class MediaService implements OnApplicationBootstrap {
     const at = new AccessToken(key, secret, {
       identity: j.identity,
       name: j.name,
-      ttl: j.ttlSeconds ?? 6 * 3600,
+      // Short-lived: someone removed or blocked cannot come back on an old pass. The app asks again.
+      ttl: j.ttlSeconds ?? 10 * 60,
       metadata: j.metadata ? JSON.stringify(j.metadata) : undefined,
     });
     at.addGrant({

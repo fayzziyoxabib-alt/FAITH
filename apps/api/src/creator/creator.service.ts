@@ -93,7 +93,8 @@ export class CreatorService {
         sections: { orderBy: { position: 'asc' }, include: { lessons: { orderBy: { position: 'asc' }, include: { quiz: { select: { id: true } } } } } },
       },
     });
-    if (!c || (c.status !== 'PUBLISHED' && c.creatorId !== userId)) throw notFound('COURSE_NOT_FOUND');
+    // Unpublished, a course stays open to its author and to whoever already has access (a buyer, a member).
+    if (!c || (c.status !== 'PUBLISHED' && c.creatorId !== userId && !(userId && c.status !== 'ARCHIVED' && await this.hasAccess(c, userId)))) throw notFound('COURSE_NOT_FOUND');
     const [why, enrollment] = userId
       ? await Promise.all([
           courseAccess(this.prisma.db, c, userId),
@@ -242,7 +243,7 @@ export class CreatorService {
   private async watchableLesson(lessonId: string, userId?: string) {
     const lesson = await this.prisma.db.lesson.findUnique({ where: { id: lessonId }, include: { section: { include: { course: true } } } });
     const course = lesson?.section.course;
-    if (!lesson || !course || (course.status !== 'PUBLISHED' && course.creatorId !== userId)) throw notFound('LESSON_NOT_FOUND');
+    if (!lesson || !course || (course.status !== 'PUBLISHED' && course.creatorId !== userId && !(userId && course.status !== 'ARCHIVED' && await this.hasAccess(course, userId)))) throw notFound('LESSON_NOT_FOUND');
     if (!lesson.isPreview) {
       if (!userId) throw unauthorized();
       if (!(await this.hasAccess(course, userId))) throw forbidden('COURSE_ACCESS_REQUIRED');
@@ -347,7 +348,7 @@ export class CreatorService {
           take: 30,
           include: {
             author,
-            comments: { where: { status: 'VISIBLE', authorId }, orderBy: { createdAt: 'asc' }, take: 20, include: { author } },
+            comments: { where: { status: 'VISIBLE', authorId }, orderBy: { createdAt: 'desc' }, take: 50, include: { author } },
           },
         })
       : [],
@@ -355,7 +356,7 @@ export class CreatorService {
       where: { communityId: c.id, status: 'LIVE' }, orderBy: { startedAt: 'desc' }, take: 3, select: { id: true, title: true, startedAt: true },
     })]);
     // Where a video is stored never leaves the server; the page only learns that there is one.
-    const posts = rows.map(({ videoKey, drmVideoId, ...p }) => ({ ...p, hasVideo: !!videoKey || !!drmVideoId, drm: !!drmVideoId }));
+    const posts = rows.map(({ videoKey, drmVideoId, ...p }) => ({ ...p, comments: p.comments.reverse(), hasVideo: !!videoKey || !!drmVideoId, drm: !!drmVideoId }));
     return { ...c, member, canRead, posts, live };
   }
 

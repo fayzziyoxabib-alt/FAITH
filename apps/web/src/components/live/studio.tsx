@@ -183,7 +183,7 @@ export function StudioApp({ stream }: { stream: StreamDetail }) {
         {status === 'LIVE' ? (
           <button onClick={() => setEnding(true)} aria-label={t('live.stream.end')} className={buttonClass('danger', 'sm')}><Square size={14} /><span className="max-sm:hidden">{t('live.stream.end')}</span><span className="sm:hidden">{t('live.call.leaveShort')}</span></button>
         ) : (
-          <button onClick={() => void goLive()} disabled={busy} className="flex h-9 items-center gap-2 rounded-full bg-[#ff3b3b] px-4 text-sm font-semibold text-white transition hover:bg-[#ff5252] disabled:opacity-40">
+          <button onClick={() => void goLive()} disabled={busy} className={buttonClass('danger', 'sm')}>
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Radio size={15} />}{t('live.stream.goLive')}
           </button>
         )}

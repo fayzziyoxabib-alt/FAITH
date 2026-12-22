@@ -79,7 +79,7 @@ function Lobby({ code, tick, onCount }: { code: string; tick: number; onCount: (
           <li key={k.id} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2">
             <span className="min-w-0 flex-1 truncate text-sm">{k.name}</span>
             <button onClick={() => void decide(k.id, false)} aria-label={t('live.meet.deny')} className="rounded-lg p-1.5 text-negative hover:bg-surface-3"><UserX size={16} /></button>
-            <button onClick={() => void decide(k.id, true)} className="flex items-center gap-1 rounded-lg bg-neon px-2.5 py-1.5 text-xs font-semibold text-black"><UserCheck size={14} />{t('live.meet.admit')}</button>
+            <button onClick={() => void decide(k.id, true)} className={buttonClass('primary', 'sm')}><UserCheck size={14} />{t('live.meet.admit')}</button>
           </li>
         ))}
       </ul>
