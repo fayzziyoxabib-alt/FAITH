@@ -41,6 +41,17 @@ describe('audit fixes', () => {
     expect((await t.db.store.findFirstOrThrow({ where: { ownerId: seller.id } })).status).toBe('SUSPENDED');
   });
 
+  it('takes no payment inside the phone apps, and leaves everything else to them', async () => {
+    const buyer = await t.signUp();
+    const inApp = 'Mozilla/5.0 (Linux; Android 15) FAITHApp/2.4.0 (Android) FAITHAppView';
+    const refused = await buyer.agent.post('/v1/billing/upgrade').set('user-agent', inApp).send({ interval: 'MONTHLY', idempotencyKey: t.unique('k'), badgeKind: 'seller' }).expect(403);
+    expect(refused.body.error.code).toBe('PURCHASE_NOT_IN_APP');
+    await buyer.agent.post('/v1/checkout').set('user-agent', inApp).send({ idempotencyKey: t.unique('k') }).expect(403);
+    // The app's own screens (not the web view) and everything that is not a purchase pass.
+    await buyer.agent.post('/v1/checkout').set('user-agent', 'FAITHApp/2.4.0 (Android)').send({ idempotencyKey: t.unique('k') }).expect(400);
+    await buyer.agent.get('/v1/me').set('user-agent', inApp).expect(200);
+  });
+
   it('closes a refunded paid community again', async () => {
     const seller = await t.signUp(['sell']);
     const buyer = await t.signUp();

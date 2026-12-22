@@ -25,6 +25,22 @@ function serverTiming(_req: IncomingMessage, res: ServerResponse, next: () => vo
   next();
 }
 
+/**
+ * Inside the phone apps' web view (marked FAITHAppView) nothing is bought: Google Play and the
+ * App Store take digital purchases only through their own billing. The same purchase stays open
+ * on the website.
+ */
+const PURCHASES = /^\/v1\/(checkout|billing\/upgrade|cart\/items|payments\/[^/]+\/receipt|orgs\/[^/]+\/access\/checkout|ads\/[^/]+\/fund)$/;
+function noPurchaseInApp(req: IncomingMessage & { path?: string; method?: string }, res: ServerResponse, next: () => void) {
+  if (req.method === 'POST' && /FAITHAppView/.test(req.headers['user-agent'] ?? '') && PURCHASES.test(req.path ?? '')) {
+    res.statusCode = 403;
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ error: { code: 'PURCHASE_NOT_IN_APP' } }));
+    return;
+  }
+  next();
+}
+
 /** Shared by the server and the integration tests, so tests run the real middleware stack. */
 export function configureApp(app: INestApplication) {
   const express = app as NestExpressApplication;
@@ -32,6 +48,7 @@ export function configureApp(app: INestApplication) {
   app.use(serverTiming);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
   app.use(cookieParser());
+  app.use(noPurchaseInApp);
   app.enableCors({ origin: env.WEB_ORIGIN, credentials: true });
   app.setGlobalPrefix('v1');
   app.enableShutdownHooks();

@@ -256,7 +256,8 @@
     "STORE_OWES_FAITH": "你的店铺欠 FAITH 佣金，请先结清。",
     "REFUND_NOT_AWAITING_TRANSFER": "该退款不在等待转账。",
     "AD_BUDGET_TOO_SMALL": "广告预算太少。",
-    "PARTICIPANT_NOT_AVAILABLE": "无法将此人加入分成。"
+    "PARTICIPANT_NOT_AVAILABLE": "无法将此人加入分成。",
+    "PURCHASE_NOT_IN_APP": "此购买无法在应用内完成。"
   },
   "status": {
     "DRAFT": "草稿",
@@ -3544,5 +3545,10 @@
       "title": "下载 FAITH 应用：Windows 与 Android",
       "description": "在电脑或手机上安装 FAITH：一个账号即可使用课程、聊天和视频。"
     }
+  },
+  "inApp": {
+    "title": "应用内不可用",
+    "body": "本应用不进行购买和支付，其他功能都可在此使用。",
+    "back": "返回"
   }
 }

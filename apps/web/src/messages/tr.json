@@ -256,7 +256,8 @@
     "STORE_OWES_FAITH": "Mağazanızın FAITH'e komisyon borcu var. Önce borcu kapatın.",
     "REFUND_NOT_AWAITING_TRANSFER": "Bu iade bir transfer beklemiyor.",
     "AD_BUDGET_TOO_SMALL": "Reklam bütçesi çok küçük.",
-    "PARTICIPANT_NOT_AVAILABLE": "Bu kişi paylara eklenemez."
+    "PARTICIPANT_NOT_AVAILABLE": "Bu kişi paylara eklenemez.",
+    "PURCHASE_NOT_IN_APP": "Bu satın alma uygulamada yapılamaz."
   },
   "status": {
     "DRAFT": "Taslak",
@@ -3544,5 +3545,10 @@
       "title": "FAITH uygulamasını indirin: Windows ve Android",
       "description": "FAITH’i bilgisayarınıza veya telefonunuza kurun: kurslar, sohbet ve videolar tek hesapta."
     }
+  },
+  "inApp": {
+    "title": "Uygulamada yok",
+    "body": "Satın alma ve ödemeler bu uygulamada yapılmaz. Geri kalan her şey burada çalışır.",
+    "back": "Geri"
   }
 }

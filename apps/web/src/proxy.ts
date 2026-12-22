@@ -15,9 +15,19 @@ const prefixOf = (path: string) => routing.locales.find((l) => l !== routing.def
  * On a first visit to an address without a language, a person is sent to their own language (see
  * pickLocale). After that the language they read last, or chose, stays: nobody is moved again.
  */
+/** Pages where something is paid for. Inside the phone apps' web view they lead to a note instead. */
+const PURCHASE_PAGE = /^\/(cart|checkout|buy|pricing|access|app\/billing)(\/|$)/;
+
 export default function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const prefix = prefixOf(pathname);
+  const bare = prefix ? pathname.slice(prefix.length + 1) || '/' : pathname;
+  if (/FAITHAppView/.test(req.headers.get('user-agent') ?? '') && PURCHASE_PAGE.test(bare)) {
+    const to = req.nextUrl.clone();
+    to.pathname = `${prefix ? `/${prefix}` : ''}/in-app`;
+    to.search = '';
+    return NextResponse.redirect(to, 307);
+  }
   // A page someone opens (not a prefetch); only a whole page load is ever redirected.
   const visit = req.method === 'GET' && !req.headers.has('next-router-prefetch');
   const load = visit && !req.headers.has('rsc');

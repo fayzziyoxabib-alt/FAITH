@@ -256,7 +256,8 @@
     "STORE_OWES_FAITH": "Your store owes FAITH commission. Settle it first.",
     "REFUND_NOT_AWAITING_TRANSFER": "This refund is not waiting for a transfer.",
     "AD_BUDGET_TOO_SMALL": "The ad budget is too small.",
-    "PARTICIPANT_NOT_AVAILABLE": "This person cannot be added to the shares."
+    "PARTICIPANT_NOT_AVAILABLE": "This person cannot be added to the shares.",
+    "PURCHASE_NOT_IN_APP": "This purchase is not available in the app."
   },
   "status": {
     "DRAFT": "Draft",
@@ -3544,5 +3545,10 @@
       "title": "Download the FAITH app for Windows and Android",
       "description": "Install FAITH on your computer or phone: courses, chat and videos in one account."
     }
+  },
+  "inApp": {
+    "title": "Not available in the app",
+    "body": "Purchases and payments are not made in this app. Everything else works here.",
+    "back": "Back"
   }
 }

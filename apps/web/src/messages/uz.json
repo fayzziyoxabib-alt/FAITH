@@ -256,7 +256,8 @@
     "STORE_OWES_FAITH": "Doʻkoningiz FAITHga komissiya qarzdor. Avval qarzni yoping.",
     "REFUND_NOT_AWAITING_TRANSFER": "Bu refund pul qaytarilishini kutmayapti.",
     "AD_BUDGET_TOO_SMALL": "Reklama byudjeti juda kichik.",
-    "PARTICIPANT_NOT_AVAILABLE": "Bu odamni ulushga qoʻshib boʻlmaydi."
+    "PARTICIPANT_NOT_AVAILABLE": "Bu odamni ulushga qoʻshib boʻlmaydi.",
+    "PURCHASE_NOT_IN_APP": "Bu xarid ilovada amalga oshirilmaydi."
   },
   "status": {
     "DRAFT": "Qoralama",
@@ -3544,5 +3545,10 @@
       "title": "FAITH ilovasini yuklab olish: Windows va Android",
       "description": "FAITH ilovasini kompyuter yoki telefoningizga oʻrnating: kurslar, chat va videolar bitta akkauntda."
     }
+  },
+  "inApp": {
+    "title": "Bu ilovada mavjud emas",
+    "body": "Xarid va toʻlovlar bu ilovada qilinmaydi. Qolgan hamma narsa shu yerda ishlaydi.",
+    "back": "Orqaga"
   }
 }

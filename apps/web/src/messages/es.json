@@ -256,7 +256,8 @@
     "STORE_OWES_FAITH": "Tu tienda debe comisión a FAITH. Págala primero.",
     "REFUND_NOT_AWAITING_TRANSFER": "Este reembolso no espera una transferencia.",
     "AD_BUDGET_TOO_SMALL": "El presupuesto del anuncio es demasiado pequeño.",
-    "PARTICIPANT_NOT_AVAILABLE": "No se puede añadir a esta persona a los repartos."
+    "PARTICIPANT_NOT_AVAILABLE": "No se puede añadir a esta persona a los repartos.",
+    "PURCHASE_NOT_IN_APP": "Esta compra no está disponible en la app."
   },
   "status": {
     "DRAFT": "Borrador",
@@ -3544,5 +3545,10 @@
       "title": "Descarga la app de FAITH para Windows y Android",
       "description": "Instala FAITH en tu ordenador o teléfono: cursos, chat y vídeos en una sola cuenta."
     }
+  },
+  "inApp": {
+    "title": "No disponible en la app",
+    "body": "En esta app no se hacen compras ni pagos. Todo lo demás funciona aquí.",
+    "back": "Volver"
   }
 }
