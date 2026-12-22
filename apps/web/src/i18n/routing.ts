@@ -6,5 +6,8 @@ export const routing = defineRouting({
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'as-needed',
+  // The first visit is sent to the visitor's language by the proxy (lib/visitor-locale); after
+  // that this cookie, which the language menu also writes, keeps the language they read last.
   localeDetection: false,
+  localeCookie: { name: 'FAITH_LANG', maxAge: 365 * 86_400 },
 });

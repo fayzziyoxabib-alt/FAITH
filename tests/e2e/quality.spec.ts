@@ -116,8 +116,10 @@ test.describe('three.js', () => {
 
 test.describe('languages', () => {
   for (const locale of LOCALES) {
-    test(`${locale} renders with the right direction`, async ({ page }) => {
+    test(`${locale} renders with the right direction`, async ({ page, baseURL }) => {
       const prefix = locale === 'uz' ? '' : `/${locale}`;
+      // Someone who already reads FAITH in Uzbek; a first visit would follow the browser's language.
+      await page.context().addCookies([{ name: 'FAITH_LANG', value: 'uz', url: baseURL! }]);
       const res = await page.goto(`${prefix}/marketplace`);
       expect(res?.status()).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -127,7 +129,13 @@ test.describe('languages', () => {
     });
   }
 
-  test('Uzbek is the default language', async ({ page }) => {
+  test('a first visit opens in the visitor\'s language, and a chosen language stays', async ({ page }) => {
+    // This browser speaks English (en-US).
+    await page.goto('/pricing');
+    await page.waitForURL(/\/en\/pricing/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('button', { name: 'Language' }).click();
+    await page.getByRole('menuitem', { name: 'Oʻzbekcha' }).click();
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
   });
