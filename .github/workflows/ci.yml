@@ -53,7 +53,20 @@ jobs:
           node-version: 24
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # The browser is kept between runs; its system packages come from apt, which sometimes hangs,
+      # so each try has a time limit and a stuck one is tried again.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Browser
+        timeout-minutes: 8
+        run: |
+          for try in 1 2 3; do
+            timeout 150 pnpm exec playwright install --with-deps chromium && exit 0
+            echo "Browser install try $try did not finish; trying again."
+          done
+          exit 1
       - name: Configure
         run: |
           cp .env.example .env
