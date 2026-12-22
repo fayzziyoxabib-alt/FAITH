@@ -1,4 +1,5 @@
 import { pageMetadata } from '@/lib/meta';
+import { ORG_TYPES } from '@faith/config';
 import { OrgLogo } from '@/components/campus/cards';
 import { Badge, EmptyState, LinkButton, cx, fieldClass } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
@@ -8,7 +9,8 @@ import { getTranslations } from 'next-intl/server';
 import { MapPin, Search, ShieldCheck } from 'lucide-react';
 
 type Row = OrgBrandRow & { _count: { members: number; courses: number } };
-const TYPES = ['', 'UNIVERSITY', 'LEARNING_CENTER', 'BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'NONPROFIT'];
+// Every kind of organization, from the one list the rest of FAITH uses.
+const TYPES = ['', ...ORG_TYPES];
 
 export async function generateMetadata() {
   const t = await getTranslations();

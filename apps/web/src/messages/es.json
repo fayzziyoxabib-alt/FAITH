@@ -2999,7 +2999,9 @@
         "BRAND": "Marcas",
         "AGENCY": "Agencias",
         "STUDIO": "Estudios",
-        "NONPROFIT": "Sin ánimo de lucro"
+        "NONPROFIT": "Sin ánimo de lucro",
+        "ONLINE_COURSE": "Cursos en línea",
+        "SOLO_TEACHER": "Profesores independientes"
       },
       "identity": "Datos legales",
       "name": "Nombre",

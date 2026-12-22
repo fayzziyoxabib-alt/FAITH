@@ -2999,7 +2999,9 @@
         "BRAND": "Brands",
         "AGENCY": "Agencies",
         "STUDIO": "Studios",
-        "NONPROFIT": "Non-profits"
+        "NONPROFIT": "Non-profits",
+        "ONLINE_COURSE": "Online courses",
+        "SOLO_TEACHER": "Independent teachers"
       },
       "identity": "Legal details",
       "name": "Name",

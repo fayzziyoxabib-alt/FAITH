@@ -150,7 +150,10 @@ export const storeBody = z.object({
   currency: currency.default('USD'),
   orgId: z.string().optional(),
 });
+// An update changes only what it sends: defaults belong to creation (a missing currency used to
+// turn a soum store into dollars).
 export const storeUpdateBody = storeBody.partial().extend({
+  currency: currency.optional(),
   theme: z.object({ accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), layout: z.enum(['grid', 'list']).optional() }).optional(),
 });
 
@@ -173,7 +176,7 @@ export const productBody = z.object({
   affiliateBps: z.number().int().min(1).max(5000).nullable().optional(),
   variants: z.array(variantInput).min(1).max(20),
 });
-export const productUpdateBody = productBody.partial();
+export const productUpdateBody = productBody.partial().extend({ tags: tags.optional() });
 /** The simple path: one price, one variant. */
 export const quickProductBody = productBody.omit({ variants: true }).extend({
   variantName: shortText,

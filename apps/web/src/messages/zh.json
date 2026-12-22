@@ -2999,7 +2999,9 @@
         "BRAND": "品牌",
         "AGENCY": "代理机构",
         "STUDIO": "工作室",
-        "NONPROFIT": "非营利组织"
+        "NONPROFIT": "非营利组织",
+        "ONLINE_COURSE": "在线课程",
+        "SOLO_TEACHER": "独立教师"
       },
       "identity": "法律信息",
       "name": "名称",

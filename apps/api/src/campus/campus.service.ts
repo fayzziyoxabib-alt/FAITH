@@ -7,7 +7,7 @@
  * Its members' own products and services appear together in the organization's catalog.
  */
 import { Injectable } from '@nestjs/common';
-import { CAMPUS_ORG_TYPES, CAMPUS_ROLES, FOUNDER_ROLE } from '@faith/config';
+import { CAMPUS_ORG_TYPES, CAMPUS_ROLES, FOUNDER_ROLE, ORG_TYPES } from '@faith/config';
 import { Prisma, type OrgRole, type Organization } from '@faith/database';
 import type { entryBody, entryDecisionBody, formField, memberUpdateBody, organizationBody, orgBrandBody, orgMemberBody, orgPostBody, studentRow } from '@faith/validators';
 import { hash } from '@node-rs/argon2';
@@ -514,7 +514,7 @@ export class CampusService {
 
   directory(type?: string, q?: string) {
     const where: Prisma.OrganizationWhereInput = { ...PUBLIC_ORG };
-    if (type && ['BUSINESS', 'BRAND', 'AGENCY', 'STUDIO', 'UNIVERSITY', 'LEARNING_CENTER', 'NONPROFIT'].includes(type)) where.type = type as Organization['type'];
+    if (type && (ORG_TYPES as readonly string[]).includes(type)) where.type = type as Organization['type'];
     if (q) where.OR = [{ name: { contains: q, mode: 'insensitive' } }, { city: { contains: q, mode: 'insensitive' } }];
     return this.prisma.db.organization.findMany({
       where, orderBy: { verifiedAt: 'desc' }, take: 100,

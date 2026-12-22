@@ -2999,7 +2999,9 @@
         "BRAND": "Brendlar",
         "AGENCY": "Agentliklar",
         "STUDIO": "Studiyalar",
-        "NONPROFIT": "Notijorat tashkilotlar"
+        "NONPROFIT": "Notijorat tashkilotlar",
+        "ONLINE_COURSE": "Onlayn kurslar",
+        "SOLO_TEACHER": "Mustaqil oʻqituvchilar"
       },
       "identity": "Yuridik maʼlumotlar",
       "name": "Nomi",

@@ -2999,7 +2999,9 @@
         "BRAND": "Markalar",
         "AGENCY": "Ajanslar",
         "STUDIO": "Stüdyolar",
-        "NONPROFIT": "Kâr amacı gütmeyenler"
+        "NONPROFIT": "Kâr amacı gütmeyenler",
+        "ONLINE_COURSE": "Online kurslar",
+        "SOLO_TEACHER": "Bağımsız öğretmenler"
       },
       "identity": "Yasal bilgiler",
       "name": "Ad",
