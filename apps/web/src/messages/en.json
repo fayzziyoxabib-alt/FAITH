@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "Another staff member must do this, not the one who approved it.",
     "STORE_OWES_FAITH": "Your store owes FAITH commission. Settle it first.",
     "REFUND_NOT_AWAITING_TRANSFER": "This refund is not waiting for a transfer.",
-    "AD_BUDGET_TOO_SMALL": "The ad budget is too small."
+    "AD_BUDGET_TOO_SMALL": "The ad budget is too small.",
+    "PARTICIPANT_NOT_AVAILABLE": "This person cannot be added to the shares."
   },
   "status": {
     "DRAFT": "Draft",

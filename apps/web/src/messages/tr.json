@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "Bunu onaylayan değil, başka bir çalışan yapmalı.",
     "STORE_OWES_FAITH": "Mağazanızın FAITH'e komisyon borcu var. Önce borcu kapatın.",
     "REFUND_NOT_AWAITING_TRANSFER": "Bu iade bir transfer beklemiyor.",
-    "AD_BUDGET_TOO_SMALL": "Reklam bütçesi çok küçük."
+    "AD_BUDGET_TOO_SMALL": "Reklam bütçesi çok küçük.",
+    "PARTICIPANT_NOT_AVAILABLE": "Bu kişi paylara eklenemez."
   },
   "status": {
     "DRAFT": "Taslak",

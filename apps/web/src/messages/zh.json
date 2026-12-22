@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "此操作须由批准人以外的其他员工完成。",
     "STORE_OWES_FAITH": "你的店铺欠 FAITH 佣金，请先结清。",
     "REFUND_NOT_AWAITING_TRANSFER": "该退款不在等待转账。",
-    "AD_BUDGET_TOO_SMALL": "广告预算太少。"
+    "AD_BUDGET_TOO_SMALL": "广告预算太少。",
+    "PARTICIPANT_NOT_AVAILABLE": "无法将此人加入分成。"
   },
   "status": {
     "DRAFT": "草稿",

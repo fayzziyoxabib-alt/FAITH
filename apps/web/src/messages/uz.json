@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "Buni tasdiqlagan odam emas, boshqa xodim bajarishi kerak.",
     "STORE_OWES_FAITH": "Doʻkoningiz FAITHga komissiya qarzdor. Avval qarzni yoping.",
     "REFUND_NOT_AWAITING_TRANSFER": "Bu refund pul qaytarilishini kutmayapti.",
-    "AD_BUDGET_TOO_SMALL": "Reklama byudjeti juda kichik."
+    "AD_BUDGET_TOO_SMALL": "Reklama byudjeti juda kichik.",
+    "PARTICIPANT_NOT_AVAILABLE": "Bu odamni ulushga qoʻshib boʻlmaydi."
   },
   "status": {
     "DRAFT": "Qoralama",

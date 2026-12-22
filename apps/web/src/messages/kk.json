@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "Мұны мақұлдаған емес, басқа қызметкер орындауы керек.",
     "STORE_OWES_FAITH": "Дүкеніңіз FAITH-ке комиссия қарыз. Алдымен қарызды жабыңыз.",
     "REFUND_NOT_AWAITING_TRANSFER": "Бұл қайтарым аударымды күтіп тұрған жоқ.",
-    "AD_BUDGET_TOO_SMALL": "Жарнама бюджеті тым аз."
+    "AD_BUDGET_TOO_SMALL": "Жарнама бюджеті тым аз.",
+    "PARTICIPANT_NOT_AVAILABLE": "Бұл адамды үлеске қосу мүмкін емес."
   },
   "status": {
     "DRAFT": "Жоба",

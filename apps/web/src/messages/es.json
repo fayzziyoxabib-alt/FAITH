@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "Debe hacerlo otro miembro del equipo, no quien lo aprobó.",
     "STORE_OWES_FAITH": "Tu tienda debe comisión a FAITH. Págala primero.",
     "REFUND_NOT_AWAITING_TRANSFER": "Este reembolso no espera una transferencia.",
-    "AD_BUDGET_TOO_SMALL": "El presupuesto del anuncio es demasiado pequeño."
+    "AD_BUDGET_TOO_SMALL": "El presupuesto del anuncio es demasiado pequeño.",
+    "PARTICIPANT_NOT_AVAILABLE": "No se puede añadir a esta persona a los repartos."
   },
   "status": {
     "DRAFT": "Borrador",

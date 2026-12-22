@@ -255,7 +255,8 @@
     "SECOND_PERSON_REQUIRED": "يجب أن يقوم بذلك موظف آخر غير الذي وافق.",
     "STORE_OWES_FAITH": "على متجرك عمولة مستحقة لـ FAITH. سدّدها أولًا.",
     "REFUND_NOT_AWAITING_TRANSFER": "هذا الاسترداد لا ينتظر تحويلًا.",
-    "AD_BUDGET_TOO_SMALL": "ميزانية الإعلان صغيرة جدًا."
+    "AD_BUDGET_TOO_SMALL": "ميزانية الإعلان صغيرة جدًا.",
+    "PARTICIPANT_NOT_AVAILABLE": "لا يمكن إضافة هذا الشخص إلى الحصص."
   },
   "status": {
     "DRAFT": "مسودة",

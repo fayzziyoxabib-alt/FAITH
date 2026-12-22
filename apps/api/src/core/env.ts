@@ -139,12 +139,11 @@ function load(): Env {
     }
   }
   if (env.MEDIA_PROVIDER === 'fake' && env.NODE_ENV === 'production') throw new Error('MEDIA_PROVIDER=fake cannot run in production.');
-  if (env.NODE_ENV === 'production' && !env.PUBLIC_DEMO) {
-    if (env.PAYMENT_PROVIDER === 'mock' || env.ALLOW_MOCK_PAYMENTS) {
-      throw new Error('The mock payment provider cannot run with NODE_ENV=production.');
-    }
-    if (env.EMAIL_DRIVER === 'dev') throw new Error('EMAIL_DRIVER=dev cannot run in production.');
+  // Pretend payments never run on a production server, demo or not: they would mark orders paid.
+  if (env.NODE_ENV === 'production' && (env.PAYMENT_PROVIDER === 'mock' || env.ALLOW_MOCK_PAYMENTS)) {
+    throw new Error('The mock payment provider cannot run with NODE_ENV=production.');
   }
+  if (env.NODE_ENV === 'production' && !env.PUBLIC_DEMO && env.EMAIL_DRIVER === 'dev') throw new Error('EMAIL_DRIVER=dev cannot run in production.');
   return env;
 }
 

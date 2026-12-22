@@ -303,7 +303,8 @@ export class SellerService {
   async addRevenueShare(productId: string, userId: string, body: z.infer<typeof revenueShareBody>) {
     await this.ownedProduct(productId, userId);
     const participant = await this.prisma.db.user.findUnique({ where: { email: body.participantEmail } });
-    if (!participant) throw notFound('USER_NOT_FOUND');
+    // The same answer for an unknown address as for any refusal: this is not a way to look people up.
+    if (!participant || participant.status !== 'ACTIVE') throw badRequest('PARTICIPANT_NOT_AVAILABLE');
     const existing = await this.prisma.db.revenueShare.findMany({ where: { productId, active: true } });
     const used = existing.reduce((a, s) => a + s.bps, 0);
     if (used + body.bps > 10_000) throw badRequest('SHARES_EXCEED_100');
