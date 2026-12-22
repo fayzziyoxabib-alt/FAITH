@@ -6,6 +6,9 @@ import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 import { Accounts, LedgerService } from './ledger.service';
 
+/** Days a sale's money waits before it can be taken out, so a refund in that time is covered. */
+const holdDays = () => Number(process.env.PAYOUT_HOLD_DAYS ?? 3);
+
 /**
  * Payout requests. FAITH records the obligation; a licensed partner moves the money. No adapter
  * here sends real funds, so `mark_paid` records a transfer made outside the platform.
@@ -78,8 +81,12 @@ export class PayoutsService {
     return this.prisma.tx(async (tx) => {
       // Serialises concurrent requests on one account, so a balance cannot be spent twice.
       await tx.$queryRaw`SELECT "id" FROM "LedgerAccount" WHERE "id" = ${account.id} FOR UPDATE`;
-      const available = await this.ledger.balance(account.key, tx);
-      if (amount > available) throw badRequest('INSUFFICIENT_BALANCE', { availableMinor: available });
+      // Money earned in the last few days waits: a refund in that time must still find it here.
+      const since = new Date(Date.now() - holdDays() * 86_400_000);
+      const recent = await tx.ledgerEntry.aggregate({ where: { accountId: account.id, direction: 'CREDIT', createdAt: { gt: since }, transaction: { kind: { in: ['sale', 'sale_direct', 'reward_accrued', 'app_sale'] } } }, _sum: { amountMinor: true } });
+      const balance = await this.ledger.balance(account.key, tx);
+      const available = balance - (recent._sum.amountMinor ?? 0n);
+      if (amount > available) throw badRequest('INSUFFICIENT_BALANCE', { availableMinor: available > 0n ? available : 0n });
 
       const payout = await tx.payoutRequest.create({
         data: {

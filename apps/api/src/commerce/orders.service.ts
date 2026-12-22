@@ -153,7 +153,7 @@ export class OrdersService implements OnModuleInit {
       for (const [storeId, storeLines] of byStore) {
         const gross = storeLines.map((l) => l.variant.priceMinor * BigInt(l.quantity));
         const storeSubtotal = gross.reduce((a, b) => a + b, 0n);
-        const discount = body.discountCode ? await this.redeem(tx, storeId, body.discountCode, storeSubtotal) : 0n;
+        const discount = body.discountCode ? await this.redeem(tx, storeId, body.discountCode, storeSubtotal, currency) : 0n;
         const net = storeSubtotal - discount;
         const commission = commissionFor(net, bps);
 
@@ -207,10 +207,12 @@ export class OrdersService implements OnModuleInit {
   }
 
   /** Conditional increment, so the last redemption cannot be used twice concurrently. */
-  private async redeem(tx: Tx, storeId: string, code: string, subtotal: bigint) {
-    const d = await tx.discount.findUnique({ where: { storeId_code: { storeId, code } } });
+  private async redeem(tx: Tx, storeId: string, code: string, subtotal: bigint, currency: string) {
+    const d = await tx.discount.findUnique({ where: { storeId_code: { storeId, code } }, include: { store: { select: { currency: true } } } });
     const now = new Date();
     if (!d || !d.active || (d.startsAt && d.startsAt > now) || (d.endsAt && d.endsAt < now)) return 0n;
+    // A fixed amount is in the store's currency: 50,000 soum off is not 50,000 dollars off.
+    if (d.kind === 'FIXED' && d.store.currency !== currency) return 0n;
     const claimed = await tx.discount.updateMany({
       where: { id: d.id, ...(d.maxRedemptions ? { redemptions: { lt: d.maxRedemptions } } : {}) },
       data: { redemptions: { increment: 1 } },
@@ -280,8 +282,11 @@ export class OrdersService implements OnModuleInit {
 
       // Revenue Graph: contractual shares come out of the seller's net, never FAITH's fee.
       const shares = await tx.revenueShare.findMany({ where: { productId: item.productId, active: true } });
+      // Rounding each share up could hand out a tiyin more than there is: never more than the net.
+      let left = sellerNet;
       for (const share of shares) {
-        const amount = commissionFor(sellerNet, share.bps);
+        const amount = min(commissionFor(sellerNet, share.bps), left);
+        left -= amount;
         if (amount === 0n) continue;
         await tx.revenueAllocation.create({
           data: { orderItemId: item.id, shareId: share.id, amountMinor: amount, currency: order.currency },
@@ -390,7 +395,11 @@ export class OrdersService implements OnModuleInit {
   // --- Refunds -------------------------------------------------------------
 
   async requestRefund(userId: string, orderId: string, body: z.infer<typeof refundRequestBody>) {
-    const item = await this.prisma.db.orderItem.findUnique({
+    // Requests for one item are counted one at a time, so several sent at once cannot together
+    // ask for more than was paid.
+    return this.prisma.tx(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "OrderItem" WHERE "id" = ${body.orderItemId} FOR UPDATE`;
+    const item = await tx.orderItem.findUnique({
       where: { id: body.orderItemId },
       include: { order: true, sellerOrder: true, refundLines: { include: { refund: true } } },
     });
@@ -405,12 +414,13 @@ export class OrdersService implements OnModuleInit {
     const amount = body.amountMinor ? BigInt(body.amountMinor) : refundable;
     if (amount > refundable) throw badRequest('REFUND_EXCEEDS_REFUNDABLE', { refundableMinor: refundable });
 
-    return this.prisma.db.refund.create({
+    return tx.refund.create({
       data: {
         orderId, storeId: item.sellerOrder.storeId, requestedById: userId, reason: body.reason,
         amountMinor: amount, currency: item.order.currency,
         items: { create: { orderItemId: item.id, sellerOrderId: item.sellerOrderId, amountMinor: amount } },
       },
+    });
     });
   }
 
@@ -440,6 +450,13 @@ export class OrdersService implements OnModuleInit {
     }
 
     const payment = await this.prisma.db.payment.findFirst({ where: { orderId: refund.orderId, status: 'SUCCEEDED' } });
+    // Paid to FAITH's card: the money goes back by a transfer a person makes. The refund waits,
+    // APPROVED, until FAITH's staff say they sent it (refundSent); only then is it booked and the
+    // buyer told.
+    if (payment?.provider === 'transfer') {
+      await this.audit.record({ actor: { id: actorId }, action: 'refund.approved_awaiting_transfer', resourceType: 'Refund', resourceId: refundId, metadata: { amountMinor: refund.amountMinor.toString() } });
+      return this.prisma.db.refund.findUniqueOrThrow({ where: { id: refundId } });
+    }
     if (payment) {
       try {
         await this.payments.refund(payment, refund.amountMinor, refund.id);
@@ -451,6 +468,19 @@ export class OrdersService implements OnModuleInit {
     await this.prisma.tx((tx) => this.applyRefund(tx, refund.id));
     await this.audit.record({ actor: { id: actorId }, action: 'refund.processed', resourceType: 'Refund', resourceId: refundId, metadata: { amountMinor: refund.amountMinor.toString() } });
     return this.prisma.db.refund.findUniqueOrThrow({ where: { id: refundId } });
+  }
+
+  /** FAITH's staff sent an approved refund back by transfer: now it is booked and the buyer told. */
+  async refundSent(refundId: string, actorId: string) {
+    return this.prisma.tx(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Refund" WHERE "id" = ${refundId} FOR UPDATE`;
+      const refund = await tx.refund.findUnique({ where: { id: refundId } });
+      if (!refund) throw notFound('REFUND_NOT_FOUND');
+      if (refund.status !== 'APPROVED') throw conflict('REFUND_NOT_AWAITING_TRANSFER');
+      await this.applyRefund(tx, refundId);
+      await this.audit.record({ actor: { id: actorId }, action: 'refund.transfer_sent', resourceType: 'Refund', resourceId: refundId, metadata: { amountMinor: refund.amountMinor.toString() } }, tx);
+      return tx.refund.findUniqueOrThrow({ where: { id: refundId } });
+    });
   }
 
   private async applyRefund(tx: Tx, refundId: string) {

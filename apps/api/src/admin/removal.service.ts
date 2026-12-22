@@ -11,12 +11,13 @@ import { badRequest, forbidden } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 import type { AuthContext } from '../auth/context';
+import { PayoutsService } from '../finance/payouts.service';
 
 export type RemovalPreview = { keep: { email: string; name: string | null }[]; remove: number; missing: string[] };
 
 @Injectable()
 export class RemovalService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly payouts: PayoutsService) {}
 
   private assertOwner(a: AuthContext) {
     if (!a.roles.includes(FOUNDER_ROLE)) throw forbidden('FOUNDER_REQUIRED');
@@ -54,6 +55,10 @@ export class RemovalService {
     const { kept, missing, where } = await this.plan(a, keepEmails);
     if (missing.length) throw badRequest('KEEP_EMAIL_NOT_FOUND');
     const ids = (await this.prisma.db.user.findMany({ where, select: { id: true } })).map((u) => u.id);
+    // Open payouts are turned down the proper way first, so their money goes back to the balance
+    // in the ledger instead of staying "in transit" for ever.
+    const open = await this.prisma.db.payoutRequest.findMany({ where: { requestedById: { in: ids }, status: { in: ['REQUESTED', 'APPROVED'] } }, select: { id: true } });
+    for (const p of open) await this.payouts.decide(p.id, a.user.id, 'reject', 'Account removed');
     const now = new Date();
 
     // In slices, so one very large clean-up cannot hold a single huge transaction open.

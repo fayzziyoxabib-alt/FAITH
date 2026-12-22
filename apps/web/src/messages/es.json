@@ -253,7 +253,9 @@
     "OWN_RECEIPT": "No puedes confirmar un recibo que enviaste tú.",
     "OWN_PAYOUT": "No puedes decidir tu propia solicitud de retiro.",
     "SECOND_PERSON_REQUIRED": "Debe hacerlo otro miembro del equipo, no quien lo aprobó.",
-    "STORE_OWES_FAITH": "Tu tienda debe comisión a FAITH. Págala primero."
+    "STORE_OWES_FAITH": "Tu tienda debe comisión a FAITH. Págala primero.",
+    "REFUND_NOT_AWAITING_TRANSFER": "Este reembolso no espera una transferencia.",
+    "AD_BUDGET_TOO_SMALL": "El presupuesto del anuncio es demasiado pequeño."
   },
   "status": {
     "DRAFT": "Borrador",
@@ -2374,7 +2376,12 @@
         "crypto": "Cripto",
         "partner": "Pasarela de pago"
       }
-    }
+    },
+    "refundsToSend": "Por devolver",
+    "refundsToSendBody": "Estos reembolsos están aprobados, pero el dinero aún no salió de la tarjeta de FAITH hacia el comprador. Márcalos al enviarlo.",
+    "buyer": "Comprador",
+    "refundSent": "Dinero devuelto",
+    "refundSentBody": "¿Confirmas que {amount} se envió al comprador? Entonces el reembolso se completa y se avisa al comprador."
   },
   "badges": {
     "verified": "FAITH Verified",

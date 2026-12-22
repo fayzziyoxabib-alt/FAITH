@@ -86,7 +86,9 @@ export class DeveloperService implements OnModuleInit {
     const existing = await this.prisma.db.appInstallation.findUnique({ where: { appId_userId: { appId: app.id, userId } } });
     if (existing?.status === 'ACTIVE') throw conflict('APP_ALREADY_INSTALLED');
 
-    const paid = app.pricing !== 'FREE' && app.priceMinor > 0n;
+    // Paid for before (then uninstalled): it comes back without paying again.
+    const paidBefore = existing ? (await this.prisma.db.payment.count({ where: { installationId: existing.id, status: 'SUCCEEDED' } })) > 0 : false;
+    const paid = app.pricing !== 'FREE' && app.priceMinor > 0n && !paidBefore;
     if (paid) {
       const bps = await this.settings.get<number | null>(SETTING_KEYS.appCommissionBps, null);
       if (bps === null) throw conflict('APP_COMMISSION_NOT_CONFIGURED');

@@ -253,7 +253,9 @@
     "OWN_RECEIPT": "Oʻzingiz yuborgan chekni oʻzingiz tasdiqlay olmaysiz.",
     "OWN_PAYOUT": "Oʻz pul yechish soʻrovingizni oʻzingiz hal qila olmaysiz.",
     "SECOND_PERSON_REQUIRED": "Buni tasdiqlagan odam emas, boshqa xodim bajarishi kerak.",
-    "STORE_OWES_FAITH": "Doʻkoningiz FAITHga komissiya qarzdor. Avval qarzni yoping."
+    "STORE_OWES_FAITH": "Doʻkoningiz FAITHga komissiya qarzdor. Avval qarzni yoping.",
+    "REFUND_NOT_AWAITING_TRANSFER": "Bu refund pul qaytarilishini kutmayapti.",
+    "AD_BUDGET_TOO_SMALL": "Reklama byudjeti juda kichik."
   },
   "status": {
     "DRAFT": "Qoralama",
@@ -2374,7 +2376,12 @@
         "crypto": "Kripto",
         "partner": "Toʻlov tizimi"
       }
-    }
+    },
+    "refundsToSend": "Qaytarilishi kerak",
+    "refundsToSendBody": "Bu refundlar tasdiqlangan, lekin pul FAITH kartasidan xaridorga hali oʻtkazilmagan. Oʻtkazgach belgilang.",
+    "buyer": "Xaridor",
+    "refundSent": "Pulni qaytardim",
+    "refundSentBody": "{amount} xaridorga oʻtkazilganini tasdiqlaysizmi? Shundan keyin refund yakunlanadi va xaridorga xabar boradi."
   },
   "badges": {
     "verified": "FAITH Verified",

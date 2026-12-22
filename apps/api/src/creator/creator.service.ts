@@ -466,6 +466,10 @@ export class CreatorService {
     const target = await this.membership(communityId, targetId);
     if (!target) throw notFound();
     if (target.role === 'OWNER') throw forbidden('CANNOT_MODERATE_OWNER');
+    // Moderators look after members; only the owner names moderators or acts on one.
+    const actor = await this.prisma.db.communityMember.findUnique({ where: { communityId_userId: { communityId, userId: actorId } }, select: { role: true } });
+    const owner = actor?.role === 'OWNER' || (await this.prisma.db.community.count({ where: { id: communityId, ownerId: actorId } })) > 0;
+    if (!owner && (body.role !== undefined || target.role === 'MODERATOR')) throw forbidden('OWNER_REQUIRED');
     const updated = await this.prisma.db.communityMember.update({ where: { communityId_userId: { communityId, userId: targetId } }, data: body });
     if (body.status === 'BANNED') {
       // A ban closes the live chat and voice rooms at once, not at the next page load.

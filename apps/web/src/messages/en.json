@@ -253,7 +253,9 @@
     "OWN_RECEIPT": "You cannot confirm a receipt you sent yourself.",
     "OWN_PAYOUT": "You cannot decide your own payout request.",
     "SECOND_PERSON_REQUIRED": "Another staff member must do this, not the one who approved it.",
-    "STORE_OWES_FAITH": "Your store owes FAITH commission. Settle it first."
+    "STORE_OWES_FAITH": "Your store owes FAITH commission. Settle it first.",
+    "REFUND_NOT_AWAITING_TRANSFER": "This refund is not waiting for a transfer.",
+    "AD_BUDGET_TOO_SMALL": "The ad budget is too small."
   },
   "status": {
     "DRAFT": "Draft",
@@ -2374,7 +2376,12 @@
         "crypto": "Crypto",
         "partner": "Payment partner"
       }
-    }
+    },
+    "refundsToSend": "To send back",
+    "refundsToSendBody": "These refunds are approved, but the money has not yet gone from FAITH’s card to the buyer. Mark each once sent.",
+    "buyer": "Buyer",
+    "refundSent": "Money sent back",
+    "refundSentBody": "Confirm that {amount} was sent to the buyer? The refund then completes and the buyer is told."
   },
   "badges": {
     "verified": "FAITH Verified",

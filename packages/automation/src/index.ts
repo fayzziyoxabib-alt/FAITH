@@ -411,6 +411,24 @@ export async function remindRenewals(db: PrismaClient): Promise<number> {
   return sent;
 }
 
+/**
+ * An order left unpaid for two days is canceled, with its payment, so a product taken down since
+ * cannot be paid for months later. An order whose receipt is waiting for a check is left alone.
+ */
+export async function expireUnpaidOrders(db: PrismaClient, now = new Date()): Promise<number> {
+  const stale = await db.order.findMany({
+    where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(now.getTime() - 48 * 3_600_000) }, payments: { none: { receipt: { status: 'SUBMITTED' } } } },
+    take: 500, select: { id: true },
+  });
+  if (!stale.length) return 0;
+  const ids = stale.map((o) => o.id);
+  await db.$transaction([
+    db.payment.updateMany({ where: { orderId: { in: ids }, status: 'PENDING' }, data: { status: 'CANCELED' } }),
+    db.order.updateMany({ where: { id: { in: ids }, status: 'PENDING_PAYMENT' }, data: { status: 'CANCELED' } }),
+  ]);
+  return ids.length;
+}
+
 /** Ends subscriptions whose paid period is over and that will not renew. */
 export async function expireSubscriptions(db: PrismaClient): Promise<number> {
   const { count } = await db.subscription.updateMany({

@@ -732,6 +732,11 @@ describe('administration', () => {
     const unverified = await creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '100', idempotencyKey: t.unique('key'), destination: payoutCard }).expect(403);
     expect(unverified.body.error.code).toBe('VERIFICATION_REQUIRED');
     await t.verifyIdentity(creator.id);
+    // Fresh sales wait a few days before they can be taken out.
+    process.env.PAYOUT_HOLD_DAYS = '3';
+    const fresh = await creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '100', idempotencyKey: t.unique('key'), destination: payoutCard });
+    process.env.PAYOUT_HOLD_DAYS = '0';
+    expect(fresh.body.error.code).toBe('INSUFFICIENT_BALANCE');
     const over = await creator.agent.post('/v1/payouts').send({ accountKey, amountMinor: '999999', idempotencyKey: t.unique('key'), destination: payoutCard });
     expect(over.body.error.code).toBe('INSUFFICIENT_BALANCE');
 

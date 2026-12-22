@@ -12,6 +12,9 @@ import { RealtimeHub } from '../realtime/hub';
 import { SafetyService } from '../safety/safety.service';
 import { VideoService } from '../video/video.service';
 
+/** The smallest ad budget, per currency: 50,000 soum or $5. */
+const AD_MIN_BUDGET: Record<string, bigint> = { UZS: 5_000_000n, USD: 500n };
+
 const person = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
 
 /** Conversations, notifications, global search. */
@@ -193,6 +196,9 @@ export class GrowthService implements OnModuleInit {
   }
 
   async createAd(userId: string, body: z.infer<typeof adBody>) {
+    // A budget worth a placement: a one-tiyin ad would otherwise hold a slot for ever.
+    const least = AD_MIN_BUDGET[body.currency] ?? 0n;
+    if (BigInt(body.budgetMinor) < least) throw badRequest('AD_BUDGET_TOO_SMALL', { minMinor: least.toString() });
     if (body.productId) {
       const p = await this.prisma.db.product.findUnique({ where: { id: body.productId }, include: { store: true } });
       if (!p || p.store.ownerId !== userId) throw notFound('PRODUCT_NOT_FOUND');

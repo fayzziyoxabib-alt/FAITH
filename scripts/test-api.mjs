@@ -46,6 +46,8 @@ const env = {
   TON_PRICE_URL: 'off',
   // Nor does a test ever reach the founder's real lead inbox.
   LEAD_URL: 'off',
+  // Sales are paid out at once in tests; the one about the hold sets it itself.
+  PAYOUT_HOLD_DAYS: '0',
   STORAGE_DRIVER: 'local',
   STORAGE_DIR: join(dir ?? tmpdir(), 'storage'),
   EMAIL_DRIVER: 'dev',

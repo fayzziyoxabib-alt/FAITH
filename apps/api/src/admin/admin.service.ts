@@ -312,8 +312,9 @@ export class AdminService {
   async reconciliation() {
     const db = this.prisma.db;
     const [captured, refunded, paidOut, platform, trialBalance] = await Promise.all([
-      db.payment.groupBy({ by: ['currency'], where: { status: 'SUCCEEDED' }, _sum: { amountMinor: true } }),
-      db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED' }, _sum: { amountMinor: true } }),
+      // Money paid straight to a seller's card never passes FAITH's clearing account: left out here.
+      db.payment.groupBy({ by: ['currency'], where: { status: 'SUCCEEDED', provider: { not: 'receipt' } }, _sum: { amountMinor: true } }),
+      db.refund.groupBy({ by: ['currency'], where: { status: 'PROCESSED', order: { payments: { none: { provider: 'receipt', status: 'SUCCEEDED' } } } }, _sum: { amountMinor: true } }),
       db.payoutRequest.groupBy({ by: ['currency'], where: { status: 'PAID' }, _sum: { amountMinor: true } }),
       this.ledger.balancesWhere({ ownerType: 'platform' }),
       this.ledger.trialBalance(),
@@ -340,6 +341,20 @@ export class AdminService {
     return this.orders.decideRefund(id, actorId, approve, note, { staff: true });
   }
 
+  /** Approved refunds of orders paid to FAITH's card, waiting for staff to send the money back. */
+  refundsToSend() {
+    return this.prisma.db.refund.findMany({
+      where: { status: 'APPROVED', order: { payments: { some: { provider: 'transfer', status: 'SUCCEEDED' } } } },
+      orderBy: { decidedAt: 'asc' },
+      take: 100,
+      include: { order: { select: { number: true } }, requestedBy: { select: { email: true, profile: { select: { displayName: true } } } } },
+    });
+  }
+
+  refundSent(actorId: string, id: string) {
+    return this.orders.refundSent(id, actorId);
+  }
+
   disputes() {
     return this.prisma.db.dispute.findMany({
       orderBy: { createdAt: 'desc' },
@@ -350,7 +365,12 @@ export class AdminService {
 
   async resolveDispute(actorId: string, id: string, status: 'RESOLVED' | 'REJECTED', resolution: string) {
     const d = await this.prisma.db.dispute.update({ where: { id }, data: { status, resolution, resolvedById: actorId, resolvedAt: new Date() } });
-    if (d.projectId) await this.prisma.db.project.updateMany({ where: { id: d.projectId, status: 'DISPUTED' }, data: { status: 'ACTIVE' } });
+    if (d.projectId) {
+      // The project goes back to where it stood: finished if all its work was approved, else open.
+      const left = await this.prisma.db.projectMilestone.count({ where: { projectId: d.projectId, status: { not: 'APPROVED' } } });
+      const total = await this.prisma.db.projectMilestone.count({ where: { projectId: d.projectId } });
+      await this.prisma.db.project.updateMany({ where: { id: d.projectId, status: 'DISPUTED' }, data: { status: total > 0 && left === 0 ? 'COMPLETED' : 'ACTIVE' } });
+    }
     await this.audit.record({ actor: { id: actorId }, action: `dispute.${status.toLowerCase()}`, resourceType: 'Dispute', resourceId: id });
     return d;
   }

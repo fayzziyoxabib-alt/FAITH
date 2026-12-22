@@ -5,7 +5,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { generateSecret, generateURI, verifySync } from 'otplib';
 import type { z } from 'zod';
 import type { deleteAccountBody, loginBody, registerBody } from '@faith/validators';
-import { EmailService } from '../core/adapters';
+import { EmailService, StorageService } from '../core/adapters';
 import { decrypt, encrypt, randomToken, sha256, slugify } from '../core/crypto';
 import { autoVerifyEmail, env, isProd } from '../core/env';
 import { appleConfigured } from './apple';
@@ -36,6 +36,7 @@ export class AuthService {
     private readonly email: EmailService,
     private readonly audit: AuditService,
     private readonly settings: SettingsService,
+    private readonly storage: StorageService,
   ) {}
 
   private link(path: string, token: string, locale: string) {
@@ -72,6 +73,9 @@ export class AuthService {
     const locale: Locale = body.locale ?? DEFAULT_LOCALE;
     const existing = await this.prisma.db.user.findUnique({ where: { email: body.email } });
     if (existing) {
+      // At most two of these heads-ups an hour: someone else cannot flood the owner's mailbox.
+      const recent = await this.prisma.db.emailOutbox.count({ where: { to: existing.email, template: 'exists', createdAt: { gt: new Date(Date.now() - 3_600_000) } } });
+      if (recent >= 2) return;
       const token = await this.issueToken(existing.id, 'PASSWORD_RESET', 60);
       await this.email.send({ to: existing.email, ...renderEmail('exists', existing.locale, this.link('/reset-password', token, existing.locale)) });
       return;
@@ -324,6 +328,8 @@ export class AuthService {
     });
     if (open > 0) throw conflict('OPEN_PAYOUTS');
     const anonymous = `deleted+${user.id}@deleted.faith.invalid`;
+    // Identity papers (passport scans, selfies) go with the account, as the privacy policy says.
+    const papers = await this.prisma.db.verificationDocument.findMany({ where: { userId: user.id }, select: { fileKey: true } });
     await this.prisma.tx(async (tx) => {
       await tx.user.update({
         where: { id: user.id },
@@ -353,7 +359,10 @@ export class AuthService {
       await tx.notification.deleteMany({ where: { userId: user.id } });
       // What they sold, offered or built comes down, and their keys and hooks stop.
       await closeSales(tx, [user.id]);
+      await tx.verificationDocument.deleteMany({ where: { userId: user.id } });
+      await tx.verificationRequest.updateMany({ where: { userId: user.id }, data: { evidence: {} } });
     });
+    for (const p of papers) await this.storage.store.remove(p.fileKey).catch(() => undefined);
     await this.audit.record({ actor: { id: user.id }, action: 'account.deleted', resourceType: 'User', resourceId: user.id });
   }
 

@@ -6,6 +6,7 @@ import {
 } from '@faith/validators';
 import type { z } from 'zod';
 import { Auth, AuthContext } from '../auth/context';
+import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody } from '../core/zod';
 import { IdentityService } from './identity.service';
 
@@ -50,7 +51,8 @@ export class IdentityController {
     return this.identity.myOrganizations(a.user.id);
   }
 
-  @Post('organizations')
+  // Still used by the brand workspace; limited like POST /orgs.
+  @Post('organizations') @RateLimit(10, 3600)
   createOrg(@Auth() a: AuthContext, @ZBody(organizationBody) b: z.infer<typeof organizationBody>) {
     return this.identity.createOrganization(a.user.id, b);
   }

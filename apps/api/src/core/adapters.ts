@@ -196,7 +196,8 @@ export class EmailService {
     }
     try {
       await (await this.transport).sendMail({ from: env.EMAIL_FROM, to: m.to, subject: m.subject, text: m.text });
-      await this.prisma.db.emailOutbox.update({ where: { id: row.id }, data: { sentAt: new Date() } });
+      // Sent: the links in it (sign-in, password reset) are not kept in the database.
+      await this.prisma.db.emailOutbox.update({ where: { id: row.id }, data: { sentAt: new Date(), text: m.text.replace(/https?:\/\/\S+/g, '[link]') } });
     } catch (err) {
       logger.error({ err, emailId: row.id }, 'email send failed');
     }

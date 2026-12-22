@@ -253,7 +253,9 @@
     "OWN_RECEIPT": "Kendi gönderdiğiniz dekontu onaylayamazsınız.",
     "OWN_PAYOUT": "Kendi para çekme talebinizi karara bağlayamazsınız.",
     "SECOND_PERSON_REQUIRED": "Bunu onaylayan değil, başka bir çalışan yapmalı.",
-    "STORE_OWES_FAITH": "Mağazanızın FAITH'e komisyon borcu var. Önce borcu kapatın."
+    "STORE_OWES_FAITH": "Mağazanızın FAITH'e komisyon borcu var. Önce borcu kapatın.",
+    "REFUND_NOT_AWAITING_TRANSFER": "Bu iade bir transfer beklemiyor.",
+    "AD_BUDGET_TOO_SMALL": "Reklam bütçesi çok küçük."
   },
   "status": {
     "DRAFT": "Taslak",
@@ -2374,7 +2376,12 @@
         "crypto": "Kripto",
         "partner": "Ödeme sistemi"
       }
-    }
+    },
+    "refundsToSend": "Geri gönderilecek",
+    "refundsToSendBody": "Bu iadeler onaylandı ama para FAITH kartından alıcıya henüz gönderilmedi. Gönderince işaretleyin.",
+    "buyer": "Alıcı",
+    "refundSent": "Parayı iade ettim",
+    "refundSentBody": "{amount} tutarının alıcıya gönderildiğini onaylıyor musunuz? Ardından iade tamamlanır ve alıcıya bildirilir."
   },
   "badges": {
     "verified": "FAITH Verified",

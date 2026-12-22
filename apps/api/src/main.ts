@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { deliverWebhooks, drainOutbox, expireSubscriptions, holdListings, purgeExpired, refreshRates, remindRenewals, settleBadges } from '@faith/automation';
+import { deliverWebhooks, drainOutbox, expireSubscriptions, expireUnpaidOrders, holdListings, purgeExpired, refreshRates, remindRenewals, settleBadges } from '@faith/automation';
 import { BadgesService } from './identity/badges';
 import { AppModule } from './app.module';
 import { BackupService } from './core/backup.service';
@@ -104,6 +104,7 @@ function startWorker(prisma: PrismaService, backup: BackupService) {
         .then((r) => { if (r.held || r.released) logger.info(r, 'listings held or released'); })
         .catch((err: unknown) => logger.error({ err }, 'listing holds failed'));
     }, 300_000),
+    setInterval(() => { expireUnpaidOrders(prisma.db).catch((err: unknown) => logger.error({ err }, 'unpaid order expiry failed')); }, 3_600_000),
     setInterval(() => { remindRenewals(prisma.db).catch((err: unknown) => logger.error({ err }, 'renewal reminders failed')); }, 3_600_000),
     setInterval(purge, 6 * 3_600_000),
     setTimeout(purge, 60_000),

@@ -253,7 +253,9 @@
     "OWN_RECEIPT": "不能确认自己提交的收据。",
     "OWN_PAYOUT": "不能处理自己的提现申请。",
     "SECOND_PERSON_REQUIRED": "此操作须由批准人以外的其他员工完成。",
-    "STORE_OWES_FAITH": "你的店铺欠 FAITH 佣金，请先结清。"
+    "STORE_OWES_FAITH": "你的店铺欠 FAITH 佣金，请先结清。",
+    "REFUND_NOT_AWAITING_TRANSFER": "该退款不在等待转账。",
+    "AD_BUDGET_TOO_SMALL": "广告预算太少。"
   },
   "status": {
     "DRAFT": "草稿",
@@ -2374,7 +2376,12 @@
         "crypto": "加密货币",
         "partner": "支付服务商"
       }
-    }
+    },
+    "refundsToSend": "待退回",
+    "refundsToSendBody": "这些退款已批准，但款项尚未从 FAITH 的卡转给买家。转账后请标记。",
+    "buyer": "买家",
+    "refundSent": "已退款",
+    "refundSentBody": "确认已将 {amount} 转给买家？之后退款完成并通知买家。"
   },
   "badges": {
     "verified": "FAITH Verified",

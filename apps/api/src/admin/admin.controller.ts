@@ -227,6 +227,16 @@ export class AdminController {
     return this.admin.refunds();
   }
 
+  @Get('finance/refunds/to-send') @RequirePermission('admin.finance.read')
+  refundsToSend() {
+    return this.admin.refundsToSend();
+  }
+
+  @Post('finance/refunds/:id/sent') @HttpCode(200) @RequirePermission('admin.finance.write') @RequireRecentAuth()
+  refundSent(@Auth() a: AuthContext, @Param('id') id: string) {
+    return this.admin.refundSent(a.user.id, id);
+  }
+
   @Post('finance/refunds/:id/decide') @HttpCode(200) @RequirePermission('admin.finance.write') @RequireRecentAuth()
   decideRefund(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(refundDecisionBody) b: z.infer<typeof refundDecisionBody>) {
     return this.admin.decideRefund(a.user.id, id, b.approve, b.note);
