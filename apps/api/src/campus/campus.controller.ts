@@ -12,6 +12,7 @@ import { notFound } from '../core/errors';
 import { RateLimit } from '../core/rate-limit';
 import { QText, ZBody, ZQuery } from '../core/zod';
 import { CampusService } from './campus.service';
+import { sendStream } from '../core/send-stream';
 
 const imageBody = z.object({ uploadId: z.string().min(1).max(40).nullable() });
 
@@ -169,7 +170,7 @@ export class CampusController {
     res.setHeader('Content-Disposition', `attachment; filename="${asciiFilename(f.filename)}"`);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    stream.pipe(res);
+    sendStream(stream, res);
   }
 
   @Post('org-posts/:id/results') @HttpCode(200)

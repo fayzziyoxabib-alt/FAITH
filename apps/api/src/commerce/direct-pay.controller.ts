@@ -3,12 +3,13 @@ import { ApiTags } from '@nestjs/swagger';
 import { directPayBody, receiptBody, receiptDecisionBody } from '@faith/validators';
 import type { Response } from 'express';
 import type { z } from 'zod';
-import { Auth, AuthContext, RequirePermission } from '../auth/context';
+import { Auth, AuthContext, RequirePermission, RequireRecentAuth } from '../auth/context';
 import { StorageService } from '../core/adapters';
 import { notFound } from '../core/errors';
 import { RateLimit } from '../core/rate-limit';
 import { ZBody } from '../core/zod';
 import { DirectPayService } from './direct-pay.service';
+import { sendStream } from '../core/send-stream';
 
 @ApiTags('direct-pay')
 @Controller()
@@ -22,7 +23,8 @@ export class DirectPayController {
     return this.direct.account(id, a.user.id);
   }
 
-  @Put('seller/stores/:id/direct-pay') @RequirePermission('store.manage')
+  // Where buyers' money goes: only from a recent sign-in, so a stolen old session cannot redirect it.
+  @Put('seller/stores/:id/direct-pay') @RequirePermission('store.manage') @RequireRecentAuth(30)
   save(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(directPayBody) b: z.infer<typeof directPayBody>) {
     return this.direct.saveAccount(id, a.user.id, b);
   }
@@ -41,12 +43,14 @@ export class DirectPayController {
 
   // Seller: check the receipt and confirm --------------------------------------------
 
-  @Get('seller/stores/:id/receipts') @RequirePermission('order.sell.read')
+  // The store's own people, checked in the service. Not tied to Pro: when Pro ends, what was already
+  // paid still has to be confirmed.
+  @Get('seller/stores/:id/receipts')
   receipts(@Auth() a: AuthContext, @Param('id') id: string) {
     return this.direct.storeReceipts(id, a.user.id);
   }
 
-  @Post('seller/receipts/:id/decide') @HttpCode(200) @RequirePermission('order.sell.read')
+  @Post('seller/receipts/:id/decide') @HttpCode(200)
   decide(@Auth() a: AuthContext, @Param('id') id: string, @ZBody(receiptDecisionBody) b: z.infer<typeof receiptDecisionBody>) {
     return this.direct.decide(id, a.user.id, b.approve, b.reason);
   }
@@ -66,6 +70,6 @@ export class DirectPayController {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    stream.pipe(res);
+    sendStream(stream, res);
   }
 }

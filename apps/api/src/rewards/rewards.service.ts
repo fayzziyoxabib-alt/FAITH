@@ -9,6 +9,7 @@ import { uniqueSlug } from '../core/crypto';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { AuditService, EventsService, SettingsService } from '../core/platform.services';
 import { PrismaService, Tx } from '../core/prisma.service';
+import { ORG_MANAGERS } from '../core/org-roles';
 import { paged, skipTake } from '../core/zod';
 import { Accounts, LedgerService } from '../finance/ledger.service';
 import { IdentityService } from '../identity/identity.service';
@@ -97,7 +98,7 @@ export class RewardsService implements OnModuleInit {
     const c = await this.prisma.db.brandCampaign.findUnique({ where: { id } });
     if (!c) throw notFound('CAMPAIGN_NOT_FOUND');
     const member = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId: c.orgId, userId } } });
-    if (!member || member.role === 'MEMBER') throw notFound('CAMPAIGN_NOT_FOUND');
+    if (!member || !ORG_MANAGERS.includes(member.role)) throw notFound('CAMPAIGN_NOT_FOUND');
     return c;
   }
 

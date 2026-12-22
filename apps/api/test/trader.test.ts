@@ -85,7 +85,7 @@ describe('direct payments to the seller, confirmed by receipt', () => {
     expect(img.headers['cache-control']).toBe('private, no-store');
     await buyer.agent.get(`/v1/receipts/${receiptId}/file`).expect(200);
     await stranger.agent.get(`/v1/receipts/${receiptId}/file`).expect(404);
-    await stranger.agent.post(`/v1/seller/receipts/${receiptId}/decide`).send({ approve: true }).expect(403);
+    await stranger.agent.post(`/v1/seller/receipts/${receiptId}/decide`).send({ approve: true }).expect(404);
 
     // A rejection needs a reason, keeps the order open, and the buyer can send a clearer receipt.
     await seller.agent.post(`/v1/seller/receipts/${receiptId}/decide`).send({ approve: false }).expect(400);
@@ -113,10 +113,10 @@ describe('direct payments to the seller, confirmed by receipt', () => {
     const sale = await t.db.ledgerTransaction.findUniqueOrThrow({ where: { idempotencyKey: `order:${checkout.orderId}:paid` }, include: { entries: { include: { account: true } } } });
     expect(sale.kind).toBe('sale_direct');
     expect(sale.entries.map((e) => e.account.key)).not.toContain('platform:clearing:UZS');
-    // A negative balance cannot be paid out.
+    // A store that owes FAITH pays out nothing until it settles.
     await t.verifyIdentity(seller.id);
     const payout = await seller.agent.post('/v1/payouts').send({ accountKey: `store:${store.id}:payable:UZS`, amountMinor: '1000', idempotencyKey: t.unique('payout'), destination: payoutCard });
-    expect(payout.status).toBe(400);
+    expect([payout.status, payout.body.error.code]).toEqual([409, 'STORE_OWES_FAITH']);
 
     // A refund here is the seller returning the money; FAITH gives its fee back, and access ends.
     const item = await t.db.orderItem.findFirstOrThrow({ where: { orderId: checkout.orderId } });

@@ -6,6 +6,8 @@
  * them into notifications, automation runs and signed webhook deliveries.
  */
 import { createHmac } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
 import { createDecipheriv, createHash } from 'node:crypto';
 import type { OutboxEvent, Prisma, PrismaClient } from '@faith/database';
 import { isSupportedCurrency, parseRateMicro } from '@faith/money';
@@ -226,8 +228,36 @@ export function signWebhook(secret: string, timestamp: number, body: string): st
   return createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
 }
 
-const isPrivateHost = (host: string) =>
-  /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[?::1\]?|.*\.local$|.*\.internal$)/i.test(host);
+/** Addresses that are not the public internet: loopback, private, link-local, carrier and unique-local ranges. */
+const PRIVATE = (() => {
+  const list = new BlockList();
+  for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['224.0.0.0', 4], ['240.0.0.0', 4]] as const) list.addSubnet(net, bits, 'ipv4');
+  for (const [net, bits] of [['::', 128], ['::1', 128], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8], ['64:ff9b::', 96]] as const) list.addSubnet(net, bits, 'ipv6');
+  return list;
+})();
+
+function privateIp(ip: string) {
+  // An IPv4 address written as IPv6 (::ffff:127.0.0.1) is the IPv4 address.
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
+  if (mapped) return PRIVATE.check(mapped, 'ipv4');
+  return isIP(ip) === 6 ? PRIVATE.check(ip, 'ipv6') || /^::ffff:/i.test(ip) : PRIVATE.check(ip, 'ipv4');
+}
+
+/**
+ * Whether a webhook address leads to the public internet: every address its name resolves to is
+ * checked, not the spelling of the name, so service names on the server's own network, mapped
+ * IPv6 forms and names that resolve to private addresses are all refused.
+ */
+export async function isPublicTarget(raw: string): Promise<boolean> {
+  let url: URL;
+  try { url = new URL(raw); } catch { return false; }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (/^localhost$|\.local$|\.internal$|\.localhost$/i.test(host)) return false;
+  if (isIP(host)) return !privateIp(host);
+  const found = await lookup(host, { all: true, verbatim: true }).catch(() => []);
+  return found.length > 0 && found.every((a) => !privateIp(a.address));
+}
 
 export type WebhookOptions = {
   encryptionKey: string;
@@ -252,7 +282,7 @@ export async function deliverWebhooks(db: PrismaClient, opts: WebhookOptions): P
     const attempts = d.attempts + 1;
     try {
       const url = new URL(d.endpoint.url);
-      if (!opts.allowPrivateTargets && isPrivateHost(url.hostname)) throw new Error('refusing to call a private address');
+      if (!opts.allowPrivateTargets && !(await isPublicTarget(url.href))) throw new Error('refusing to call a private address');
       const res = await send(d.endpoint.url, {
         method: 'POST',
         redirect: 'manual',
@@ -275,7 +305,9 @@ export async function deliverWebhooks(db: PrismaClient, opts: WebhookOptions): P
       await db.webhookDelivery.update({
         where: { id: d.id },
         data: {
-          attempts, status: dead ? 'FAILED' : 'PENDING', lastError: (err as Error).message.slice(0, 500),
+          // The developer sees the HTTP status or a plain word, never a network error that would
+          // describe the server's own surroundings.
+          attempts, status: dead ? 'FAILED' : 'PENDING', lastError: (err as { status?: number }).status || (err as Error).message.startsWith('refusing') ? (err as Error).message.slice(0, 100) : 'unreachable',
           responseStatus: (err as { status?: number }).status,
           nextAttemptAt: new Date(Date.now() + backoffSeconds(attempts) * 1000),
         },

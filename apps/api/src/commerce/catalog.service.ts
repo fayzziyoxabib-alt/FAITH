@@ -25,7 +25,8 @@ export class CatalogService {
   async search(q: z.infer<typeof productQuery>) {
     const where: Prisma.ProductWhereInput = {
       status: 'PUBLISHED',
-      store: { status: 'ACTIVE', ...(q.store ? { slug: q.store } : {}) },
+      // A suspended or removed seller's shop is not on show.
+      store: { status: 'ACTIVE', owner: { status: 'ACTIVE' }, ...(q.store ? { slug: q.store } : {}) },
       ...(q.type ? { type: q.type } : {}),
       ...(q.category ? { category: { slug: q.category } } : {}),
       ...(q.q ? {
@@ -73,6 +74,7 @@ export class CatalogService {
       },
     });
     if (!product || product.status !== 'PUBLISHED') throw notFound('PRODUCT_NOT_FOUND');
+    if (await this.prisma.db.user.count({ where: { stores: { some: { id: product.storeId } }, status: { not: 'ACTIVE' } } })) throw notFound('PRODUCT_NOT_FOUND');
 
     const [wishlisted, entitlement, reviews] = await Promise.all([
       userId ? this.prisma.db.wishlist.findUnique({ where: { userId_productId: { userId, productId: product.id } } }) : null,

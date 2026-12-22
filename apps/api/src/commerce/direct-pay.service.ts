@@ -3,7 +3,7 @@ import { SETTING_KEYS } from '@faith/config';
 import type { PaymentPurpose } from '@faith/database';
 import type { cryptoWalletBody, directPayBody, receiptBody, transferAccountBody } from '@faith/validators';
 import type { z } from 'zod';
-import { badRequest, conflict, notFound } from '../core/errors';
+import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 import { cryptoOptions, toUsdCents, tonUsdPrice } from '../payments/crypto';
@@ -145,7 +145,7 @@ export class DirectPayService {
         order: {
           include: {
             items: { select: { title: true, product: { select: { course: { select: { slug: true } }, community: { select: { slug: true } }, video: { select: { id: true } } } } } },
-            sellerOrders: { include: { store: { include: { directPay: true } } } },
+            sellerOrders: { include: { store: { include: { directPay: true, owner: { select: { status: true } } } } } },
           },
         },
       },
@@ -177,7 +177,8 @@ export class DirectPayService {
     const reference = order?.number ?? subject?.reference ?? '';
     const titles = order ? order.items.map((i) => i.title) : subject ? [subject.title] : [];
     let payTo: Record<string, string | null> | null = null;
-    if (store?.directPay) {
+    // A suspended or removed seller is not shown as somewhere to send money.
+    if (store?.directPay && store.owner.status === 'ACTIVE') {
       const d = store.directPay;
       payTo = { cardNumber: d.cardNumber, cardHolder: d.cardHolder, legalName: d.legalName, tin: d.tin, bankName: d.bankName, accountNumber: d.accountNumber, mfo: d.mfo, note: d.note };
     } else if (!store) {
@@ -324,6 +325,8 @@ export class DirectPayService {
     // A seller confirms their own store's receipts; FAITH's staff confirm transfers to FAITH.
     if (asStaff ? r.storeId !== null : !r.storeId) throw notFound('RECEIPT_NOT_FOUND');
     if (r.storeId) await this.seller.ownedStore(r.storeId, userId);
+    // Nobody confirms money they say they sent themselves.
+    if (r.payerId === userId) throw forbidden('OWN_RECEIPT');
     if (!approve && !reason) throw badRequest('REASON_REQUIRED');
     const subject = faithSubject(r.payment, (await this.appsOf([r.payment.installationId])).get(r.payment.installationId ?? ''));
     const orderId = r.payment.orderId;

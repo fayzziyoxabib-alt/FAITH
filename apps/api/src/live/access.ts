@@ -1,6 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { forbidden, notFound, unauthorized } from '../core/errors';
-import { PrismaService } from '../core/prisma.service';
+import { PrismaService, type Tx } from '../core/prisma.service';
+
+/**
+ * A paid community (sold as a product, or given with a plan) counts a member only while what got
+ * them in still holds: an active, unexpired purchase, or the plan. A refund or the end of Pro
+ * closes it. Its owner and moderators are not members by payment.
+ */
+export async function paidUp(db: PrismaService['db'] | Tx, c: { productId: string | null; grantPlanKey: string | null }, userId: string) {
+  if (!c.productId && !c.grantPlanKey) return true;
+  const now = new Date();
+  if (c.productId && await db.digitalEntitlement.count({ where: { userId, productId: c.productId, status: 'ACTIVE', OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } })) return true;
+  return !!c.grantPlanKey && (await db.subscription.count({ where: { userId, status: 'ACTIVE', currentPeriodEnd: { gt: now }, plan: { key: c.grantPlanKey } } })) > 0;
+}
 
 export type CommunityAccess = {
   community: { id: string; slug: string; name: string; visibility: 'PUBLIC' | 'PRIVATE'; ownerId: string };
@@ -23,16 +35,16 @@ export class LiveAccess {
   async community(communityId: string, userId: string | null | undefined): Promise<CommunityAccess | null> {
     const c = await this.prisma.db.community.findUnique({
       where: { id: communityId },
-      select: { id: true, slug: true, name: true, visibility: true, ownerId: true },
+      select: { id: true, slug: true, name: true, visibility: true, ownerId: true, productId: true, grantPlanKey: true },
     });
     if (!c) return null;
     const m = userId
       ? await this.prisma.db.communityMember.findUnique({ where: { communityId_userId: { communityId, userId } }, select: { role: true, status: true } })
       : null;
-    const member = m?.status === 'ACTIVE';
+    const member = m?.status === 'ACTIVE' && (m.role !== 'MEMBER' || await paidUp(this.prisma.db, c, userId!));
     const banned = m?.status === 'BANNED';
     return {
-      community: c,
+      community: { id: c.id, slug: c.slug, name: c.name, visibility: c.visibility, ownerId: c.ownerId },
       member,
       moderator: member && m!.role !== 'MEMBER',
       banned,

@@ -10,6 +10,7 @@ import { randomToken, uniqueSlug } from '../core/crypto';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { EventsService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
+import { ORG_MANAGERS } from '../core/org-roles';
 import { LedgerService } from '../finance/ledger.service';
 
 const NEEDS_FILE = new Set(['DIGITAL_DOWNLOAD', 'DESIGN_TEMPLATE', 'SOURCE_CODE', 'WEBSITE_TEMPLATE']);
@@ -30,7 +31,7 @@ export class SellerService {
     if (store.ownerId === userId) return store;
     if (store.orgId) {
       const member = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId: store.orgId, userId } } });
-      if (member && member.role !== 'MEMBER') return store;
+      if (member && ORG_MANAGERS.includes(member.role)) return store;
     }
     // Same answer as a missing store: outsiders learn nothing about what exists.
     throw notFound('STORE_NOT_FOUND');
@@ -59,7 +60,7 @@ export class SellerService {
   async createStore(userId: string, body: z.infer<typeof storeBody>) {
     if (body.orgId) {
       const m = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId: body.orgId, userId } } });
-      if (!m || m.role === 'MEMBER') throw forbidden('ORG_ROLE_REQUIRED');
+      if (!m || !ORG_MANAGERS.includes(m.role)) throw forbidden('ORG_ROLE_REQUIRED');
     }
     return this.prisma.db.store.create({
       data: { ...body, slug: body.slug ?? uniqueSlug(body.name), ownerId: userId, status: 'ACTIVE' },
@@ -213,6 +214,10 @@ export class SellerService {
     if (!['DRAFT', 'REJECTED', 'ARCHIVED'].includes(product.status)) throw conflict('PRODUCT_NOT_PUBLISHABLE');
     if (!product.variants.some((v) => v.active)) throw badRequest('PRODUCT_NEEDS_VARIANT');
     if (NEEDS_FILE.has(product.type) && !product.assets.some((a) => a.kind === 'FILE')) throw badRequest('PRODUCT_NEEDS_FILE');
+    // What a moderator turned down goes back to them, not straight to the shop window.
+    if (product.status === 'REJECTED') {
+      return this.prisma.db.product.update({ where: { id: productId }, data: { status: 'IN_REVIEW' } });
+    }
     const published = await this.prisma.tx(async (tx) => {
       const p = await tx.product.update({
         where: { id: productId },

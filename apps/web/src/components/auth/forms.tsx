@@ -3,6 +3,7 @@
 import { Button, cx, LinkButton } from '@/components/ui/primitives';
 import { useErrorMessage } from '@/components/ui/client';
 import { Link, useRouter } from '@/i18n/navigation';
+import { safeNext } from '@/lib/app-gate';
 import { clientApi } from '@/lib/client';
 import { ApiError } from '@/lib/errors';
 import { Eye, EyeOff, KeyRound, Loader2, LockKeyhole, Mail, MailCheck, UserRound } from 'lucide-react';
@@ -128,8 +129,8 @@ export function LoginForm({ next, oauth }: { next?: string; oauth: OAuth }) {
     try {
       await clientApi('/auth/login', { body: { email: f.get('email'), password: f.get('password'), totp: f.get('totp') || undefined } });
       // Only same-site paths are followed, so a crafted link cannot redirect off FAITH.
-      const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : '/app';
-      router.push(safe);
+      // Browsers read /\ as //, so a backslash is refused too (see safeNext).
+      router.push(safeNext(next));
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError && err.code === 'TOTP_REQUIRED') setNeedTotp(true);

@@ -1,6 +1,7 @@
 import { LoginForm } from '@/components/auth/forms';
 import { redirect } from '@/i18n/navigation';
 import { getMe, tryPublicApi } from '@/lib/api';
+import { safeNext } from '@/lib/app-gate';
 import { ShieldAlert } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -15,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   ]);
   // Already signed in: go where the sign-in would have led. Only same-site paths are followed.
   if (me) {
-    const safe = next && next.startsWith('/') && !next.startsWith('//') && !/^\/(login|register)\b/.test(next) ? next : '/app';
+    const safe = /^\/(login|register)\b/.test(safeNext(next)) ? '/app' : safeNext(next);
     return redirect({ href: safe, locale });
   }
   return (

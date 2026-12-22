@@ -247,7 +247,13 @@
     "REPORT_TARGET_NOT_FOUND": "Bu narsa topilmadi yoki olib tashlangan.",
     "REPORT_NOT_FOUND": "Shikoyat topilmadi.",
     "REPORT_NEEDS_CONSOLE": "Buni oʻz boʻlimida hal qiling.",
-    "LEAD_NOT_SENT": "Ariza yuborilmadi. Birozdan keyin qayta urinib koʻring yoki Telegramʼda yozing."
+    "LEAD_NOT_SENT": "Ariza yuborilmadi. Birozdan keyin qayta urinib koʻring yoki Telegramʼda yozing.",
+    "OWNER_REQUIRED": "Buni faqat tashkilot egasi qila oladi.",
+    "REMOVED_BY_MODERATOR": "Bu kursni moderator olib tashlagan, uni qayta chiqarib boʻlmaydi.",
+    "OWN_RECEIPT": "Oʻzingiz yuborgan chekni oʻzingiz tasdiqlay olmaysiz.",
+    "OWN_PAYOUT": "Oʻz pul yechish soʻrovingizni oʻzingiz hal qila olmaysiz.",
+    "SECOND_PERSON_REQUIRED": "Buni tasdiqlagan odam emas, boshqa xodim bajarishi kerak.",
+    "STORE_OWES_FAITH": "Doʻkoningiz FAITHga komissiya qarzdor. Avval qarzni yoping."
   },
   "status": {
     "DRAFT": "Qoralama",

@@ -257,6 +257,11 @@ export class CampusService {
     const m = await this.membership(orgId, actorId, MANAGERS);
     const target = await this.prisma.db.user.findUnique({ where: { email: body.email } });
     if (!target || target.status !== 'ACTIVE') return { status: 'invited_if_registered' };
+    // Adding is not a way round the rules for changing someone: the owner stays the owner, and
+    // only the owner makes or changes an admin.
+    const current = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId, userId: target.id } }, select: { role: true } });
+    if (current?.role === 'OWNER') throw badRequest('CANNOT_CHANGE_OWNER');
+    if ((body.role === 'ADMIN' || current?.role === 'ADMIN') && m.role !== 'OWNER') throw forbidden('OWNER_REQUIRED');
     await this.prisma.tx(async (tx) => {
       await tx.organizationMember.upsert({
         where: { orgId_userId: { orgId, userId: target.id } },
@@ -271,10 +276,11 @@ export class CampusService {
   }
 
   async updateMember(orgId: string, actorId: string, targetId: string, body: z.infer<typeof memberUpdateBody>) {
-    await this.membership(orgId, actorId, MANAGERS);
+    const m = await this.membership(orgId, actorId, MANAGERS);
     const target = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId, userId: targetId } } });
     if (!target) throw notFound();
     if (target.role === 'OWNER' && body.role) throw badRequest('CANNOT_CHANGE_OWNER');
+    if (body.role && (body.role === 'ADMIN' || target.role === 'ADMIN') && m.role !== 'OWNER') throw forbidden('OWNER_REQUIRED');
     await this.prisma.tx(async (tx) => {
       await tx.organizationMember.update({ where: { orgId_userId: { orgId, userId: targetId } }, data: body });
       await syncCampusRoles(tx, targetId);
@@ -283,10 +289,11 @@ export class CampusService {
   }
 
   async removeMember(orgId: string, actorId: string, targetId: string) {
-    await this.membership(orgId, actorId, MANAGERS);
+    const m = await this.membership(orgId, actorId, MANAGERS);
     const target = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId, userId: targetId } } });
     if (!target) throw notFound();
     if (target.role === 'OWNER') throw badRequest('CANNOT_REMOVE_OWNER');
+    if (target.role === 'ADMIN' && m.role !== 'OWNER' && targetId !== actorId) throw forbidden('OWNER_REQUIRED');
     await this.prisma.tx(async (tx) => {
       await tx.organizationMember.delete({ where: { orgId_userId: { orgId, userId: targetId } } });
       await syncCampusRoles(tx, targetId);

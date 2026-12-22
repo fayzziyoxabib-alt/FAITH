@@ -15,6 +15,10 @@ import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
 import { asksForPerson, button, CLOSED, faqAnswer, greeting, HANDOFF, JOINED, lang } from './faq';
 
+/** What the support assistant may spend: replies from Claude per chat, and per day for all of FAITH. */
+const AI_REPLIES_PER_CHAT = 12;
+const AI_REPLIES_PER_DAY = 400;
+
 export type Who = { userId?: string; guestSecret?: string };
 
 const SYSTEM = (locale: string, waiting: boolean) => `You are the support assistant of FAITH, an online platform from Uzbekistan where people buy and sell digital and physical products and services, take paid courses, watch videos, join live meetings and streams, and where universities and learning centres run their campus (student logins, courses, tests, news, events, competitions).
@@ -205,7 +209,15 @@ export class SupportService {
       if (prev && prev.role === role) prev.content = `${prev.content as string}\n\n${m.body}`;
       else turns.push({ role, content: m.body });
     }
-    const text = (await chatReply(SYSTEM(chat.locale, chat.status === 'WAITING'), turns)) ?? faqAnswer(chat.locale, lastUser.body);
+    // Claude answers within a budget: so many replies a chat and a day across FAITH. Past it, or
+    // with no key, the written answers to common questions take over; a person can still join.
+    const since = new Date(Date.now() - 86_400_000);
+    const [inChat, today] = await Promise.all([
+      this.prisma.db.supportChatMessage.count({ where: { chatId, author: 'BOT' } }),
+      this.prisma.db.supportChatMessage.count({ where: { author: 'BOT', createdAt: { gt: since } } }),
+    ]);
+    const afford = inChat < AI_REPLIES_PER_CHAT && today < AI_REPLIES_PER_DAY;
+    const text = (afford ? await chatReply(SYSTEM(chat.locale, chat.status === 'WAITING'), turns) : null) ?? faqAnswer(chat.locale, lastUser.body);
     // A person may have joined while the assistant was thinking: then it stays quiet.
     const now = await this.prisma.db.supportChat.findUnique({ where: { id: chatId }, select: { status: true } });
     if (now?.status !== 'BOT' && now?.status !== 'WAITING') return;

@@ -68,8 +68,8 @@ export class OrdersService implements OnModuleInit {
   }
 
   async addToCart(userId: string, variantId: string, quantity: number) {
-    const variant = await this.prisma.db.productVariant.findUnique({ where: { id: variantId }, include: { product: { include: { store: true } } } });
-    if (!variant || !variant.active || variant.product.status !== 'PUBLISHED') throw notFound('PRODUCT_NOT_FOUND');
+    const variant = await this.prisma.db.productVariant.findUnique({ where: { id: variantId }, include: { product: { include: { store: { include: { owner: { select: { status: true } } } } } } } });
+    if (!variant || !variant.active || variant.product.status !== 'PUBLISHED' || variant.product.store.owner.status !== 'ACTIVE') throw notFound('PRODUCT_NOT_FOUND');
     if (variant.product.store.ownerId === userId) throw badRequest('CANNOT_BUY_OWN_PRODUCT');
     const cart = await this.prisma.db.cart.upsert({ where: { userId }, update: {}, create: { userId } });
     await this.prisma.db.cartItem.upsert({
@@ -108,14 +108,15 @@ export class OrdersService implements OnModuleInit {
 
     const cart = await this.prisma.db.cart.findUnique({
       where: { userId },
-      include: { items: { orderBy: { createdAt: 'asc' }, include: { variant: { include: { product: { include: { store: true, license: true } } } } } } },
+      include: { items: { orderBy: { createdAt: 'asc' }, include: { variant: { include: { product: { include: { store: { include: { owner: { select: { status: true } } } }, license: true } } } } } } },
     });
     const lines = cart?.items ?? [];
     if (lines.length === 0) throw badRequest('CART_EMPTY');
 
     for (const l of lines) {
       const p = l.variant.product;
-      if (!l.variant.active || p.status !== 'PUBLISHED' || p.store.status !== 'ACTIVE') throw conflict('PRODUCT_UNAVAILABLE', { productId: p.id });
+      // Nobody pays a seller who was suspended or left: there would be no one to confirm the money.
+      if (!l.variant.active || p.status !== 'PUBLISHED' || p.store.status !== 'ACTIVE' || p.store.owner.status !== 'ACTIVE') throw conflict('PRODUCT_UNAVAILABLE', { productId: p.id });
       if (p.store.ownerId === userId) throw badRequest('CANNOT_BUY_OWN_PRODUCT');
     }
     const currencies = new Set(lines.map((l) => l.variant.product.currency));
@@ -123,7 +124,8 @@ export class OrdersService implements OnModuleInit {
     const currency = lines[0]!.variant.product.currency;
 
     const owned = await this.prisma.db.digitalEntitlement.findFirst({
-      where: { userId, status: 'ACTIVE', productId: { in: lines.map((l) => l.variant.productId) } },
+      // An expired licence may be bought again.
+      where: { userId, status: 'ACTIVE', productId: { in: lines.map((l) => l.variant.productId) }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
       select: { productId: true },
     });
     if (owned) throw conflict('ALREADY_OWNED', { productId: owned.productId });
@@ -307,11 +309,14 @@ export class OrdersService implements OnModuleInit {
       const c = order.currency;
       const debit: Leg[] = [];
       const credit: Leg[] = [];
+      // The money went to the seller's own card, never through FAITH: FAITH records only the
+      // commission the seller owes. Partners' and affiliates' shares of such a sale are the seller's
+      // to pay; crediting them here would let a seller confirm a receipt for money never sent and
+      // have a second account draw it from FAITH.
       for (const s of order.sellerOrders) {
-        debit.push({ account: Accounts.storePayable(s.storeId, c), amountMinor: s.commissionMinor + (storeDeductions.get(s.storeId) ?? 0n) });
+        debit.push({ account: Accounts.storePayable(s.storeId, c), amountMinor: s.commissionMinor });
         credit.push({ account: Accounts.commission(c), amountMinor: s.commissionMinor });
       }
-      for (const [userId, amount] of earnings) credit.push({ account: Accounts.userEarnings(userId, c), amountMinor: amount });
       await this.ledger.post(tx, {
         idempotencyKey: `order:${order.id}:paid`, kind: 'sale_direct', currency: c, refType: 'Order', refId: order.id,
         memo: 'Paid directly to the seller', debit, credit,

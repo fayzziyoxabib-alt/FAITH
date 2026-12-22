@@ -737,7 +737,11 @@ describe('administration', () => {
     const payout = race.find((r) => r.status === 201)!.body;
     await finance.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'mark_paid', confirm: true }).expect(409);
     await finance.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'approve', confirm: true }).expect(200);
-    await finance.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'mark_paid', confirm: true }).expect(200);
+    // Who approved does not also pay: a second person does.
+    const same = await finance.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'mark_paid', confirm: true }).expect(403);
+    expect(same.body.error.code).toBe('SECOND_PERSON_REQUIRED');
+    const second = await staff('finance');
+    await second.agent.post(`/v1/admin/finance/payouts/${payout.id}/decide`).send({ decision: 'mark_paid', confirm: true }).expect(200);
     expect((await t.db.payoutRequest.findUniqueOrThrow({ where: { id: payout.id } })).status).toBe('PAID');
   });
 

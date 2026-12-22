@@ -8,6 +8,7 @@ import { uniqueSlug } from '../core/crypto';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { EventsService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
+import { ORG_MANAGERS } from '../core/org-roles';
 import { paged, skipTake } from '../core/zod';
 import { IdentityService } from '../identity/identity.service';
 
@@ -78,12 +79,12 @@ export class WorkService {
     const job = await this.prisma.db.job.findUnique({ where: { id } });
     if (!job) throw notFound('JOB_NOT_FOUND');
     const m = await this.prisma.db.organizationMember.findUnique({ where: { orgId_userId: { orgId: job.orgId, userId } } });
-    if (!m || m.role === 'MEMBER') throw notFound('JOB_NOT_FOUND');
+    if (!m || !ORG_MANAGERS.includes(m.role)) throw notFound('JOB_NOT_FOUND');
     return job;
   }
 
   async employerJobs(userId: string) {
-    const orgs = await this.prisma.db.organizationMember.findMany({ where: { userId, role: { not: 'MEMBER' } }, select: { orgId: true } });
+    const orgs = await this.prisma.db.organizationMember.findMany({ where: { userId, role: { in: ORG_MANAGERS } }, select: { orgId: true } });
     return this.prisma.db.job.findMany({
       where: { orgId: { in: orgs.map((o) => o.orgId) } },
       orderBy: { createdAt: 'desc' },

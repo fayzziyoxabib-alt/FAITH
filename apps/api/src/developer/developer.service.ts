@@ -1,5 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { API_SCOPES, SETTING_KEYS } from '@faith/config';
+import { isPublicTarget } from '@faith/automation';
 import type { Payment, Prisma } from '@faith/database';
 import { commissionFor } from '@faith/money';
 import type { apiKeyBody, appBody, appVersionBody, webhookBody } from '@faith/validators';
@@ -304,9 +305,7 @@ export class DeveloperService implements OnModuleInit {
   async createWebhook(userId: string, body: z.infer<typeof webhookBody>) {
     if (body.appId) await this.owned(body.appId, userId);
     const url = new URL(body.url);
-    if (isProd && (url.protocol !== 'https:' || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(url.hostname))) {
-      throw badRequest('WEBHOOK_URL_NOT_ALLOWED');
-    }
+    if (isProd && (url.protocol !== 'https:' || !(await isPublicTarget(url.href)))) throw badRequest('WEBHOOK_URL_NOT_ALLOWED');
     const secret = `whsec_${randomToken(32)}`;
     const row = await this.prisma.db.webhookEndpoint.create({ data: { ...body, ownerId: userId, secret: encrypt(secret) } });
     return { id: row.id, url: row.url, events: row.events, secret };

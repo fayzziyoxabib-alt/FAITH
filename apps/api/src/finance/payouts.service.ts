@@ -70,6 +70,10 @@ export class PayoutsService {
     const account = await this.ownedAccount(userId, body.accountKey);
     // Money leaves FAITH only for a person (or organization) whose documents were checked.
     if (!(await this.verified(userId))) throw forbidden('VERIFICATION_REQUIRED');
+    // Someone whose store owes FAITH commission settles that first.
+    const stores = await this.prisma.db.store.findMany({ where: { ownerId: userId }, select: { id: true } });
+    const owed = (await this.ledger.balancesFor('store', stores.map((s) => s.id))).some((b) => b.currency === account.currency && BigInt(b.balanceMinor) < 0n);
+    if (owed) throw conflict('STORE_OWES_FAITH');
 
     return this.prisma.tx(async (tx) => {
       // Serialises concurrent requests on one account, so a balance cannot be spent twice.
@@ -110,6 +114,8 @@ export class PayoutsService {
       const c = p.currency;
       const owner = await tx.ledgerAccount.findUniqueOrThrow({ where: { key: p.accountKey } });
 
+      // Two people at least: nobody decides their own payout, and who approves does not also pay.
+      if (p.requestedById === actorId) throw forbidden('OWN_PAYOUT');
       if (decision === 'approve') {
         if (p.status !== 'REQUESTED') throw conflict('PAYOUT_ALREADY_DECIDED');
         await tx.payoutRequest.update({ where: { id }, data: { status: 'APPROVED', decidedById: actorId, decidedAt: new Date(), decisionNote: note } });
@@ -123,6 +129,7 @@ export class PayoutsService {
         });
       } else {
         if (p.status !== 'APPROVED') throw conflict('PAYOUT_NOT_APPROVED');
+        if (p.decidedById === actorId) throw forbidden('SECOND_PERSON_REQUIRED');
         await tx.payoutRequest.update({ where: { id }, data: { status: 'PAID', paidAt: new Date(), decisionNote: note } });
         await this.ledger.post(tx, {
           idempotencyKey: `payout:${id}:paid`, kind: 'payout_paid', currency: c, refType: 'PayoutRequest', refId: id,

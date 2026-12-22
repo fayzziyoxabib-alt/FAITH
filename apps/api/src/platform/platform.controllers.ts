@@ -153,7 +153,8 @@ export class GrowthController {
     return this.payouts.overview(a.user.id);
   }
 
-  @Post('payouts') @RequirePermission('payout.request')
+  /** Anyone with money on FAITH may take it out (identity checked in the service), Pro or not. */
+  @Post('payouts')
   requestPayout(@Auth() a: AuthContext, @ZBody(payoutBody) b: z.infer<typeof payoutBody>) {
     return this.payouts.request(a.user.id, b);
   }

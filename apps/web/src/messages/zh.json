@@ -247,7 +247,13 @@
     "REPORT_TARGET_NOT_FOUND": "未找到或已被移除。",
     "REPORT_NOT_FOUND": "未找到该举报。",
     "REPORT_NEEDS_CONSOLE": "请在其所属版块处理。",
-    "LEAD_NOT_SENT": "提交失败，请稍后再试，或在 Telegram 上联系我。"
+    "LEAD_NOT_SENT": "提交失败，请稍后再试，或在 Telegram 上联系我。",
+    "OWNER_REQUIRED": "只有组织所有者可以执行此操作。",
+    "REMOVED_BY_MODERATOR": "该课程已被管理员下架，无法再次发布。",
+    "OWN_RECEIPT": "不能确认自己提交的收据。",
+    "OWN_PAYOUT": "不能处理自己的提现申请。",
+    "SECOND_PERSON_REQUIRED": "此操作须由批准人以外的其他员工完成。",
+    "STORE_OWES_FAITH": "你的店铺欠 FAITH 佣金，请先结清。"
   },
   "status": {
     "DRAFT": "草稿",

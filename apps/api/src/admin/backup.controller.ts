@@ -7,6 +7,7 @@ import { env } from '../core/env';
 import { conflict, notFound } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { RateLimit } from '../core/rate-limit';
+import { sendStream } from '../core/send-stream';
 
 /**
  * Database backups for the platform's owners. A backup holds every person's data (encrypted),
@@ -47,7 +48,6 @@ export class BackupController {
     res.setHeader('Content-Length', String(file.size));
     res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
     res.setHeader('Cache-Control', 'no-store');
-    file.stream.on('error', () => res.destroy());
-    file.stream.pipe(res);
+    sendStream(file.stream, res);
   }
 }

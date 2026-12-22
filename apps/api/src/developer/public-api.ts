@@ -29,8 +29,9 @@ export class ApiKeyGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest<KeyRequest>();
     const raw = req.headers['x-api-key'];
     if (typeof raw !== 'string') throw unauthorized('API_KEY_REQUIRED');
-    const key = await this.prisma.db.developerCredential.findUnique({ where: { keyHash: sha256(raw) } });
-    if (!key || key.revokedAt || (key.expiresAt && key.expiresAt <= new Date())) throw unauthorized('INVALID_API_KEY');
+    const key = await this.prisma.db.developerCredential.findUnique({ where: { keyHash: sha256(raw) }, include: { owner: { select: { status: true } } } });
+    // A key works only while its owner's account does: not after a suspension or a deletion.
+    if (!key || key.revokedAt || (key.expiresAt && key.expiresAt <= new Date()) || key.owner.status !== 'ACTIVE') throw unauthorized('INVALID_API_KEY');
 
     const scope = this.reflector.get<ApiScope | undefined>(SCOPE_KEY, ctx.getHandler());
     if (scope && !key.scopes.includes(scope)) throw forbidden('INSUFFICIENT_SCOPE');

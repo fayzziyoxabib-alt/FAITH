@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import type { deleteAccountBody, loginBody, registerBody } from '@faith/validators';
 import { EmailService } from '../core/adapters';
 import { decrypt, encrypt, randomToken, sha256, slugify } from '../core/crypto';
-import { autoVerifyEmail, env } from '../core/env';
+import { autoVerifyEmail, env, isProd } from '../core/env';
 import { appleConfigured } from './apple';
 import { applyFounder } from '../identity/badges';
 import { applyInvites } from '../identity/invites';
@@ -15,6 +15,7 @@ import { AppError, badRequest, conflict, forbidden, notFound, unauthorized } fro
 import { outboxWritten } from '../core/outbox-signal';
 import { AuditService, SettingsService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
+import { closeSales } from '../core/close-sales';
 import { renderEmail } from './emails';
 
 const SESSION_DAYS = 30;
@@ -137,7 +138,10 @@ export class AuthService {
 
   async login(body: z.infer<typeof loginBody>, meta: SessionMeta) {
     const user = await this.byLogin(body.email);
-    const usable = user && user.passwordHash && user.status !== 'DELETED';
+    // The development accounts' password is in the public repository: on a production server
+    // nobody signs in to them, whatever data a backup brought along.
+    const demo = isProd && !!user?.email.toLowerCase().endsWith('@faith.dev');
+    const usable = user && user.passwordHash && user.status !== 'DELETED' && !demo;
     if (!usable) {
       await verify(await DUMMY_HASH, body.password);
       throw unauthorized('INVALID_CREDENTIALS');
@@ -335,6 +339,8 @@ export class AuthService {
       await tx.videoComment.updateMany({ where: mine, data: removed });
       await tx.video.updateMany({ where: { ownerId: user.id, status: 'VISIBLE' }, data: removed });
       await tx.notification.deleteMany({ where: { userId: user.id } });
+      // What they sold, offered or built comes down, and their keys and hooks stop.
+      await closeSales(tx, [user.id]);
     });
     await this.audit.record({ actor: { id: user.id }, action: 'account.deleted', resourceType: 'User', resourceId: user.id });
   }
@@ -362,9 +368,10 @@ export class AuthService {
       if (existing) {
         if (existing.status !== 'ACTIVE') throw forbidden('ACCOUNT_SUSPENDED');
         userId = existing.id;
-        // On the public demo an email is never proven by mail, so a password set on this address
-        // may belong to someone else. The provider has just proven the owner: that password goes.
-        if (env.PUBLIC_DEMO && existing.passwordHash) {
+        // The provider has just proven who owns this address. A password set on it before may be
+        // someone else's (a campus makes logins for addresses it was given; the demo proves no
+        // email), so it goes, with every session it opened. The owner can set a new one by mail.
+        if (existing.passwordHash) {
           await this.prisma.db.user.update({ where: { id: existing.id }, data: { passwordHash: null } });
           await this.prisma.db.session.updateMany({ where: { userId: existing.id, revokedAt: null }, data: { revokedAt: new Date() } });
         }

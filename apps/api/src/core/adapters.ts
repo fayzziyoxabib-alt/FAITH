@@ -96,6 +96,8 @@ class S3Store implements ObjectStore {
       // Cloudflare R2 and other S3-compatible stores: send checksums only when an operation needs them.
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
+      // A storage call that hangs gives up instead of holding a connection for ever.
+      requestHandler: { connectionTimeout: 10_000, requestTimeout: 60_000 },
     });
   })();
 

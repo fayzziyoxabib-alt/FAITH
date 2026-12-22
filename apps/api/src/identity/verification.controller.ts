@@ -9,6 +9,7 @@ import { notFound } from '../core/errors';
 import { RateLimit } from '../core/rate-limit';
 import { QEnum, ZBody } from '../core/zod';
 import { VerificationService } from './verification.service';
+import { sendStream } from '../core/send-stream';
 
 /** Sends a private document as a download the browser cannot run: never inline HTML, never sniffed. */
 async function sendDocument(storage: StorageService, res: Response, f: { key: string; mime: string; name: string }) {
@@ -23,7 +24,7 @@ async function sendDocument(storage: StorageService, res: Response, f: { key: st
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
-  stream.pipe(res);
+  sendStream(stream, res);
 }
 
 /** A person or an organization sends documents; they see their own requests and files. */

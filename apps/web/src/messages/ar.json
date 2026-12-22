@@ -247,7 +247,13 @@
     "REPORT_TARGET_NOT_FOUND": "لم يُعثر على هذا أو تمت إزالته.",
     "REPORT_NOT_FOUND": "لم يُعثر على البلاغ.",
     "REPORT_NEEDS_CONSOLE": "عالج هذا في قسمه.",
-    "LEAD_NOT_SENT": "لم يُرسل الطلب. حاول بعد قليل أو راسلني على Telegram."
+    "LEAD_NOT_SENT": "لم يُرسل الطلب. حاول بعد قليل أو راسلني على Telegram.",
+    "OWNER_REQUIRED": "لا يمكن ذلك إلا لمالك المؤسسة.",
+    "REMOVED_BY_MODERATOR": "أزال مشرف هذه الدورة، ولا يمكن نشرها مرة أخرى.",
+    "OWN_RECEIPT": "لا يمكنك تأكيد إيصال أرسلته بنفسك.",
+    "OWN_PAYOUT": "لا يمكنك البت في طلب السحب الخاص بك.",
+    "SECOND_PERSON_REQUIRED": "يجب أن يقوم بذلك موظف آخر غير الذي وافق.",
+    "STORE_OWES_FAITH": "على متجرك عمولة مستحقة لـ FAITH. سدّدها أولًا."
   },
   "status": {
     "DRAFT": "مسودة",

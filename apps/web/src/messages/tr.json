@@ -247,7 +247,13 @@
     "REPORT_TARGET_NOT_FOUND": "Bu bulunamadı veya kaldırıldı.",
     "REPORT_NOT_FOUND": "Şikâyet bulunamadı.",
     "REPORT_NEEDS_CONSOLE": "Bunu kendi bölümünde çözün.",
-    "LEAD_NOT_SENT": "Talep gönderilemedi. Biraz sonra tekrar deneyin veya Telegram’dan yazın."
+    "LEAD_NOT_SENT": "Talep gönderilemedi. Biraz sonra tekrar deneyin veya Telegram’dan yazın.",
+    "OWNER_REQUIRED": "Bunu yalnızca kuruluşun sahibi yapabilir.",
+    "REMOVED_BY_MODERATOR": "Bu kurs bir moderatör tarafından kaldırıldı, yeniden yayınlanamaz.",
+    "OWN_RECEIPT": "Kendi gönderdiğiniz dekontu onaylayamazsınız.",
+    "OWN_PAYOUT": "Kendi para çekme talebinizi karara bağlayamazsınız.",
+    "SECOND_PERSON_REQUIRED": "Bunu onaylayan değil, başka bir çalışan yapmalı.",
+    "STORE_OWES_FAITH": "Mağazanızın FAITH'e komisyon borcu var. Önce borcu kapatın."
   },
   "status": {
     "DRAFT": "Taslak",

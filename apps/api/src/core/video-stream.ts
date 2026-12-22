@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import type { StorageService } from './adapters';
 import { notFound } from './errors';
+import { sendStream } from './send-stream';
 
 /** Largest slice served per request: players ask again as they play, nobody gets the file in one go. */
 export const CHUNK = 4 * 1024 * 1024;
@@ -52,6 +53,5 @@ export async function pipeVideo(storage: StorageService, key: string, req: Reque
   res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
   res.setHeader('Content-Length', String(end - start + 1));
   const body = await storage.store.openRange(key, start, end);
-  body.on('error', () => res.destroy());
-  body.pipe(res);
+  sendStream(body, res);
 }

@@ -14,6 +14,7 @@ import { asciiFilename, StorageService, verifyFileUrl } from '../core/adapters';
 import { AppError, badRequest, forbidden, notFound, tooMany } from '../core/errors';
 import { PrismaService } from '../core/prisma.service';
 import { RateLimit } from '../core/rate-limit';
+import { sendStream } from '../core/send-stream';
 
 const MB = 1024 * 1024;
 /**
@@ -128,7 +129,7 @@ export class UploadsController implements OnModuleInit {
     // Keys are random per upload, so a day at the browser and at Vercel's edge (s-maxage) is safe;
     // the image then never makes the trip to the API again that day.
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
-    stream.pipe(res);
+    sendStream(stream, res);
   }
 
   @Public() @Get('files/signed')
@@ -140,6 +141,6 @@ export class UploadsController implements OnModuleInit {
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Disposition', `attachment; filename="${asciiFilename(filename ?? 'download')}"`);
-    (await this.storage.store.open(key)).pipe(res);
+    sendStream(await this.storage.store.open(key), res);
   }
 }

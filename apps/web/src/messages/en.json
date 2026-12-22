@@ -247,7 +247,13 @@
     "REPORT_TARGET_NOT_FOUND": "This was not found or has been removed.",
     "REPORT_NOT_FOUND": "The report was not found.",
     "REPORT_NEEDS_CONSOLE": "Handle this in its own section.",
-    "LEAD_NOT_SENT": "The request was not sent. Try again in a moment, or write on Telegram."
+    "LEAD_NOT_SENT": "The request was not sent. Try again in a moment, or write on Telegram.",
+    "OWNER_REQUIRED": "Only the organization's owner can do this.",
+    "REMOVED_BY_MODERATOR": "A moderator took this course down; it cannot be published again.",
+    "OWN_RECEIPT": "You cannot confirm a receipt you sent yourself.",
+    "OWN_PAYOUT": "You cannot decide your own payout request.",
+    "SECOND_PERSON_REQUIRED": "Another staff member must do this, not the one who approved it.",
+    "STORE_OWES_FAITH": "Your store owes FAITH commission. Settle it first."
   },
   "status": {
     "DRAFT": "Draft",

@@ -12,6 +12,7 @@ import { DEFAULT_CHANNELS } from '../live/chat.service';
 import { RealtimeHub } from '../realtime/hub';
 import { SafetyService } from '../safety/safety.service';
 import { courseAccess, markLessonDone, type CourseRef } from './access';
+import { paidUp } from '../live/access';
 
 const author = { select: { id: true, profile: { select: { displayName: true, username: true } } } } as const;
 
@@ -250,7 +251,9 @@ export class CreatorService {
   }
 
   async setCoursePublished(id: string, userId: string, published: boolean) {
-    await this.ownedCourse(id, userId);
+    const course = await this.ownedCourse(id, userId);
+    // A course is archived only by staff (a report, a removed account): its author cannot undo that.
+    if (course.status === 'ARCHIVED') throw forbidden('REMOVED_BY_MODERATOR');
     if (published) {
       const lessons = await this.prisma.db.lesson.count({ where: { section: { courseId: id } } });
       if (lessons === 0) throw conflict('COURSE_NEEDS_LESSON');
@@ -310,7 +313,14 @@ export class CreatorService {
 
   private async membership(communityId: string, userId?: string) {
     if (!userId) return null;
-    return this.prisma.db.communityMember.findUnique({ where: { communityId_userId: { communityId, userId } } });
+    const m = await this.prisma.db.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId } }, include: { community: { select: { productId: true, grantPlanKey: true } } },
+    });
+    if (!m) return null;
+    const { community, ...member } = m;
+    // A refund, an expired licence or the end of the plan closes a paid community again.
+    if (member.status === 'ACTIVE' && member.role === 'MEMBER' && !(await paidUp(this.prisma.db, community, userId))) return { ...member, status: 'LAPSED' as const };
+    return member;
   }
 
   /** Private content is withheld on the server, not hidden by the page. */

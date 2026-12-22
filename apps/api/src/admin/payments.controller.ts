@@ -9,6 +9,7 @@ import { DirectPayService } from '../commerce/direct-pay.service';
 import { StorageService } from '../core/adapters';
 import { forbidden, notFound } from '../core/errors';
 import { ZBody } from '../core/zod';
+import { sendStream } from '../core/send-stream';
 
 /**
  * Transfers to FAITH's own card and crypto wallet: the card and the wallet themselves (set by a
@@ -70,6 +71,6 @@ export class AdminPaymentsController {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    stream.pipe(res);
+    sendStream(stream, res);
   }
 }
