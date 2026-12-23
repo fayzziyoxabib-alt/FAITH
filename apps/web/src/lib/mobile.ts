@@ -4,7 +4,7 @@
  * FAITH-Mobile's release script updates `version`, `size` and `available` here.
  * The iOS app needs Apple's developer programme and a Mac to build; until then it is "coming soon".
  */
-const releases = 'https://github.com/faithydev/FAITH-Mobile/releases';
+const releases = 'https://github.com/fayzziyoxabib-alt/FAITH-Mobile/releases';
 
 export const ANDROID = {
   available: true,

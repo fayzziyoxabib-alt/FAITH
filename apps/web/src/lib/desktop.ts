@@ -3,7 +3,7 @@
  * Its files keep fixed names, so the "latest/download" links always serve the newest release
  * without changing this file; update `version` and the sizes when a release is cut.
  */
-const releases = 'https://github.com/faithydev/FAITH-Desktop/releases';
+const releases = 'https://github.com/fayzziyoxabib-alt/FAITH-Desktop/releases';
 
 export const DESKTOP = {
   version: '1.6.0',

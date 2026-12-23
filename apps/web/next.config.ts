@@ -31,6 +31,8 @@ const csp = [
 ].join('; ');
 
 const config: NextConfig = {
+  // Development only: the Android emulator's name for this computer, to try the site inside the app.
+  allowedDevOrigins: ['10.0.2.2'],
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: resolve(__dirname, '../..'),

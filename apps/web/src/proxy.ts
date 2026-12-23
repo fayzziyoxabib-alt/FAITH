@@ -22,9 +22,11 @@ export default function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const prefix = prefixOf(pathname);
   const bare = prefix ? pathname.slice(prefix.length + 1) || '/' : pathname;
-  if (/FAITHAppView/.test(req.headers.get('user-agent') ?? '') && PURCHASE_PAGE.test(bare)) {
+  // Someone in the app has it already, and Google Play allows no app to offer installers of its own.
+  const instead = PURCHASE_PAGE.test(bare) ? '/in-app' : /^\/download\/?$/.test(bare) ? '/app' : null;
+  if (instead && /FAITHAppView/.test(req.headers.get('user-agent') ?? '')) {
     const to = req.nextUrl.clone();
-    to.pathname = `${prefix ? `/${prefix}` : ''}/in-app`;
+    to.pathname = `${prefix ? `/${prefix}` : ''}${instead}`;
     to.search = '';
     return NextResponse.redirect(to, 307);
   }
