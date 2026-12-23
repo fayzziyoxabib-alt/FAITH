@@ -65,6 +65,11 @@ jobs:
           for try in 1 2 3; do
             timeout 150 pnpm exec playwright install --with-deps chromium && exit 0
             echo "Browser install try $try did not finish; trying again."
+            # A try cut off by the time limit leaves apt behind, still holding the lock the next one needs.
+            sudo pkill -9 -x apt-get || true
+            sudo pkill -9 -x dpkg || true
+            sleep 2
+            sudo dpkg --configure -a || true
           done
           exit 1
       - name: Configure
