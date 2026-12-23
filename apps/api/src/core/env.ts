@@ -58,7 +58,7 @@ const schema = z.object({
    * Where a request left on the About page goes: the founder's lead inbox, which takes a phone
    * number and a name. `off` closes the form.
    */
-  LEAD_URL: z.string().trim().default('https://backend.prohome.uz/api/v1/leeds/external/108').transform((v) => (v === 'off' ? '' : v)),
+  LEAD_URL: z.string().trim().default('https://backend.prohome.uz/api/v1/leeds/external/107').transform((v) => (v === 'off' ? '' : v)),
   TON_PRICE_URL: z.string().trim().default('https://tonapi.io/v2/rates?tokens=ton&currencies=usd').transform((v) => (v === 'off' ? '' : v)),
   CLICK_MERCHANT_ID: z.string().optional(),
   CLICK_SECRET_KEY: z.string().optional(),
