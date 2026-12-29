@@ -11,6 +11,25 @@ function zipFile() {
   return path;
 }
 
+test('sign-up says which field is wrong, and lets the person correct it', async ({ page }) => {
+  await page.goto(url('/register'));
+  const name = page.getByLabel('First name');
+  const email = page.getByLabel('Email', { exact: true });
+  await name.fill('S');
+  // The browser accepts an address without a dot; the server does not.
+  await email.fill('person@gmail');
+  await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(name).toHaveAccessibleDescription('Enter your name: at least 2 letters.');
+  await expect(name).toBeFocused();
+  await expect(email).toHaveAccessibleDescription('Enter a full email address, such as name@example.com.');
+  await expect(page.getByText('Please check this field.')).toHaveCount(0);
+  await name.fill('Sam');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(email).toBeFocused();
+  await expect(name).toHaveAttribute('aria-invalid', 'false');
+});
+
 test('a new person registers, picks roles, meets the Pro gate and switches workspace after Pro', async ({ page }) => {
   await register(page);
   await onboard(page, ['sell', 'create']);

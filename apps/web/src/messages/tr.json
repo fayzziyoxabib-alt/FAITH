@@ -615,6 +615,8 @@
     "registerBody": "FAITH'teki her şey için tek hesap.",
     "registerCta": "Hesap oluştur",
     "passwordHint": "En az 10 karakter.",
+    "nameInvalid": "Adınızı girin: en az 2 harf.",
+    "emailInvalid": "E-posta adresini eksiksiz yazın, örneğin name@example.com.",
     "haveAccount": "Hesabınız var mı? Giriş yapın",
     "continueGoogle": "Google ile devam et",
     "checkEmailTitle": "E-postanızı kontrol edin",

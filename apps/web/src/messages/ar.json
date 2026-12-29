@@ -615,6 +615,8 @@
     "registerBody": "حساب واحد لكل شيء في FAITH.",
     "registerCta": "إنشاء حساب",
     "passwordHint": "10 أحرف على الأقل.",
+    "nameInvalid": "أدخل اسمك: حرفان على الأقل.",
+    "emailInvalid": "اكتب البريد الإلكتروني كاملًا، مثل name@example.com.",
     "haveAccount": "لديك حساب؟ سجّل الدخول",
     "continueGoogle": "المتابعة عبر Google",
     "checkEmailTitle": "تحقق من بريدك الإلكتروني",

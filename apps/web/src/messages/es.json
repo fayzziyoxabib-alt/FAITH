@@ -615,6 +615,8 @@
     "registerBody": "Una cuenta para todo en FAITH.",
     "registerCta": "Crear cuenta",
     "passwordHint": "Al menos 10 caracteres.",
+    "nameInvalid": "Escribe tu nombre: al menos 2 letras.",
+    "emailInvalid": "Escribe el correo completo, por ejemplo name@example.com.",
     "haveAccount": "¿Ya tienes cuenta? Inicia sesión",
     "continueGoogle": "Continuar con Google",
     "checkEmailTitle": "Revisa tu correo",

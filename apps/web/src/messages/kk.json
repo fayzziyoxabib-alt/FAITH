@@ -615,6 +615,8 @@
     "registerBody": "FAITH-тағы бәріне бір аккаунт.",
     "registerCta": "Аккаунт жасау",
     "passwordHint": "Кемінде 10 таңба.",
+    "nameInvalid": "Атыңызды енгізіңіз: кемінде 2 әріп.",
+    "emailInvalid": "Email мекенжайын толық жазыңыз, мысалы name@example.com.",
     "haveAccount": "Аккаунтыңыз бар ма? Кіріңіз",
     "continueGoogle": "Google арқылы жалғастыру",
     "checkEmailTitle": "Поштаңызды тексеріңіз",

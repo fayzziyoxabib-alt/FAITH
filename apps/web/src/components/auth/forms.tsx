@@ -9,22 +9,25 @@ import { ApiError } from '@/lib/errors';
 import { Eye, EyeOff, KeyRound, Loader2, LockKeyhole, Mail, MailCheck, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { FormEvent, ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { registerFieldErrors, type RegisterFieldErrors } from './register-errors';
 
-type FieldProps = React.ComponentProps<'input'> & { label: string; icon?: ReactNode; trailing?: ReactNode; hint?: string };
+type FieldProps = React.ComponentProps<'input'> & { label: string; icon?: ReactNode; trailing?: ReactNode; hint?: string; error?: string };
 
 /** The label is the placeholder on screen, as in the reference, and stays a real label for assistive tech. */
-function Field({ label, icon, trailing, hint, className, ...p }: FieldProps) {
+function Field({ label, icon, trailing, hint, error, className, ...p }: FieldProps) {
   const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
+  const noteId = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
   return (
     <div className={className}>
       <label htmlFor={id} className="sr-only">{label}</label>
       <div className="relative">
         {icon && <span aria-hidden className="pointer-events-none absolute inset-y-0 start-3.5 grid place-items-center text-white/40">{icon}</span>}
-        <input id={id} placeholder={label} aria-describedby={hintId} {...p} className={cx('fx-input h-11', !!icon && 'has-icon', !!trailing && 'has-trailing')} />
+        <input id={id} placeholder={label} aria-describedby={noteId} aria-invalid={!!error} {...p} className={cx('fx-input h-11', !!icon && 'has-icon', !!trailing && 'has-trailing')} />
         {trailing}
       </div>
-      {hint && <p id={hintId} className="mt-1.5 ps-1 text-xs text-white/45">{hint}</p>}
+      {error
+        ? <p id={noteId} role="alert" className="mt-1.5 ps-1 text-xs text-negative">{error}</p>
+        : hint && <p id={noteId} className="mt-1.5 ps-1 text-xs text-white/45">{hint}</p>}
     </div>
   );
 }
@@ -185,20 +188,27 @@ export function RegisterForm({ oauth, demo = false }: { oauth: OAuth; demo?: boo
   const errorMessage = useErrorMessage();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [wrong, setWrong] = useState<RegisterFieldErrors>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const email = String(f.get('email')).trim().toLowerCase();
     const displayName = [f.get('firstName'), f.get('lastName')].map((v) => String(v ?? '').trim()).filter(Boolean).join(' ');
     setBusy(true);
     setError(null);
+    setWrong({});
     try {
       await clientApi('/auth/register', { body: { email, password: f.get('password'), displayName, locale } });
       setSentTo(email);
     } catch (err) {
-      setError(errorMessage(err));
+      const fields = err instanceof ApiError && err.code === 'VALIDATION' ? registerFieldErrors(err.details) : {};
+      const first = (['firstName', 'email', 'password'] as const).find((name) => fields[name]);
+      if (!first) return setError(errorMessage(err));
+      setWrong(fields);
+      form.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
     } finally {
       setBusy(false);
     }
@@ -229,11 +239,11 @@ export function RegisterForm({ oauth, demo = false }: { oauth: OAuth; demo?: boo
       <form method="post" onSubmit={submit} className="space-y-3">
         <FormError message={error} />
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t('auth.firstName')} name="firstName" autoComplete="given-name" required minLength={1} maxLength={60} icon={<UserRound size={16} strokeWidth={1.7} />} />
+          <Field label={t('auth.firstName')} name="firstName" autoComplete="given-name" required minLength={1} maxLength={60} error={wrong.firstName && t(wrong.firstName)} icon={<UserRound size={16} strokeWidth={1.7} />} />
           <Field label={t('auth.lastName')} name="lastName" autoComplete="family-name" maxLength={60} />
         </div>
-        <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required icon={<Mail size={16} strokeWidth={1.7} />} />
-        <PasswordField label={t('auth.password')} name="password" autoComplete="new-password" required minLength={10} hint={t('auth.passwordHint')} />
+        <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required error={wrong.email && t(wrong.email)} icon={<Mail size={16} strokeWidth={1.7} />} />
+        <PasswordField label={t('auth.password')} name="password" autoComplete="new-password" required minLength={10} hint={t('auth.passwordHint')} error={wrong.password && t(wrong.password)} />
         <Submit busy={busy}>{t('auth.registerCta')}</Submit>
       </form>
       <Providers {...oauth} />

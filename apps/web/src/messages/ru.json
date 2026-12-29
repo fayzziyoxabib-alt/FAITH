@@ -615,6 +615,8 @@
     "registerBody": "Один аккаунт для всего на FAITH.",
     "registerCta": "Создать аккаунт",
     "passwordHint": "Не менее 10 символов.",
+    "nameInvalid": "Введите имя: не менее 2 букв.",
+    "emailInvalid": "Введите полный email, например name@example.com.",
     "haveAccount": "Уже есть аккаунт? Войдите",
     "continueGoogle": "Продолжить с Google",
     "checkEmailTitle": "Проверьте почту",

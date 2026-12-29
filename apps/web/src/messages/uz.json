@@ -615,6 +615,8 @@
     "registerBody": "FAITHʼdagi hamma narsa uchun bitta akkaunt.",
     "registerCta": "Akkaunt yaratish",
     "passwordHint": "Kamida 10 ta belgi.",
+    "nameInvalid": "Ismingizni kiriting: kamida 2 ta harf.",
+    "emailInvalid": "Emailni toʻliq yozing, masalan name@example.com.",
     "haveAccount": "Akkauntingiz bormi? Kiring",
     "continueGoogle": "Google bilan davom etish",
     "checkEmailTitle": "Emailingizni tekshiring",
