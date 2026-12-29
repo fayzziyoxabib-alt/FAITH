@@ -52,7 +52,7 @@ foydalanuvchilar soni haqida tekshirib bo'lmaydigan raqamlar, uydirma fikrlar.
   hammaga chiqishidan oldin kamida 12 kishi 14 kun uzluksiz yopiq sinovda bo'lishi shart. Tashkilot
   akkauntida bu talab yo'qligi yozilgan (uchinchi tomon manbasi), lekin D-U-N-S raqami kerak.
 - **To'lov:** Play va App Store ilova ichida sotiladigan raqamli kontent uchun o'z to'lovini talab qiladi.
-  Karta cheki yoki kripto bilan sotish ilova rad etilishiga olib kelishi mumkin. O'zbekiston uchun
+  Karta cheki bilan sotish ilova rad etilishiga olib kelishi mumkin. O'zbekiston uchun
   istisno topilmadi. Do'kon versiyasida xarid tugmalarini yashirish yoki do'kon to'lovini ulash kerak:
   bu asoschining qarori.
 - **Saytdan yuklanadigan APK va Windows ilovasi** bu qoidalarga kirmaydi, shuning uchun hozirgi yo'l shu.

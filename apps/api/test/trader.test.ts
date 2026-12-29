@@ -1,6 +1,6 @@
 import { SETTING_KEYS } from '@faith/config';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { env } from '../src/core/env';
 import { createStoreWithProduct, fixtures, payoutCard, TestApp } from './harness';
 
@@ -168,8 +168,7 @@ describe('transfers to FAITH card, confirmed by FAITH staff', () => {
   beforeAll(async () => {
     provider = env.PAYMENT_PROVIDER;
     env.PAYMENT_PROVIDER = 'transfer';
-    // Card only here: the wallet the reference data sets is tested on its own below.
-    await t.db.platformSetting.deleteMany({ where: { key: { in: [SETTING_KEYS.transferAccount, SETTING_KEYS.cryptoWallet] } } });
+    await t.db.platformSetting.deleteMany({ where: { key: SETTING_KEYS.transferAccount } });
   });
   afterAll(async () => {
     env.PAYMENT_PROVIDER = provider;
@@ -203,6 +202,11 @@ describe('transfers to FAITH card, confirmed by FAITH staff', () => {
     await founder.agent.put('/v1/admin/payments/transfer-account').send(card).expect(200);
     expect((await admin.agent.get('/v1/admin/payments/transfer-account').expect(200)).body).toMatchObject({ enabled: true, cardNumber: faithCard });
 
+    // The general settings page cannot redirect FAITH's money, not even for a founder.
+    const redirect = await founder.agent.put(`/v1/admin/settings/${SETTING_KEYS.transferAccount}`).send({ value: { enabled: true, cardNumber: '8600000000000000' }, confirm: true }).expect(403);
+    expect(redirect.body.error.code).toBe('SET_ON_PAYMENTS_PAGE');
+    expect((await t.db.platformSetting.findUniqueOrThrow({ where: { key: SETTING_KEYS.transferAccount } })).value).toMatchObject({ cardNumber: faithCard });
+
     const paid = (await buyer.agent.post('/v1/checkout').send({ idempotencyKey: t.unique('attempt') }).expect(201)).body;
     expect(paid.payment).toMatchObject({ provider: 'transfer', simulated: false, redirectUrl: `/checkout/receipt/${paid.payment.paymentId}` });
   });
@@ -222,6 +226,10 @@ describe('transfers to FAITH card, confirmed by FAITH staff', () => {
     const support = await t.signUp();
     await t.makeStaff(support.id, 'super_support');
     await sendReceipt(buyer, started.paymentId);
+    // Crypto is gone: no wallet to pay or to set, and a receipt is always for a card transfer.
+    expect(view).not.toHaveProperty('crypto');
+    await support.agent.get('/v1/admin/payments/crypto-wallet').expect(404);
+    expect(await t.db.paymentReceipt.findUniqueOrThrow({ where: { paymentId: started.paymentId } })).toMatchObject({ method: 'card', quote: null });
     await buyer.agent.get('/v1/admin/payments/receipts').expect(403);
     const queued = (await queue(support)).find((r) => r.reference === view.order.number)!;
     expect(queued).toMatchObject({ purpose: 'SUBSCRIPTION', titles: ['FAITH Pro · 1'] });
@@ -289,137 +297,6 @@ describe('transfers to FAITH card, confirmed by FAITH staff', () => {
     await root.agent.post(`/v1/admin/payments/receipts/${queued.id}/decide`).send({ approve: true }).expect(200);
     expect((await t.db.payment.findUniqueOrThrow({ where: { id: pay.paymentId } })).status).toBe('SUCCEEDED');
     expect((await t.db.notification.findFirstOrThrow({ where: { userId: seller.id, kind: 'receipt.approved' } })).href).toBe('/app/seller/growth');
-  });
-});
-
-describe("crypto to FAITH's TON wallet", () => {
-  const address = 'UQA5rU-pLw9339YpNf0I5YJAEIhbazfZoghf0Kx5dplQYvsp';
-  const usdtMaster = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
-  const wallet = { enabled: true, address, usdt: true, ton: true, confirm: true };
-  const priceUrl = 'https://ton-price.test/v2/rates';
-  const realFetch = globalThis.fetch;
-  const settings = { key: { in: [SETTING_KEYS.transferAccount, SETTING_KEYS.cryptoWallet] } };
-  let provider: typeof env.PAYMENT_PROVIDER;
-  let priceSource: string;
-  let usdRate: Awaited<ReturnType<typeof t.db.exchangeRate.findUnique>>;
-  beforeAll(async () => {
-    provider = env.PAYMENT_PROVIDER;
-    priceSource = env.TON_PRICE_URL;
-    env.PAYMENT_PROVIDER = 'transfer';
-    env.TON_PRICE_URL = priceUrl;
-    // TON costs $2.50 here; every other request goes out as usual.
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      return url === priceUrl
-        ? new Response(JSON.stringify({ rates: { TON: { prices: { USD: 2.5 } } } }), { headers: { 'content-type': 'application/json' } })
-        : realFetch(input, init);
-    });
-    // 12,900 soum to the dollar.
-    usdRate = await t.db.exchangeRate.findUnique({ where: { currency: 'USD' } });
-    await t.db.exchangeRate.upsert({
-      where: { currency: 'USD' },
-      update: { uzsPerUnitMicro: 12_900_000_000n },
-      create: { currency: 'USD', uzsPerUnitMicro: 12_900_000_000n, source: 'test', asOf: new Date() },
-    });
-    await t.db.platformSetting.deleteMany({ where: settings });
-  });
-  afterAll(async () => {
-    env.PAYMENT_PROVIDER = provider;
-    env.TON_PRICE_URL = priceSource;
-    vi.restoreAllMocks();
-    await t.db.platformSetting.deleteMany({ where: settings });
-    if (usdRate) await t.db.exchangeRate.update({ where: { currency: 'USD' }, data: usdRate });
-    else await t.db.exchangeRate.deleteMany({ where: { currency: 'USD' } });
-  });
-
-  async function upload(u: User) {
-    return (await u.agent.post('/v1/uploads?purpose=receipt').attach('file', fixtures.png, 'tx.png').expect(201)).body as { id: string };
-  }
-
-  it('lets only a founder set the wallet, and only to a real TON address', async () => {
-    const admin = await t.signUp();
-    await t.makeStaff(admin.id, 'admin');
-    await admin.agent.put('/v1/admin/payments/crypto-wallet').send(wallet).expect(403);
-    const superAdmin = await t.signUp();
-    await t.makeStaff(superAdmin.id, 'super_admin');
-    expect((await superAdmin.agent.put('/v1/admin/payments/crypto-wallet').send(wallet).expect(403)).body.error.code).toBe('FOUNDER_REQUIRED');
-    const founder = await t.signUp();
-    await t.makeStaff(founder.id, 'founder');
-    // One wrong character fails the checksum; a wallet takes at least one coin.
-    await founder.agent.put('/v1/admin/payments/crypto-wallet').send({ ...wallet, address: address.replace('pLw9', 'pLw8') }).expect(422);
-    await founder.agent.put('/v1/admin/payments/crypto-wallet').send({ ...wallet, usdt: false, ton: false }).expect(422);
-    await founder.agent.put('/v1/admin/payments/crypto-wallet').send(wallet).expect(200);
-    expect((await admin.agent.get('/v1/admin/payments/crypto-wallet').expect(200)).body).toMatchObject({ enabled: true, network: 'TON', address, usdt: true, ton: true });
-    expect(await t.db.auditLog.count({ where: { action: 'payments.crypto_wallet_saved', actorId: founder.id } })).toBe(1);
-
-    // The general settings page cannot redirect FAITH's money, not even for a founder.
-    for (const key of [SETTING_KEYS.cryptoWallet, SETTING_KEYS.transferAccount]) {
-      const r = await founder.agent.put(`/v1/admin/settings/${key}`).send({ value: { enabled: true, address: 'UQ-elsewhere', cardNumber: '8600000000000000' }, confirm: true }).expect(403);
-      expect(r.body.error.code).toBe('SET_ON_PAYMENTS_PAGE');
-    }
-    expect((await t.db.platformSetting.findUniqueOrThrow({ where: { key: SETTING_KEYS.cryptoWallet } })).value).toMatchObject({ address });
-    expect(await t.db.platformSetting.count({ where: { key: SETTING_KEYS.transferAccount } })).toBe(0);
-  });
-
-  it('takes a course in USD₮ or TON with only the wallet set, at the Central Bank rate', async () => {
-    const seller = await t.signUp(['create']);
-    const buyer = await t.signUp(['discover']);
-    const { product, variantId } = await createStoreWithProduct(t, seller, { type: 'COURSE', priceMinor: '12500000', currency: 'UZS' });
-    const course = (await seller.agent.post('/v1/creator/courses').send({ title: 'Kripto', summary: 'TON', productId: product.id }).expect(201)).body;
-    const section = (await seller.agent.post(`/v1/creator/courses/${course.id}/sections`).send({ title: 'Basics' }).expect(201)).body;
-    await seller.agent.post(`/v1/creator/sections/${section.id}/lessons`).send({ title: 'Wallet', body: 'PAID LESSON' }).expect(201);
-    await seller.agent.post(`/v1/creator/courses/${course.id}/published`).send({ published: true }).expect(200);
-
-    await buyer.agent.post('/v1/cart/items').send({ variantId, quantity: 1 }).expect(201);
-    const pid = (await buyer.agent.post('/v1/checkout').send({ idempotencyKey: t.unique('attempt') }).expect(201)).body.payment.paymentId as string;
-    const view = (await buyer.agent.get(`/v1/payments/${pid}/direct`).expect(200)).body;
-    const memo = view.order.number as string;
-    expect(memo).toMatch(/^[A-Z0-9-]+$/);
-    expect(view).toMatchObject({ to: 'faith', payTo: null, crypto: { network: 'TON', address, memo, explorer: `https://tonviewer.com/${address}` } });
-    // 125,000 soum at 12,900 to the dollar is $9.69 (rounded up), and at $2.50 a TON, 3.88 TON.
-    expect(view.crypto.options).toEqual([
-      { asset: 'USDT', amount: '9.69', link: `ton://transfer/${address}?jetton=${usdtMaster}&amount=9690000&text=${memo}` },
-      { asset: 'TON', amount: '3.88', rate: '2.5000', link: `ton://transfer/${address}?amount=3880000000&text=${memo}` },
-    ]);
-
-    // A crypto receipt names its coin, and keeps what the payer was asked to send.
-    const file = await upload(buyer);
-    await buyer.agent.post(`/v1/payments/${pid}/receipt`).send({ uploadId: file.id, method: 'crypto' }).expect(422);
-    const sent = (await buyer.agent.post(`/v1/payments/${pid}/receipt`).send({ uploadId: file.id, method: 'crypto', asset: 'USDT', note: 'tonviewer.com/transaction/abc' }).expect(200)).body;
-    expect(sent.receipt).toMatchObject({ status: 'SUBMITTED', method: 'crypto' });
-    const receipt = await t.db.paymentReceipt.findUniqueOrThrow({ where: { paymentId: pid } });
-    expect(receipt).toMatchObject({ method: 'crypto', quote: '9.69 USDT', storeId: null });
-
-    const finance = await t.signUp();
-    await t.makeStaff(finance.id, 'finance');
-    const queued = ((await finance.agent.get('/v1/admin/payments/receipts?status=SUBMITTED').expect(200)).body as { id: string }[]).find((r) => r.id === receipt.id);
-    expect(queued).toMatchObject({ method: 'crypto', quote: '9.69 USDT', note: 'tonviewer.com/transaction/abc' });
-    await finance.agent.post(`/v1/admin/payments/receipts/${receipt.id}/decide`).send({ approve: true }).expect(200);
-    expect((await buyer.agent.get(`/v1/courses/${course.slug}`).expect(200)).body.access).toBe(true);
-    // A settled payment shows no wallet.
-    expect((await buyer.agent.get(`/v1/payments/${pid}/direct`).expect(200)).body.crypto).toBeNull();
-  });
-
-  it("never offers crypto for a seller's own card, and offers USD₮ alone without TON's price", async () => {
-    const seller = await t.signUp(['create']);
-    const buyer = await t.signUp(['discover']);
-    const { variantId } = await directStore(seller);
-    const { payment } = await checkoutDirect(buyer, variantId);
-    expect((await buyer.agent.get(`/v1/payments/${payment.paymentId}/direct`).expect(200)).body).toMatchObject({ to: 'store', crypto: null });
-    const file = await upload(buyer);
-    const r = await buyer.agent.post(`/v1/payments/${payment.paymentId}/receipt`).send({ uploadId: file.id, method: 'crypto', asset: 'USDT' }).expect(409);
-    expect(r.body.error.code).toBe('CRYPTO_UNAVAILABLE');
-
-    env.TON_PRICE_URL = '';
-    try {
-      const pro = (await buyer.agent.post('/v1/billing/upgrade').send({ interval: 'MONTHLY', idempotencyKey: t.unique('up'), badgeKind: 'creator' }).expect(201)).body;
-      const view = (await buyer.agent.get(`/v1/payments/${pro.paymentId}/direct`).expect(200)).body;
-      expect(view.crypto.options.map((o: { asset: string }) => o.asset)).toEqual(['USDT']);
-      const bad = await buyer.agent.post(`/v1/payments/${pro.paymentId}/receipt`).send({ uploadId: file.id, method: 'crypto', asset: 'TON' }).expect(409);
-      expect(bad.body.error.code).toBe('CRYPTO_UNAVAILABLE');
-    } finally {
-      env.TON_PRICE_URL = priceUrl;
-    }
   });
 });
 

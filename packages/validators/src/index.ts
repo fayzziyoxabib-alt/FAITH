@@ -236,16 +236,10 @@ export const directPayBody = z.object({
   note: optionalText(500),
 }).refine((b) => !b.enabled || !!b.cardNumber || !!b.accountNumber, { path: ['cardNumber'], message: 'DIRECT_PAY_DETAILS_REQUIRED' });
 
-/** How a payer paid: a card or bank transfer, or crypto to FAITH's own wallet. */
-export const RECEIPT_METHODS = ['card', 'crypto'] as const;
-/** What a crypto payment to FAITH is sent in: Tether's USD₮ or TON, both on the TON network. */
-export const CRYPTO_ASSETS = ['USDT', 'TON'] as const;
 export const receiptBody = z.object({
   uploadId: z.string().min(1).max(40),
   note: z.string().trim().max(500).optional(),
-  method: z.enum(RECEIPT_METHODS).default('card'),
-  asset: z.enum(CRYPTO_ASSETS).optional(),
-}).refine((b) => b.method !== 'crypto' || !!b.asset, { path: ['asset'], message: 'asset_required' });
+});
 export const receiptDecisionBody = z.object({
   approve: z.boolean(),
   reason: z.string().trim().max(500).optional(),
@@ -810,43 +804,6 @@ export const transferAccountBody = z.object({
   note: optionalText(500),
   confirm: z.literal(true),
 });
-
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-/**
- * A TON wallet address as wallets show it: 48 characters of base64 (either alphabet), holding a
- * flag byte, the workchain, the 32-byte account and a CRC16 checksum. A mistyped character fails
- * the checksum, so money is never sent to an address nobody owns. Test-network and masterchain
- * addresses are refused: they cannot receive a payer's real coins.
- */
-export function isTonAddress(value: string): boolean {
-  const s = value.trim().replace(/-/g, '+').replace(/_/g, '/');
-  if (!/^[A-Za-z0-9+/]{48}$/.test(s)) return false;
-  const b: number[] = [];
-  for (let i = 0; i < 48; i += 4) {
-    const n = (B64.indexOf(s[i]!) << 18) | (B64.indexOf(s[i + 1]!) << 12) | (B64.indexOf(s[i + 2]!) << 6) | B64.indexOf(s[i + 3]!);
-    b.push((n >> 16) & 255, (n >> 8) & 255, n & 255);
-  }
-  const tag = b[0]!;
-  if (tag !== 0x11 && tag !== 0x51) return false;
-  if (b[1] !== 0) return false;
-  let crc = 0;
-  for (let i = 0; i < 34; i++) {
-    crc ^= b[i]! << 8;
-    for (let k = 0; k < 8; k++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-  }
-  return crc === ((b[34]! << 8) | b[35]!);
-}
-
-/** FAITH's own crypto wallet on TON: payers send Tether's USD₮ or TON to it. */
-export const cryptoWalletBody = z.object({
-  enabled: z.boolean(),
-  address: z.string().trim().refine(isTonAddress, 'invalid_ton_address'),
-  usdt: z.boolean().default(true),
-  ton: z.boolean().default(true),
-  note: optionalText(500),
-  confirm: z.literal(true),
-}).refine((b) => b.usdt || b.ton, { path: ['usdt'], message: 'asset_required' });
 
 // --- Campus ---------------------------------------------------------------------------
 

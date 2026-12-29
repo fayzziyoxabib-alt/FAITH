@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { SETTING_KEYS } from '@faith/config';
 import type { PaymentPurpose } from '@faith/database';
-import type { cryptoWalletBody, directPayBody, receiptBody, transferAccountBody } from '@faith/validators';
+import type { directPayBody, receiptBody, transferAccountBody } from '@faith/validators';
 import type { z } from 'zod';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { AuditService } from '../core/platform.services';
 import { PrismaService } from '../core/prisma.service';
-import { cryptoOptions, toUsdCents, tonUsdPrice } from '../payments/crypto';
 import { PaymentsService } from '../payments/payments.service';
 import { SellerService } from './seller.service';
 
@@ -97,43 +96,6 @@ export class DirectPayService {
     return value;
   }
 
-  // --- FAITH's own crypto wallet ----------------------------------------------------------
-
-  async cryptoWallet() {
-    const row = await this.prisma.db.platformSetting.findUnique({ where: { key: SETTING_KEYS.cryptoWallet } });
-    return (row?.value as Record<string, unknown> | null) ?? { enabled: false, network: 'TON' };
-  }
-
-  async saveCryptoWallet(actorId: string, body: z.infer<typeof cryptoWalletBody>) {
-    const { confirm: _confirm, ...rest } = body;
-    const value = { ...rest, network: 'TON' as const };
-    await this.prisma.db.platformSetting.upsert({
-      where: { key: SETTING_KEYS.cryptoWallet },
-      update: { value, updatedById: actorId },
-      create: { key: SETTING_KEYS.cryptoWallet, value, updatedById: actorId },
-    });
-    await this.audit.record({
-      actor: { id: actorId }, action: 'payments.crypto_wallet_saved', resourceType: 'PlatformSetting', resourceId: SETTING_KEYS.cryptoWallet,
-      metadata: { enabled: value.enabled, address: value.address, usdt: value.usdt, ton: value.ton },
-    });
-    return value;
-  }
-
-  /**
-   * What to send FAITH's wallet for a payment, in USD₮ and in TON, or null when there is nothing to
-   * offer: no wallet, or no rate to convert the amount with. The payment's reference goes in the
-   * transfer's comment, so staff can find it in the wallet.
-   */
-  private async cryptoOffer(amountMinor: bigint, currency: string, reference: string) {
-    const wallet = await this.payments.cryptoWallet();
-    if (!wallet) return null;
-    const usd = currency === 'USD' ? null : await this.prisma.db.exchangeRate.findUnique({ where: { currency: 'USD' } });
-    const cents = toUsdCents(amountMinor, currency, usd?.uzsPerUnitMicro ?? null);
-    const options = cryptoOptions(wallet, cents, wallet.ton ? await tonUsdPrice() : null, reference);
-    if (!options.length) return null;
-    return { network: 'TON' as const, address: wallet.address, memo: reference, options, explorer: `https://tonviewer.com/${wallet.address}`, note: wallet.note ?? null };
-  }
-
   // --- Buyer ----------------------------------------------------------------------
 
   private async ownPayment(paymentId: string, userId: string) {
@@ -185,8 +147,6 @@ export class DirectPayService {
       const t = await this.payments.transferAccount();
       if (t) payTo = { cardNumber: t.cardNumber, cardHolder: t.cardHolder, legalName: null, tin: null, bankName: t.bankName ?? null, accountNumber: null, mfo: null, note: t.note ?? null };
     }
-    // Only FAITH takes crypto: a seller is paid on their own card.
-    const crypto = !store && p.status === 'PENDING' ? await this.cryptoOffer(p.amountMinor, p.currency, reference) : null;
     return {
       paymentId: p.id, status: p.status, amountMinor: p.amountMinor, currency: p.currency,
       /** `faith`: the money goes to FAITH and its staff confirm it; `store`: to the seller, who confirms it. */
@@ -195,9 +155,7 @@ export class DirectPayService {
       order: { id: order?.id ?? '', number: reference, titles },
       store: store ? { name: store.name, slug: store.slug } : { name: 'FAITH', slug: '' },
       payTo,
-      /** FAITH's TON wallet and what to send it, when FAITH takes crypto for this payment. */
-      crypto,
-      receipt: p.receipt ? { status: p.receipt.status, reason: p.receipt.reason, submittedAt: p.receipt.submittedAt, id: p.receipt.id, method: p.receipt.method } : null,
+      receipt: p.receipt ? { status: p.receipt.status, reason: p.receipt.reason, submittedAt: p.receipt.submittedAt, id: p.receipt.id } : null,
       /** Where the payer lands once access is open. */
       next: !order ? subject?.next ?? '/app/billing'
         : first?.course ? `/courses/${first.course.slug}` : first?.community ? `/communities/${first.community.slug}` : first?.video ? `/videos/${first.video.id}` : `/app/orders/${order.id}`,
@@ -212,17 +170,10 @@ export class DirectPayService {
     if (!upload || upload.ownerId !== userId) throw notFound('UPLOAD_NOT_FOUND');
     if (!RECEIPT_TYPES.has(upload.mime) || !upload.storageKey.startsWith('private/')) throw badRequest('UNSUPPORTED_FILE_TYPE');
     const reference = order?.number ?? subject?.reference ?? '';
-    // A crypto receipt keeps what the payer was asked to send, so staff know what to look for.
-    let quote: string | null = null;
-    if (body.method === 'crypto') {
-      const option = store ? undefined : (await this.cryptoOffer(p.amountMinor, p.currency, reference))?.options.find((o) => o.asset === body.asset);
-      if (!option) throw conflict('CRYPTO_UNAVAILABLE');
-      quote = `${option.amount} ${option.asset}`;
-    }
 
     await this.prisma.tx(async (tx) => {
       const data = {
-        fileKey: upload.storageKey, fileMime: upload.mime, note: body.note || null, method: body.method, quote,
+        fileKey: upload.storageKey, fileMime: upload.mime, note: body.note || null, method: 'card', quote: null,
         status: 'SUBMITTED' as const, reason: null, submittedAt: new Date(), decidedById: null, decidedAt: null,
       };
       await tx.paymentReceipt.upsert({
@@ -268,6 +219,7 @@ export class DirectPayService {
       const subject = faithSubject(r.payment, apps.get(r.payment.installationId ?? ''));
       return {
         id: r.id, status: r.status, reason: r.reason, note: r.note, submittedAt: r.submittedAt, decidedAt: r.decidedAt, fileMime: r.fileMime,
+        // Receipts from before 29 December 2026 may be for crypto; staff still need to tell them apart.
         method: r.method, quote: r.quote,
         payer: { email: r.payer.email, ...r.payer.profile }, amountMinor: r.payment.amountMinor, currency: r.payment.currency,
         paymentStatus: r.payment.status, purpose: r.payment.purpose,

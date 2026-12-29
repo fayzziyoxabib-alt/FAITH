@@ -27,7 +27,7 @@ export class AdminService {
 
   /**
    * The money that really moved, from persisted records: payments that succeeded through a real
-   * channel (a receipt to a seller, a transfer or crypto to FAITH, a payment partner). Payments
+   * channel (a receipt to a seller, a transfer to FAITH, a payment partner). Payments
    * made in the simulator are test data and are counted apart, never mixed in. Money is reported
    * per currency, never summed across currencies.
    */
@@ -402,8 +402,8 @@ export class AdminService {
   /** The 30% commission is a fixed business rule, so changing it needs finance authority too. */
   async setSetting(actor: { id: string; permissions: Set<string> }, key: string, value: unknown) {
     if (!Object.values(SETTING_KEYS).includes(key as never)) throw badRequest('UNKNOWN_SETTING');
-    // Where FAITH's money goes (its card, its wallet) changes only in Admin > Payments: there a
-    // founder alone may change it, with a fresh sign-in and a checked number or address.
+    // Where FAITH's money goes (its card) changes only in Admin > Payments: there a founder alone may
+    // change it, with a fresh sign-in and a checked number.
     if (PAYOUT_TARGET_SETTINGS.includes(key) || key === SETTING_KEYS.campusPrices) throw forbidden('SET_ON_PAYMENTS_PAGE');
     // Opening protected content to browsers is the founder's decision alone.
     if (key === SETTING_KEYS.appOnly || key === SETTING_KEYS.appOnlyMeetings) {

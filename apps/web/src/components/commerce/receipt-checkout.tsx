@@ -1,21 +1,13 @@
 'use client';
 
 import { toast, useErrorMessage } from '@/components/ui/client';
-import { Button, LinkButton, buttonClass, cx, fieldClass } from '@/components/ui/primitives';
-import { QrCode } from '@/components/ui/qr-code';
+import { Button, LinkButton, fieldClass } from '@/components/ui/primitives';
 import { useRouter } from '@/i18n/navigation';
 import { clientApi, uploadFile } from '@/lib/client';
 import { toMajorString } from '@faith/money';
-import { AlertTriangle, CheckCircle2, Clock, Copy, CreditCard, FileUp, Loader2, Wallet, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Copy, FileUp, Loader2, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
-
-type Coin = 'USDT' | 'TON';
-/** FAITH's TON wallet and what to send it for one payment, worked out by the server. */
-export type CryptoOffer = {
-  network: 'TON'; address: string; memo: string; explorer: string; note: string | null;
-  options: { asset: Coin; amount: string; link: string; rate?: string }[];
-};
 
 export type DirectPayment = {
   paymentId: string; status: string; amountMinor: string; currency: string;
@@ -27,9 +19,7 @@ export type DirectPayment = {
     cardNumber: string | null; cardHolder: string | null; legalName: string | null; tin: string | null;
     bankName: string | null; accountNumber: string | null; mfo: string | null; note: string | null;
   } | null;
-  /** FAITH's own TON wallet, for payments to FAITH: USD₮ or TON instead of a card. */
-  crypto?: CryptoOffer | null;
-  receipt: { id: string; status: 'SUBMITTED' | 'APPROVED' | 'REJECTED'; reason: string | null; submittedAt: string; method?: 'card' | 'crypto' } | null;
+  receipt: { id: string; status: 'SUBMITTED' | 'APPROVED' | 'REJECTED'; reason: string | null; submittedAt: string } | null;
   next: string;
 };
 
@@ -39,19 +29,13 @@ const POLL_MS = 8_000;
 /** 8600123456789012 becomes 8600 1234 5678 9012, easier to read and check. */
 const groups = (v: string) => v.replace(/(\d{4})(?=\d)/g, '$1 ');
 
-/** How coins are written: Tether's own sign for its dollar. */
-const COIN: Record<Coin, string> = { USDT: 'USD₮', TON: 'TON' };
-
-type T = (key: string, values?: Record<string, string>) => string;
-
-function CopyRow({ label, value, display, testId, wrap }: { label: string; value: string; display?: string; testId?: string; wrap?: boolean }) {
+function CopyRow({ label, value, display, testId }: { label: string; value: string; display?: string; testId?: string }) {
   const t = useTranslations();
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
         <dt className="text-xs text-subtle">{label}</dt>
-        {/* A wallet address is shown whole, so the payer can check every character. */}
-        <dd className={cx('font-mono text-[0.95rem] tabular-nums', wrap ? 'break-all' : 'truncate')} data-testid={testId}>{display ?? value}</dd>
+        <dd className="truncate font-mono text-[0.95rem] tabular-nums" data-testid={testId}>{display ?? value}</dd>
       </div>
       <button
         type="button"
@@ -61,52 +45,6 @@ function CopyRow({ label, value, display, testId, wrap }: { label: string; value
       >
         <Copy size={15} />
       </button>
-    </div>
-  );
-}
-
-/**
- * Paying FAITH's TON wallet: the coin, the exact amount, the address and the comment that names the
- * payment, with a QR code and a link that open the payer's wallet with all of it filled in.
- */
-function CryptoDetails({ offer, option, onCoin, t }: { offer: CryptoOffer; option: CryptoOffer['options'][number]; onCoin: (c: Coin) => void; t: T }) {
-  const coin = COIN[option.asset];
-  return (
-    <div data-testid="crypto-pay">
-      <p className="mt-3 text-sm text-muted">{t('directPay.crypto.body')}</p>
-      {offer.options.length > 1 && (
-        <div role="radiogroup" aria-label={t('directPay.crypto.asset')} className="mt-3 flex gap-1.5">
-          {offer.options.map((o) => (
-            <button
-              key={o.asset} type="button" role="radio" aria-checked={o.asset === option.asset} onClick={() => onCoin(o.asset)} data-testid={`crypto-coin-${o.asset}`}
-              className={cx('rounded-full border px-3 py-1 text-sm transition-colors', o.asset === option.asset ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink')}
-            >
-              {COIN[o.asset]}
-            </button>
-          ))}
-        </div>
-      )}
-      <dl className="mt-3 divide-y divide-line rounded-2xl border border-line px-4">
-        <CopyRow label={t('directPay.crypto.amount')} value={option.amount} display={`${option.amount} ${coin}`} testId="crypto-amount" />
-        <CopyRow label={t('directPay.crypto.address')} value={offer.address} wrap testId="crypto-address" />
-        <CopyRow label={t('directPay.crypto.memo')} value={offer.memo} testId="crypto-memo" />
-      </dl>
-      <p className="mt-2 text-xs text-subtle">{option.rate ? t('directPay.crypto.tonRate', { rate: `$${Number(option.rate)}` }) : t('directPay.crypto.usdtRate')}</p>
-      <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-        <QrCode value={option.link} label={t('directPay.crypto.qr', { coin })} testId="crypto-qr" />
-        <div className="text-center sm:text-start">
-          <p className="text-sm text-muted">{t('directPay.crypto.scan')}</p>
-          <a href={option.link} className={buttonClass('secondary', 'md', 'mt-3')} data-testid="crypto-open">
-            <Wallet size={15} />{t('directPay.crypto.open')}
-          </a>
-        </div>
-      </div>
-      <p role="note" className="mt-4 flex gap-2 rounded-2xl border border-warning/40 p-3 text-sm">
-        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
-        <span>{t('directPay.crypto.network')}</span>
-      </p>
-      <p className="mt-2 text-xs text-subtle">{t('directPay.crypto.memoHint')}</p>
-      {offer.note && <p className="mt-2 text-sm whitespace-pre-wrap text-muted">{offer.note}</p>}
     </div>
   );
 }
@@ -131,12 +69,6 @@ export function ReceiptCheckout({ initial, amount }: { initial: DirectPayment; a
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const waiting = p.status === 'PENDING' && p.receipt?.status === 'SUBMITTED';
-  // FAITH may take its card, its TON wallet, or both: the payer picks, and the receipt says which.
-  const offer = p.crypto?.options.length ? p.crypto : null;
-  const [method, setMethod] = useState<'card' | 'crypto'>(initial.payTo || !initial.crypto?.options.length ? 'card' : 'crypto');
-  const [coin, setCoin] = useState<Coin>(initial.crypto?.options[0]?.asset ?? 'USDT');
-  const option = offer ? offer.options.find((o) => o.asset === coin) ?? offer.options[0]! : null;
-  const crypto = !!offer && (method === 'crypto' || !p.payTo);
 
   useEffect(() => {
     if (!waiting) return;
@@ -152,8 +84,7 @@ export function ReceiptCheckout({ initial, amount }: { initial: DirectPayment; a
     setBusy(true);
     try {
       const uploaded = await uploadFile(file, 'receipt');
-      const how = crypto && option ? { method: 'crypto', asset: option.asset } : {};
-      setP(await clientApi<DirectPayment>(`/payments/${p.paymentId}/receipt`, { body: { uploadId: uploaded.id, note: note || undefined, ...how } }));
+      setP(await clientApi<DirectPayment>(`/payments/${p.paymentId}/receipt`, { body: { uploadId: uploaded.id, note: note || undefined } }));
       setFile(null);
       toast.success(t('directPay.sent'));
     } catch (err) {
@@ -178,43 +109,27 @@ export function ReceiptCheckout({ initial, amount }: { initial: DirectPayment; a
     <div className="mt-5 space-y-6">
       <section>
         <h2 className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-6 place-items-center rounded-full bg-accent-soft text-xs text-accent">1</span>{t('directPay.step1')}</h2>
-        {d && offer && (
-          <div role="radiogroup" aria-label={t('directPay.method')} className="mt-3 grid grid-cols-2 gap-1 rounded-2xl border border-line p-1">
-            {(['card', 'crypto'] as const).map((m) => (
-              <button
-                key={m} type="button" role="radio" aria-checked={(m === 'crypto') === crypto} onClick={() => setMethod(m)} data-testid={`pay-method-${m}`}
-                className={cx('flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm transition-colors', (m === 'crypto') === crypto ? 'bg-accent-soft font-medium text-ink' : 'text-muted hover:text-ink')}
-              >
-                {m === 'card' ? <CreditCard size={15} /> : <Wallet size={15} />}{t(m === 'card' ? 'directPay.methodCard' : 'directPay.methodCrypto')}
-              </button>
-            ))}
-          </div>
-        )}
-        {crypto && offer && option ? <CryptoDetails offer={offer} option={option} onCoin={setCoin} t={t} /> : (
-          <>
-            <p className="mt-1 text-sm text-muted">{t('directPay.step1Body', { store: p.store.name })}</p>
-            {d ? (
-              <dl className="mt-3 divide-y divide-line rounded-2xl border border-line px-4">
-                <CopyRow label={t('directPay.amount')} value={toMajorString(BigInt(p.amountMinor), p.currency)} display={amount} />
-                {d.cardNumber && <CopyRow label={t('directPay.card')} value={d.cardNumber} display={groups(d.cardNumber)} testId="pay-card" />}
-                {d.cardNumber && d.cardHolder && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.cardHolder')}</dt><dd className="font-medium">{d.cardHolder}</dd></div>}
-                {d.cardNumber && !d.accountNumber && d.bankName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.bank')}</dt><dd>{d.bankName}</dd></div>}
-                {d.cardNumber && !d.accountNumber && <CopyRow label={t('directPay.purposeLabel')} value={t('directPay.purposeText', { number: p.order.number })} />}
-                {d.accountNumber && (
-                  <>
-                    {d.legalName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.legalName')}</dt><dd className="font-medium">{d.legalName}</dd></div>}
-                    <CopyRow label={t('directPay.account')} value={d.accountNumber} display={groups(d.accountNumber)} />
-                    {d.bankName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.bank')}</dt><dd>{d.bankName}</dd></div>}
-                    {d.mfo && <CopyRow label={t('directPay.mfo')} value={d.mfo} />}
-                    {d.tin && <CopyRow label={t('directPay.tin')} value={d.tin} />}
-                    <CopyRow label={t('directPay.purposeLabel')} value={t('directPay.purposeText', { number: p.order.number })} />
-                  </>
-                )}
-              </dl>
-            ) : <p className="mt-3 text-sm text-negative">{t('directPay.noDetails')}</p>}
-            {d?.note && <p className="mt-2 text-sm whitespace-pre-wrap text-muted">{d.note}</p>}
-          </>
-        )}
+        <p className="mt-1 text-sm text-muted">{t('directPay.step1Body', { store: p.store.name })}</p>
+        {d ? (
+          <dl className="mt-3 divide-y divide-line rounded-2xl border border-line px-4">
+            <CopyRow label={t('directPay.amount')} value={toMajorString(BigInt(p.amountMinor), p.currency)} display={amount} />
+            {d.cardNumber && <CopyRow label={t('directPay.card')} value={d.cardNumber} display={groups(d.cardNumber)} testId="pay-card" />}
+            {d.cardNumber && d.cardHolder && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.cardHolder')}</dt><dd className="font-medium">{d.cardHolder}</dd></div>}
+            {d.cardNumber && !d.accountNumber && d.bankName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.bank')}</dt><dd>{d.bankName}</dd></div>}
+            {d.cardNumber && !d.accountNumber && <CopyRow label={t('directPay.purposeLabel')} value={t('directPay.purposeText', { number: p.order.number })} />}
+            {d.accountNumber && (
+              <>
+                {d.legalName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.legalName')}</dt><dd className="font-medium">{d.legalName}</dd></div>}
+                <CopyRow label={t('directPay.account')} value={d.accountNumber} display={groups(d.accountNumber)} />
+                {d.bankName && <div className="py-2.5"><dt className="text-xs text-subtle">{t('directPay.bank')}</dt><dd>{d.bankName}</dd></div>}
+                {d.mfo && <CopyRow label={t('directPay.mfo')} value={d.mfo} />}
+                {d.tin && <CopyRow label={t('directPay.tin')} value={d.tin} />}
+                <CopyRow label={t('directPay.purposeLabel')} value={t('directPay.purposeText', { number: p.order.number })} />
+              </>
+            )}
+          </dl>
+        ) : <p className="mt-3 text-sm text-negative">{t('directPay.noDetails')}</p>}
+        {d?.note && <p className="mt-2 text-sm whitespace-pre-wrap text-muted">{d.note}</p>}
         <p className="mt-2 text-xs text-subtle">{t('directPay.direct')}</p>
       </section>
 
@@ -234,16 +149,16 @@ export function ReceiptCheckout({ initial, amount }: { initial: DirectPayment; a
                 {p.receipt.reason && <p className="mt-1 text-muted">{p.receipt.reason}</p>}
               </div>
             )}
-            <p className="text-sm text-muted">{t(crypto ? 'directPay.crypto.step2Body' : 'directPay.step2Body')}</p>
+            <p className="text-sm text-muted">{t('directPay.step2Body')}</p>
             <label htmlFor={`${id}-file`} className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong p-5 text-sm text-muted transition-colors hover:border-accent hover:text-ink">
               <FileUp size={18} />{file ? file.name : t('directPay.chooseFile')}
             </label>
             <input id={`${id}-file`} type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} data-testid="receipt-file" />
             <div>
-              <label htmlFor={`${id}-note`} className={fieldClass.label}>{t(crypto ? 'directPay.crypto.note' : 'directPay.note')}</label>
+              <label htmlFor={`${id}-note`} className={fieldClass.label}>{t('directPay.note')}</label>
               <input
                 id={`${id}-note`} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass.input} data-testid="receipt-note"
-                placeholder={t(crypto ? 'directPay.crypto.notePlaceholder' : 'directPay.notePlaceholder')}
+                placeholder={t('directPay.notePlaceholder')}
               />
             </div>
             <Button type="submit" size="lg" className="w-full" disabled={!file || busy} data-testid="receipt-send">

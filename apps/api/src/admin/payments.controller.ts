@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { FOUNDER_ROLE } from '@faith/config';
-import { cryptoWalletBody, receiptDecisionBody, transferAccountBody } from '@faith/validators';
+import { receiptDecisionBody, transferAccountBody } from '@faith/validators';
 import type { Response } from 'express';
 import type { z } from 'zod';
 import { Auth, AuthContext, RequirePermission, RequireRecentAuth } from '../auth/context';
@@ -12,8 +12,7 @@ import { ZBody } from '../core/zod';
 import { sendStream } from '../core/send-stream';
 
 /**
- * Transfers to FAITH's own card and crypto wallet: the card and the wallet themselves (set by a
- * founder) and the queue of receipts FAITH's staff confirm. Confirming one settles the payment: Pro turns on, the course opens, and
+ * Transfers to FAITH's own card: the card itself (set by a founder) and the queue of receipts FAITH's staff confirm. Confirming one settles the payment: Pro turns on, the course opens, and
  * the seller's share lands in their balance, ready to withdraw.
  */
 @ApiTags('admin')
@@ -32,18 +31,6 @@ export class AdminPaymentsController {
   save(@Auth() a: AuthContext, @ZBody(transferAccountBody) b: z.infer<typeof transferAccountBody>) {
     if (!a.roles.includes(FOUNDER_ROLE)) throw forbidden('FOUNDER_REQUIRED');
     return this.direct.saveTransferAccount(a.user.id, b);
-  }
-
-  @Get('crypto-wallet') @RequirePermission('admin.payments.confirm')
-  wallet() {
-    return this.direct.cryptoWallet();
-  }
-
-  /** FAITH's TON wallet takes payments too, so it is guarded like the card. */
-  @Put('crypto-wallet') @RequireRecentAuth()
-  saveWallet(@Auth() a: AuthContext, @ZBody(cryptoWalletBody) b: z.infer<typeof cryptoWalletBody>) {
-    if (!a.roles.includes(FOUNDER_ROLE)) throw forbidden('FOUNDER_REQUIRED');
-    return this.direct.saveCryptoWallet(a.user.id, b);
   }
 
   @Get('receipts') @RequirePermission('admin.payments.confirm')

@@ -38,8 +38,6 @@ export const SETTING_KEYS = {
   singleDevice: 'security.singleDevice',
   /** Where payers send money that goes to FAITH itself (Pro, courses): { enabled, cardNumber, cardHolder, bankName, note }. */
   transferAccount: 'payments.transferAccount',
-  /** FAITH's own crypto wallet for the same payments: { enabled, network: 'TON', address, usdt, ton, note }. */
-  cryptoWallet: 'payments.cryptoWallet',
   /**
    * Video, chat and broadcasts only inside the FAITH apps, which block screenshots and recording.
    * Unset follows the server's APP_GATE; true or false is the founder's own choice.
@@ -55,7 +53,7 @@ export const SETTING_KEYS = {
  * Settings that say where FAITH's own money goes. Only a founder changes them, and only through
  * their own checked forms (fresh sign-in, validated details), never the general settings editor.
  */
-export const PAYOUT_TARGET_SETTINGS: readonly string[] = [SETTING_KEYS.transferAccount, SETTING_KEYS.cryptoWallet];
+export const PAYOUT_TARGET_SETTINGS: readonly string[] = [SETTING_KEYS.transferAccount];
 
 // ---------------------------------------------------------------------------
 // Personas, roles and workspaces
@@ -124,7 +122,7 @@ export const STAFF_ROLES: readonly RoleKey[] = ['moderator', 'finance', 'support
 export const INVITABLE_ROLES: readonly RoleKey[] = ['super_admin', 'super_support', 'dispatcher', 'support', 'moderator', 'finance', 'admin'];
 /**
  * The founder and CEO: everything a super admin does, plus what only the owner of FAITH may do:
- * capture the screen, change where FAITH's money goes (its card and its crypto wallet), remove
+ * capture the screen, change where FAITH's money goes (its card), remove
  * every other account, run the launch reset, and name or remove super admins.
  */
 export const FOUNDER_ROLE = 'founder' satisfies RoleKey;

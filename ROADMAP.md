@@ -277,7 +277,7 @@ limit tugasa yangi ulanishlar to'xtaydi, pul yechilmaydi. Ko'proq kerak bo'lsa �
 Efirni yozib olish (recording) va jonli subtitr hali yo'q. Kompyuter ilovasida ekran ulashish uchun
 ilovaning yangi versiyasi kerak. API bitta nusxada ishlaydi; bir nechta nusxa uchun Redis kerak.
 
-### 3.18. Kampuslar, qo'llab-quvvatlash, FAITH kartasi va kripto to'lov, xavfsizlik (yangi, 4-dekabr)
+### 3.18. Kampuslar, qo'llab-quvvatlash, FAITH kartasi, xavfsizlik (yangi, 4-dekabr)
 
 - **Universitet va o'quv markazlari (kampus)** — `/app/campus`: tashkilot ro'yxatdan o'tadi va
   litsenziya yoki guvohnoma hujjatini yuboradi; FAITH xodimi tasdiqlagach kampus ochiladi. Talaba va
@@ -300,16 +300,11 @@ ilovaning yangi versiyasi kerak. API bitta nusxada ishlaydi; bir nechta nusxa uc
   balansiga tushadi. Karta raqamini faqat asoschi kiritadi. Karta kiritilmaguncha xarid "hali
   sozlanmagan" deydi va hech narsa (buyurtma, obuna, chegirma) yaratilmaydi. Simulyator o'chirilgan;
   Pro xaridida xaridorning o'z kartasi so'ralmaydi.
-- **Kripto to'lov FAITH hamyoniga** (TON tarmog'i, 4-dekabr): xuddi shu to'lovlarni USD₮ (Tether) yoki
-  TON bilan FAITH hamyoniga (`UQA5rU…Yvsp`) yuborish mumkin. Summa avtomatik: USD₮ — Markaziy bank
-  dollar kursi bo'yicha, TON — tonapi.io'dagi joriy narx bo'yicha (5 daqiqalik kesh), har doim tsentgacha
-  yuqoriga yaxlitlanadi. To'lov sahifasida QR kod, "Hamyonda ochish" havolasi (Tonkeeper va boshqa TON
-  hamyonlari), izoh (to'lov raqami) va "faqat TON tarmog'ida" ogohlantirishi bor. Chekda kutilgan summa
-  saqlanadi (masalan "10.37 USDT"), xodim uni hamyonda tekshirib tasdiqlaydi. Hamyon manzilini faqat
-  asoschi o'zgartiradi (`/admin/payments`), manzil nazorat yig'indisi (CRC16) bilan tekshiriladi:
-  bitta xato belgi qabul qilinmaydi. Karta kiritilmagan bo'lsa ham kripto orqali to'lash ishlaydi.
+- **Kripto to'lov olib tashlandi** (29-dekabr, asoschi qarori): 4-dekabrda qo'shilgan TON hamyoniga
+  to'lov endi yo'q. FAITH ga faqat karta orqali to'lanadi. Oldin yuborilgan kripto cheklari
+  `/admin/payments`da tarix sifatida qoladi.
 - **Pro narxi: oyiga 125 000 so'm** (4-dekabr, asoschi qarori). Yillik narx hozircha yo'q.
-- **Pul manzilini umumiy sozlamalardan o'zgartirib bo'lmaydi**: FAITH kartasi va hamyoni faqat
+- **Pul manzilini umumiy sozlamalardan o'zgartirib bo'lmaydi**: FAITH kartasi faqat
   `/admin/payments`da, faqat asoschi tomonidan, yangi kirish bilan o'zgaradi.
 - **Uchrashuvda kamera ko'rinmasligi tuzatildi**: yolg'iz ishtirokchining plitkasi balandligi 0 bo'lib
   qolardi (ekranda faqat ingichka chiziq). Endi bitta kamera butun sahnani egallaydi, bir nechta
@@ -324,7 +319,7 @@ ilovaning yangi versiyasi kerak. API bitta nusxada ishlaydi; bir nechta nusxa uc
 
 - **Asoschi (CEO) — alohida rol** (`founder`). Asoschi hamma narsani qila oladi. **Bosh
   administrator** (`super_admin`) butun konsol va jamoani boshqaradi, lekin quyidagilar faqat
-  asoschiga: FAITH kartasi va kripto hamyoni, ekran yozuvi va skrinshot, ommaviy o'chirish, ishga
+  asoschiga: FAITH kartasi, ekran yozuvi va skrinshot, ommaviy o'chirish, ishga
   tushirish oldidan tozalash, bosh administrator tayinlash yoki olib tashlash. Asoschini konsolda hech
   kim o'zgartira yoki bloklay olmaydi. Asoschi roli konsolda berilmaydi: uni serverdagi
   `FOUNDER_EMAILS` yoki tozalashdagi jamoa ro'yxati belgilaydi. Yangilanish kuni hali asoschi bo'lmasa
@@ -375,12 +370,12 @@ Bozor tahlili va SMM rejasi: [docs/MARKET.md](docs/MARKET.md).
 
 ## 4. Nima haqiqiy, nima hali simulyatsiya
 
-Bu bo'lim muhim: 4-dekabrdan platforma haqiqiy pulni **FAITH kartasiga o'tkazma** va **FAITH kripto hamyoni (TON)** orqali qabul
+Bu bo'lim muhim: 4-dekabrdan platforma haqiqiy pulni **FAITH kartasiga o'tkazma** orqali qabul
 qiladi. Bu vaqtinchalik yo'l: MChJ va Click/Payme shartnomalari tuzilguncha.
 
 | Qism | Holat | Izoh |
 |---|---|---|
-| To'lovlar | **FAITH kartasiga o'tkazma yoki kripto** | Xaridor FAITH kartasiga o'tkazadi yoki FAITH hamyoniga USD₮/TON yuboradi va chek yuklaydi, xodim tasdiqlaydi. Simulyator o'chirilgan. Payme, Click, Stripe adapterlari bor, lekin ulanmagan |
+| To'lovlar | **FAITH kartasiga o'tkazma** | Xaridor FAITH kartasiga o'tkazadi va chek yuklaydi, xodim tasdiqlaydi. Simulyator o'chirilgan. Payme, Click, Stripe adapterlari bor, lekin ulanmagan |
 | Chek orqali to'lov | **Haqiqiy** | Pul xaridordan to'g'ridan-to'g'ri sotuvchining kartasi yoki MChJ/YaTT hisobiga o'tadi; sotuvchi chekni tasdiqlaydi. FAITH pulni ushlamaydi |
 | Sotuvchilarga pul o'tkazish | **Simulyatsiya** | So'rov va tasdiqlash oqimi bor, real o'tkazma yo'q |
 | Email | **Tayyor, kalit kutadi** | Render'da `SMTP_URL` qo'yilmaguncha xatlar faqat bazaga yoziladi |
@@ -450,7 +445,7 @@ Pro yoqilganda darhol ochiladi.
 ### 6.2. Pro xaridi va galochka
 1. Xaridor 7 ta roldan **aynan bittasini** tanlaydi: Xaridor/Mijoz, Ish izlovchi, Frilanser,
    Sotuvchi, Ijodkor, Brend, Dasturchi. Tanlamasa, to'lov tugmasi yonmaydi.
-2. FAITH kartasiga o'tkazma yoki kripto (TON) bilan to'laydi va chekni yuklaydi (3.18-bo'lim).
+2. FAITH kartasiga o'tkazma bilan to'laydi va chekni yuklaydi (3.18-bo'lim).
 3. Xodim chekni tasdiqlagach Pro va tanlangan rol darhol ochiladi.
 4. Galochka **24 soatda avtomatik** tasdiqlanadi yoki admin uni darhol tasdiqlaydi/rad etadi.
 5. Pro tugasa, galochka olib tashlanadi; qayta faollashsa, qaytadi.
@@ -516,8 +511,8 @@ Bepul Render serveri 15 daqiqa ishlatilmasa uxlaydi. 16-noyabrdan u uxlamaydi: A
 | 7 | ~~To'lovlar simulyator~~ | — | **Qisman hal qilindi:** FAITH kartasiga o'tkazma (4-dekabr). Qoldi: MChJ, Click/Payme | 1-bosqich |
 | 16 | Shaxsiy kartaga o'tkazma — vaqtinchalik yo'l | Soliq va huquqiy xavf | MChJ ochish, Click/Payme bilan shartnoma; shungacha har bir tasdiqlangan chek `/admin/payments`da saqlanadi | 1-bosqich |
 | 17 | ~~Pro narxi AQSh dollarida~~ | — | **Hal qilindi:** oyiga 125 000 so'm (4-dekabr) | ✓ |
-| 18 | FAITH kartasi kiritilmagan | Kripto bilan to'lash mumkin, karta bilan hali yo'q | Admin → FAITH ga to'lovlar → "Kartani kiritish" (faqat asoschi) | **Darhol** |
-| 19 | Kripto bilan to'lov qonunchiligi | O'zbekistonda kriptoaktivlar to'lov vositasi sifatida tan olinmaydi; soliq va huquqiy xavf | Yurist bilan tekshirish; MChJ ochilgach kriptoni rasmiy yo'lga qo'yish yoki o'chirish (Admin → hamyon → o'chirish) | 1-bosqich |
+| 18 | FAITH kartasi kiritilmagan | Karta kiritilmaguncha Pro va FAITH orqali sotiladigan narsalarga to'lab bo'lmaydi (kripto 29-dekabrda olib tashlandi) | Admin → FAITH ga to'lovlar → "Kartani kiritish" (faqat asoschi) | **Darhol** |
+| 19 | ~~Kripto bilan to'lov qonunchiligi~~ | — | **Hal qilindi:** kripto to'lov olib tashlandi (29-dekabr) | ✓ |
 | 8 | Huquqiy hujjatlar tekshirilmagan | Huquqiy xavf | Yurist bilan ishlash | Haqiqiy pul qabul qilishdan oldin |
 | 9 | Monitoring yo'q | Nosozlikni kech bilish | Zaxira hal qilindi (API'ning o'zi). Qoldi: Sentry, uptime monitor (masalan UptimeRobot), oylik tiklash mashqi | 0-bosqich |
 | 15 | **GitHub hisobi to'lov muammosi tufayli bloklangan** ("account is locked due to a billing issue") | CI testlari, `Keep warm` va GitHub zaxirasi umuman ishlamaydi (8-noyabrdan beri) | GitHub → Settings → Billing and plans: to'lov usuli yoki to'lanmagan hisobni to'g'rilash (faqat siz) | **Darhol** |

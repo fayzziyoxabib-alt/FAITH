@@ -42,9 +42,7 @@ const env = {
   MOCK_PAYMENT_WEBHOOK_SECRET: secret(),
   PAYMENT_PROVIDER: 'mock',
   ALLOW_MOCK_PAYMENTS: 'true',
-  // Tests never ask the internet for TON's price; the ones that need it supply their own.
-  TON_PRICE_URL: 'off',
-  // Nor does a test ever reach the founder's real lead inbox.
+  // A test never reaches the founder's real lead inbox.
   LEAD_URL: 'off',
   // Sales are paid out at once in tests; the one about the hold sets it itself.
   PAYOUT_HOLD_DAYS: '0',

@@ -975,9 +975,10 @@ model PaymentReceipt {
   fileKey     String
   fileMime    String
   note        String?
-  /// How it was paid: "card" (a card or bank transfer) or "crypto" (FAITH's own TON wallet).
+  /// How it was paid: "card" (a card or bank transfer) or, only on receipts from
+  /// before 29 December 2026, "crypto" (FAITH's TON wallet, no longer taken).
   method      String        @default("card")
-  /// For crypto: what the payer was asked to send when the receipt came, such as "9.69 USDT".
+  /// Only on those crypto receipts: what the payer was asked to send, such as "9.69 USDT".
   quote       String?
   status      ReceiptStatus @default(SUBMITTED)
   reason      String?

@@ -6,7 +6,7 @@ The launch market is Uzbekistan. The interface ships in Uzbek (default), Russian
 Kazakh, Arabic (RTL), Chinese and Spanish.
 
 **Version 2** (20 December 2026); the git tag `v1` marks the state before it. The live site takes payments by
-transfer to FAITH's own card or TON wallet, confirmed by staff from the receipt; the payment simulator is for
+transfer to FAITH's own card, confirmed by staff from the receipt; the payment simulator is for
 local development. The legal texts have not been reviewed by a lawyer. See [TASKS.md](TASKS.md) for what is
 verified, [ROADMAP.md](ROADMAP.md) for what comes next and [docs/MARKET.md](docs/MARKET.md) for the market.
 

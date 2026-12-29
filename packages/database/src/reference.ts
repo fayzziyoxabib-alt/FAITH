@@ -1,5 +1,5 @@
 import {
-  FEATURES, FLAGS, FREE_LIMITS, PERMISSIONS, PRO_LIMITS, ROLE_KEYS, ROLE_PERMISSIONS, SETTING_KEYS, STAFF_ROLES,
+  FEATURES, FLAGS, FREE_LIMITS, PERMISSIONS, PRO_LIMITS, ROLE_KEYS, ROLE_PERMISSIONS, STAFF_ROLES,
 } from '@faith/config';
 import type { PrismaClient } from './generated/prisma/client';
 
@@ -7,12 +7,6 @@ import type { PrismaClient } from './generated/prisma/client';
 const PRO_MONTHLY_TIYIN = 12_500_000n;
 const PRO_YEARLY_TIYIN = 125_000_000n;
 const PRO_INTRO_TIYIN = 9_900_000n;
-
-/**
- * FAITH's own TON wallet, as the founder gave it on 2026-12-04 (mainnet, workchain 0, checksum
- * checked). Payers send USD₮ or TON to it for payments to FAITH.
- */
-const FAITH_TON_WALLET = 'UQA5rU-pLw9339YpNf0I5YJAEIhbazfZoghf0Kx5dplQYvsp';
 
 type Names = { uz: string; ru: string; en: string; tr: string; kk: string; ar: string; zh: string; es: string };
 
@@ -98,14 +92,6 @@ export async function seedReference(db: PrismaClient): Promise<void> {
       create: { slug: c.slug, names: c.names, position },
     });
   }
-
-  // Set once. A founder changes or switches it off in Admin > Payments, and a reseed never touches
-  // it again. Kept out of migrations, so a freshly migrated database stays empty for a restore.
-  await db.platformSetting.upsert({
-    where: { key: SETTING_KEYS.cryptoWallet },
-    update: {},
-    create: { key: SETTING_KEYS.cryptoWallet, value: { enabled: true, network: 'TON', address: FAITH_TON_WALLET, usdt: true, ton: true, note: null } },
-  });
 
   for (const f of FLAG_ROWS) {
     await db.featureFlag.upsert({

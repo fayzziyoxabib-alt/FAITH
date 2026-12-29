@@ -7,7 +7,6 @@ import { env } from '../core/env';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors';
 import { logger } from '../core/logger';
 import { PrismaService, Tx } from '../core/prisma.service';
-import type { CryptoWallet } from './crypto';
 import { buildProviders, MockPaymentProvider, NormalizedEvent, PaymentProvider } from './provider';
 
 export type PaymentHandler = {
@@ -69,13 +68,6 @@ export class PaymentsService {
     return v && v.enabled && v.cardNumber ? v : null;
   }
 
-  /** FAITH's own TON wallet for the same payments, or null while it is not set up or switched off. */
-  async cryptoWallet(): Promise<CryptoWallet | null> {
-    const row = await this.prisma.db.platformSetting.findUnique({ where: { key: SETTING_KEYS.cryptoWallet } });
-    const v = row?.value as CryptoWallet | null | undefined;
-    return v && v.enabled && v.address && (v.usdt || v.ton) ? v : null;
-  }
-
   /**
    * Fails when a payment could not start now: no such provider, or a transfer with nowhere to send
    * the money yet. Checkouts call it before they create anything, so an attempt that cannot be paid
@@ -84,8 +76,8 @@ export class PaymentsService {
   async ensureReady(providerName?: string) {
     const provider = providerName ? this.providers.get(providerName) : this.active();
     if (!provider) throw conflict('PAYMENT_PROVIDER_UNAVAILABLE');
-    // Nobody is sent to pay before there is somewhere to send the money: FAITH's card or its wallet.
-    if (provider.name === 'transfer' && !(await this.transferAccount()) && !(await this.cryptoWallet())) throw conflict('TRANSFER_NOT_CONFIGURED');
+    // Nobody is sent to pay before there is somewhere to send the money.
+    if (provider.name === 'transfer' && !(await this.transferAccount())) throw conflict('TRANSFER_NOT_CONFIGURED');
     return provider;
   }
 

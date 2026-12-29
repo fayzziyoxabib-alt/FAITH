@@ -24,7 +24,7 @@ type Overview = {
 const sum = (rows: { amountMinor: string }[]) => rows.reduce((a, r) => a + BigInt(r.amountMinor), 0n);
 
 /**
- * Staff overview: only money that really moved (receipts, transfers, crypto, payment partners).
+ * Staff overview: only money that really moved (receipts, transfers, payment partners).
  * What the development simulator made is shown apart, as test data.
  */
 export default async function AdminOverview() {
