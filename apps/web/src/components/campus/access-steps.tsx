@@ -15,9 +15,11 @@ type Access = {
  * until the logins are handed over; an organization with nothing to pay skips it.
  */
 export async function AccessSteps({ orgId }: { orgId: string }) {
-  const { t, m, d } = await pageContext();
+  const { t, m, d, inApp } = await pageContext();
   const a = await api<Access>(`/orgs/${orgId}/access`);
   if (a.issuedAt || (!a.fee && !a.token)) return null;
+  // The fee is not paid, or asked for, inside the phone apps.
+  if (inApp && a.fee && !a.paidAt) return null;
   const verified = a.status === 'VERIFIED';
   const receipt = a.payment?.receipt?.status;
   const steps: { title: string; body: string; done: boolean; action?: ReactNode }[] = [

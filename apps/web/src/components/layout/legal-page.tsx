@@ -1,5 +1,6 @@
 import { legalLocale, type PRIVACY, UPDATED } from '@/content/legal';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { LegalText } from './legal-text';
 
 /** One legal text: the short version in the reader's language, then every section in full. */
 export async function LegalPage({ title, summary, doc }: { title: string; summary: string[]; doc: typeof PRIVACY }) {
@@ -21,7 +22,7 @@ export async function LegalPage({ title, summary, doc }: { title: string; summar
         {doc[lang].map((s) => (
           <section key={s.title}>
             <h2 className="text-lg font-semibold">{s.title}</h2>
-            {s.body.map((p) => <p key={p} className="mt-2.5 leading-relaxed text-muted">{p}</p>)}
+            {s.body.map((p) => <p key={p} className="mt-2.5 leading-relaxed text-muted"><LegalText>{p}</LegalText></p>)}
           </section>
         ))}
       </div>

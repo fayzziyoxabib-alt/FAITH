@@ -17,7 +17,7 @@ type Review = {
 };
 
 export default async function CampaignManagePage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, { t, m, status, locale }, meta] = await Promise.all([params, pageContext(), getMeta()]);
+  const [{ id }, { t, m, status, locale, inApp }, meta] = await Promise.all([params, pageContext(), getMeta()]);
   const r = await api<Review>(`/rewards/brand/campaigns/${id}/review`).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
@@ -33,7 +33,7 @@ export default async function CampaignManagePage({ params }: { params: Promise<{
         actions={
           <>
             <span data-testid="campaign-status"><StatusBadge status={c.status} label={status(c.status)} /></span>
-            {unfunded > 0n && <ActionButton endpoint={`/rewards/brand/campaigns/${c.id}/fund`} idempotent followPayment variant="primary" label={t('app.brand.fundCta', { amount: m(unfunded, c.currency) })} />}
+            {unfunded > 0n && !inApp && <ActionButton endpoint={`/rewards/brand/campaigns/${c.id}/fund`} idempotent followPayment variant="primary" label={t('app.brand.fundCta', { amount: m(unfunded, c.currency) })} />}
             {['DRAFT', 'REJECTED'].includes(c.status) && unfunded <= 0n && <ActionButton endpoint={`/rewards/brand/campaigns/${c.id}/submit`} variant="primary" label={t('app.brand.submitReview')} success={t('app.brand.submitted')} />}
             {c.status === 'ACTIVE' && <ActionButton endpoint={`/rewards/brand/campaigns/${c.id}/paused`} body={{ paused: true }} label={t('app.brand.pause')} />}
             {c.status === 'PAUSED' && <ActionButton endpoint={`/rewards/brand/campaigns/${c.id}/paused`} body={{ paused: false }} label={t('app.brand.resume')} />}

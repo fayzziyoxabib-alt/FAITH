@@ -4,10 +4,11 @@ import { Gallery } from '@/components/commerce/gallery';
 import { Cover } from '@/components/ui/cover';
 import { StoredImage } from '@/components/ui/stored-image';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
-import { Badge, Breadcrumbs, Card, SectionTitle } from '@/components/ui/primitives';
-import { Link } from '@/i18n/navigation';
+import { Badge, Breadcrumbs, Card, LinkButton, SectionTitle } from '@/components/ui/primitives';
+import { Link, redirect } from '@/i18n/navigation';
 import { api, getMe, publicApi } from '@/lib/api';
 import { ApiError } from '@/lib/errors';
+import { isInApp } from '@/lib/in-app';
 import { date, fileUrl, rating } from '@/lib/format';
 import type { ProductDetail } from '@/lib/types';
 import { BadgeCheck, Star } from 'lucide-react';
@@ -32,8 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ ref?: string }> }) {
-  const [{ slug }, { ref }, t, locale, me] = await Promise.all([params, searchParams, getTranslations(), getLocale(), getMe()]);
+  const [{ slug }, { ref }, t, locale, me, inApp] = await Promise.all([params, searchParams, getTranslations(), getLocale(), getMe(), isInApp()]);
   const p = await load(slug, !!me);
+  if (inApp && BigInt(p.priceFromMinor) > 0n) return redirect({ href: '/in-app', locale });
   const score = rating(p.ratingSum, p.ratingCount);
   const files = p.assets.filter((a) => a.kind === 'FILE');
 
@@ -41,7 +43,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const gallery = [...new Set([p.coverKey, ...p.assets.filter((a) => a.kind === 'IMAGE' && a.storageKey?.startsWith('public/')).map((a) => a.storageKey!)].filter((k): k is string => !!k))];
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-8 sm:px-6 lg:px-8">
-      <JsonLd data={productFacts(locale, t('market.title'), p)} />
+      {!inApp && <JsonLd data={productFacts(locale, t('market.title'), p)} />}
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('market.title'), href: '/marketplace' }, { label: p.title }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="min-w-0">
@@ -112,9 +114,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               <Badge>{t(`productTypes.${p.type}`)}</Badge>
               {score && <span className="flex items-center gap-1"><Star size={12} className="fill-current" />{score} ({p.ratingCount})</span>}
             </div>
-            <IntlScope ns={['market']}>
+            {/* A free product goes through the same checkout, which the apps do not open: there it is shown, not taken. */}
+            {inApp ? (
+              <div className="mt-5">{p.ownedEntitlementId ? <LinkButton href="/app/library" size="lg" className="w-full">{t('market.openLibrary')}</LinkButton> : <Badge tone="positive">{t('courses.free')}</Badge>}</div>
+            ) : <IntlScope ns={['market']}>
               <BuyBox product={{ id: p.id, slug: p.slug, currency: p.currency, wishlisted: p.wishlisted, ownedEntitlementId: p.ownedEntitlementId, isOwnProduct: p.isOwnProduct, variants: p.variants }} signedIn={!!me} refCode={ref} loginHref={`/login?next=${encodeURIComponent(`/marketplace/${p.slug}`)}`} />
-            </IntlScope>
+            </IntlScope>}
             {files.length > 0 && <p className="mt-4 text-xs text-subtle">{t('market.filesIncluded', { count: files.length })}</p>}
           </Card>
         </aside>

@@ -15,6 +15,7 @@ import { CurrencyProvider } from '@/components/money/currency';
 import { SHARE_IMAGE } from '@/lib/meta';
 import { SITE } from '@/lib/site';
 import { getDisplayCurrency, getRates } from '@/lib/currency';
+import { isInApp } from '@/lib/in-app';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -52,7 +53,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
   const messages = await getMessages();
   const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((n) => [n, messages[n]]));
-  const [rates, display] = await Promise.all([getRates(), getDisplayCurrency(locale)]);
+  // The apps show no prices, so no rates to convert them. The chat explains how to pay; the apps have a support form of their own.
+  const inApp = await isInApp();
+  const [rates, display] = await Promise.all([inApp ? null : getRates(), getDisplayCurrency(locale)]);
   return (
     <html lang={locale} data-theme="dark" dir={RTL_LOCALES.includes(locale as Locale) ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <head>
@@ -66,7 +69,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <LiquidLens />
           <CurrencyProvider display={display} rates={rates?.rates ?? {}} asOf={rates?.asOf ?? null}>{children}</CurrencyProvider>
           <Toaster />
-          <SupportWidget />
+          {!inApp && <SupportWidget />}
         </NextIntlClientProvider>
       </body>
     </html>

@@ -3,9 +3,11 @@ import { ProductCardView } from '@/components/commerce/product-card';
 import { Badge, LinkButton, SectionTitle } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { freeOnly, unsold } from '@/lib/app-gate';
 import type { OrgBrandRow, PostCard, VideoCard } from '@/lib/campus';
 import { ApiError } from '@/lib/errors';
 import { fileUrl, money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import type { ProductCard } from '@/lib/types';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -47,8 +49,9 @@ const SOCIAL_URL: Record<string, (v: string) => string> = {
 /** An organization's public page: who it is, how to reach it, and what it teaches, runs and sells. */
 export default async function OrgPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [t, locale, org] = await Promise.all([getTranslations(), getLocale(), load(slug)]);
-  if (!org) notFound();
+  const [t, locale, all, inApp] = await Promise.all([getTranslations(), getLocale(), load(slug), isInApp()]);
+  if (!all) notFound();
+  const org: Org = inApp ? { ...all, courses: unsold(all.courses), videos: unsold(all.videos), products: freeOnly(all.products) } : all;
   const socials = Object.entries(org.socials ?? {}).filter(([k, v]) => v && SOCIAL_URL[k]);
   return (
     <div className="pb-16">

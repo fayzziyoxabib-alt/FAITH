@@ -19,7 +19,7 @@ const WORKSPACES: Record<string, { persona: string; icon: LucideIcon }> = {
 type Opportunities = { consent: boolean; items: { kind: string; title: string; href: string; reason: string; matched: string[] }[] };
 
 export default async function DashboardPage() {
-  const { t, locale, me, m, d, status } = await pageContext();
+  const { t, locale, me, m, d, status, inApp } = await pageContext();
   const home = HOME[me.activeWorkspace];
   if (home) return redirect({ href: home, locale });
 
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
   ]);
   const others = me.workspaces.filter((w) => w in WORKSPACES);
   // Roles chosen on a Free plan wait for Pro: show them too, so it is clear why they are not open yet.
-  const locked = Object.keys(WORKSPACES).filter((w) => !others.includes(w) && me.lockedRoles.some((r) => ROLE_WORKSPACES[r as RoleKey]?.includes(w as never)));
+  const locked = inApp ? [] : Object.keys(WORKSPACES).filter((w) => !others.includes(w) && me.lockedRoles.some((r) => ROLE_WORKSPACES[r as RoleKey]?.includes(w as never)));
   return (
     <>
       <PageHeader title={<Greeting name={me.profile?.displayName ?? ''} />} description={t('app.home.body')} />
@@ -83,7 +83,7 @@ export default async function DashboardPage() {
                 <li key={o.id}>
                   <Link href={`/app/orders/${o.id}`} className="flex items-center justify-between gap-3 p-3.5 text-sm hover:bg-surface-2/50">
                     <span className="min-w-0"><span className="block truncate font-medium">{o.items[0]?.title}</span><span className="text-xs text-muted">{d(o.createdAt)}</span></span>
-                    <span className="flex shrink-0 items-center gap-2.5"><StatusBadge status={o.status} label={status(o.status)} /><span className="tabular-nums">{m(o.totalMinor, o.currency)}</span></span>
+                    <span className="flex shrink-0 items-center gap-2.5"><StatusBadge status={o.status} label={status(o.status)} />{!inApp && <span className="tabular-nums">{m(o.totalMinor, o.currency)}</span>}</span>
                   </Link>
                 </li>
               ))}

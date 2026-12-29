@@ -2,7 +2,9 @@ import { ActionButton } from '@/components/ui/client';
 import { Badge, Breadcrumbs, Card, LinkButton, SectionTitle } from '@/components/ui/primitives';
 import { api, getMe, publicApi } from '@/lib/api';
 import { ApiError } from '@/lib/errors';
+import { redirect } from '@/i18n/navigation';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { ShieldCheck } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -23,13 +25,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function AppPage({ params }: { params: Promise<{ slug: string }> }) {
-  const [{ slug }, t, locale, me] = await Promise.all([params, getTranslations(), getLocale(), getMe()]);
+  const [{ slug }, t, locale, me, inApp] = await Promise.all([params, getTranslations(), getLocale(), getMe(), isInApp()]);
   const a = await (me ? api<View>(`/apps/${slug}`) : publicApi<View>(`/apps/${slug}`, 30)).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
   const permissions = a.latest?.permissions ?? [];
   const installed = a.installation?.status === 'ACTIVE';
+  const paidInApp = inApp && a.pricing !== 'FREE';
+  if (paidInApp && !installed) return redirect({ href: '/in-app', locale });
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('apps.title'), href: '/apps' }, { label: a.name }]} />
@@ -53,7 +57,7 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
         </div>
         <aside className="space-y-4 lg:sticky lg:top-20">
           <Card className="p-5">
-            <p className="font-display text-xl font-semibold">{a.pricing === 'FREE' ? t('apps.pricing.FREE') : money(a.priceMinor, a.currency, locale)}</p>
+            {!paidInApp && <p className="font-display text-xl font-semibold">{a.pricing === 'FREE' ? t('apps.pricing.FREE') : money(a.priceMinor, a.currency, locale)}</p>}
             <p className="mt-1 text-sm text-muted">{a.developer.developerProfile?.name}</p>
             <p className="text-xs text-subtle">{t('apps.installs', { count: a.installCount })}</p>
             <div className="mt-4">

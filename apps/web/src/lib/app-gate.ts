@@ -26,6 +26,21 @@ export const APP_COOKIE = 'faith_app';
 const APP_KINDS = new Set(['desktop', 'android', 'ios']);
 const APP_AGENT = /\bFAITHApp\/\d/;
 
+const APP_VIEW = /\bFAITHAppView\b/;
+
+/**
+ * The phone apps' web view, where the website shows no prices and no way to buy: Google Play and the
+ * App Store take digital purchases only through their own billing. The apps' own screens and the
+ * Windows app do not carry this mark.
+ */
+export const isAppView = (userAgent: string | null | undefined): boolean => APP_VIEW.test(userAgent ?? '');
+
+/** Rows not sold as a product. Paid courses, videos and communities stay out of the apps' web view, as out of their own screens. */
+export const unsold = <T extends { product?: unknown }>(rows: T[]): T[] => rows.filter((r) => !r.product);
+
+/** Products that cost nothing: the only ones the apps' web view lists. */
+export const freeOnly = <T extends { priceFromMinor: string }>(rows: T[]): T[] => rows.filter((r) => BigInt(r.priceFromMinor) === 0n);
+
 export function isAppOnly(path: string): boolean {
   return APP_ONLY.some((re) => re.test(path));
 }

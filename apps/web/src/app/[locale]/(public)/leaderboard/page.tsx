@@ -5,6 +5,7 @@ import { VerifiedBadge } from '@/components/ui/verified-badge';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
 import { fileUrl, number } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { Trophy } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -18,7 +19,7 @@ export async function generateMetadata() {
 
 /** Stores ranked by real paid orders. Nothing here is simulated or sponsored. */
 export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  const [{ period: raw }, t, locale] = await Promise.all([searchParams, getTranslations(), getLocale()]);
+  const [{ period: raw }, t, locale, inApp] = await Promise.all([searchParams, getTranslations(), getLocale(), isInApp()]);
   const period = PERIODS.find((p) => p === raw) ?? 'month';
   const rows = await publicApi<Row[]>(`/marketplace/leaderboard?period=${period}`, 60);
   return (
@@ -37,7 +38,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
       </nav>
 
       {rows.length === 0 ? (
-        <EmptyState title={t('leaderboard.emptyTitle')} description={t('leaderboard.emptyBody')} action={<LinkButton href="/pricing" variant="primary" size="md" arrow>{t('leaderboard.emptyCta')}</LinkButton>} />
+        <EmptyState title={t('leaderboard.emptyTitle')} description={t('leaderboard.emptyBody')} action={!inApp && <LinkButton href="/pricing" variant="primary" size="md" arrow>{t('leaderboard.emptyCta')}</LinkButton>} />
       ) : (
         <ol className="space-y-2.5" data-testid="leaderboard">
           {rows.map((r) => (

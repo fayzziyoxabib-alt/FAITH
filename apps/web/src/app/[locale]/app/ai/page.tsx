@@ -7,14 +7,16 @@ type Status = { provider: string; live: boolean; capabilities: { key: string; pr
 type History = { id: string; capability: string; actionClass: string; status: string; createdAt: string };
 
 export default async function AiPage() {
-  const { t, me, d, status: label, locale } = await pageContext();
+  const { t, me, d, status: label, locale, inApp } = await pageContext();
   const [status, history] = await Promise.all([api<Status>('/ai/status'), api<History[]>('/ai/history')]);
   const isPro = me.features.includes('ai.businessTools');
+  // Tools that wait for Pro advertise it, which the phone apps may not do.
+  const capabilities = status.capabilities.map((c) => ({ key: c.key, label: t(`app.ai.capabilities.${c.key}`), locked: c.pro && !isPro })).filter((c) => !(inApp && c.locked));
   return (
     <>
       <PageHeader title={t('app.ai.title')} description={t('app.ai.body')} />
       {!status.live && <div className="mb-5"><SimulatedNotice>{t('app.ai.demoNotice')}</SimulatedNotice></div>}
-      <AICommandPanel capabilities={status.capabilities.map((c) => ({ key: c.key, label: t(`app.ai.capabilities.${c.key}`), locked: c.pro && !isPro }))} locale={locale} />
+      <AICommandPanel capabilities={capabilities} locale={locale} />
       <section className="mt-10">
         <SectionTitle title={t('app.ai.history')} />
         {history.length === 0 ? <p className="text-sm text-muted">{t('app.ai.noHistory')}</p> : (

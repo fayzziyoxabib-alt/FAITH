@@ -2,7 +2,9 @@ import { pageMetadata } from '@/lib/meta';
 import { ProductCardView } from '@/components/commerce/product-card';
 import { Button, EmptyState, fieldClass, Pagination } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
+import { freeOnly } from '@/lib/app-gate';
 import { number } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import type { Category, Paged, ProductCard, Sponsored } from '@/lib/types';
 import { productTypes } from '@faith/validators';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -16,14 +18,17 @@ export async function generateMetadata() {
 }
 
 export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Search> }) {
-  const [t, locale, s] = await Promise.all([getTranslations(), getLocale(), searchParams]);
-  const clean = Object.fromEntries(Object.entries(s).filter(([, v]) => v));
-  const query = new URLSearchParams({ pageSize: '24', ...clean });
-  const [results, categories, sponsored] = await Promise.all([
+  const [t, locale, s, inApp] = await Promise.all([getTranslations(), getLocale(), searchParams, isInApp()]);
+  // Inside the phone apps only free products are listed, and nothing is sorted or filtered by price.
+  const priced = (k: string, v: string) => k === 'minPrice' || k === 'maxPrice' || (k === 'sort' && v.startsWith('price_'));
+  const clean = Object.fromEntries(Object.entries(s).filter(([k, v]) => v && !(inApp && priced(k, String(v)))));
+  const query = new URLSearchParams({ pageSize: '24', ...clean, ...(inApp ? { maxPrice: '0' } : {}) });
+  const [results, categories, ads] = await Promise.all([
     publicApi<Paged<ProductCard>>(`/marketplace/products?${query}`),
     publicApi<Category[]>('/marketplace/categories', 300),
     publicApi<Sponsored[]>('/marketplace/sponsored?placement=MARKETPLACE_TOP', 60),
   ]);
+  const sponsored = inApp ? ads.filter((a) => a.product && freeOnly([a.product]).length > 0) : ads;
   const hrefFor = (page: number) => `/marketplace?${new URLSearchParams({ ...clean, page: String(page) })}`;
   const select = 'rounded-md border border-line-strong bg-surface px-2.5 py-2 text-sm';
 
@@ -44,8 +49,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
           <option value="">{t('market.allTypes')}</option>
           {productTypes.map((p) => <option key={p} value={p}>{t(`productTypes.${p}`)}</option>)}
         </select>
-        <select name="sort" aria-label={t('market.sort')} defaultValue={s.sort ?? 'relevance'} className={select}>
-          {SORTS.map((o) => <option key={o} value={o}>{t(`market.sorts.${o}`)}</option>)}
+        <select name="sort" aria-label={t('market.sort')} defaultValue={clean.sort ?? 'relevance'} className={select}>
+          {SORTS.filter((o) => !(inApp && o.startsWith('price_'))).map((o) => <option key={o} value={o}>{t(`market.sorts.${o}`)}</option>)}
         </select>
         <Button type="submit">{t('common.apply')}</Button>
       </form>

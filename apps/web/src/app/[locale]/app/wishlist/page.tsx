@@ -1,12 +1,14 @@
 import { ProductCardView } from '@/components/commerce/product-card';
 import { EmptyState, LinkButton, PageHeader } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
+import { freeOnly } from '@/lib/app-gate';
 import { pageContext } from '@/lib/page';
 import type { ProductCard } from '@/lib/types';
 
 export default async function WishlistPage() {
-  const { t } = await pageContext();
-  const items = await api<ProductCard[]>('/wishlist');
+  const { t, inApp } = await pageContext();
+  const all = await api<ProductCard[]>('/wishlist');
+  const items = inApp ? freeOnly(all) : all;
   return (
     <>
       <PageHeader title={t('app.wishlist.title')} />

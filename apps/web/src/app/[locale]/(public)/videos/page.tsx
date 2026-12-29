@@ -2,7 +2,9 @@ import { pageMetadata } from '@/lib/meta';
 import { VideoTile } from '@/components/campus/cards';
 import { EmptyState, Pagination, fieldClass } from '@/components/ui/primitives';
 import { publicApi } from '@/lib/api';
+import { unsold } from '@/lib/app-gate';
 import type { VideoCard } from '@/lib/campus';
+import { isInApp } from '@/lib/in-app';
 import type { Paged } from '@/lib/types';
 import { getTranslations } from 'next-intl/server';
 import { Search } from 'lucide-react';
@@ -19,10 +21,12 @@ export default async function VideosPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = (sp.q ?? '').slice(0, 80);
+  const inApp = await isInApp();
   const [t, data] = await Promise.all([
     getTranslations(),
-    publicApi<Paged<Row>>(`/videos?page=${page}&pageSize=24${q ? `&q=${encodeURIComponent(q)}` : ''}`, 30),
+    publicApi<Paged<Row>>(`/videos?page=${page}&pageSize=24${inApp ? '&free=1' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`, 30),
   ]);
+  const items = inApp ? unsold(data.items) : data.items;
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="tracking-display text-4xl font-semibold">{t('campus.videosTitle')}</h1>
@@ -32,9 +36,9 @@ export default async function VideosPage({ searchParams }: { searchParams: Promi
         <input id="videos-q" name="q" defaultValue={q} placeholder={t('campus.searchVideos')} className={fieldClass.input} />
         <button type="submit" className="fx-btn fx-secondary fx-md" aria-label={t('campus.search')}><Search size={15} /></button>
       </form>
-      {data.items.length === 0 ? <EmptyState title={t('campus.noVideos')} /> : (
+      {items.length === 0 ? <EmptyState title={t('campus.noVideos')} /> : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {data.items.map((v) => <VideoTile key={v.id} video={v} sub={v.org?.name ?? v.owner.profile?.displayName} />)}
+          {items.map((v) => <VideoTile key={v.id} video={v} sub={v.org?.name ?? v.owner.profile?.displayName} />)}
         </div>
       )}
       <div className="mt-8">

@@ -48,8 +48,8 @@ export class CreatorService {
     if (!profile || profile.user.status !== 'ACTIVE' || !profile.user.creatorProfile) throw notFound('CREATOR_NOT_FOUND');
     const userId = profile.userId;
     const [courses, communities, stores] = await Promise.all([
-      this.prisma.db.course.findMany({ where: { creatorId: userId, status: 'PUBLISHED' }, select: { slug: true, title: true, summary: true, level: true } }),
-      this.prisma.db.community.findMany({ where: { ownerId: userId, visibility: 'PUBLIC' }, select: { slug: true, name: true, description: true } }),
+      this.prisma.db.course.findMany({ where: { creatorId: userId, status: 'PUBLISHED' }, select: { slug: true, title: true, summary: true, level: true, product: { select: { slug: true } } } }),
+      this.prisma.db.community.findMany({ where: { ownerId: userId, visibility: 'PUBLIC' }, select: { slug: true, name: true, description: true, product: { select: { slug: true } } } }),
       this.prisma.db.store.findMany({ where: { ownerId: userId, status: 'ACTIVE' }, select: { slug: true, name: true, tagline: true } }),
     ]);
     return {

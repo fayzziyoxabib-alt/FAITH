@@ -2,7 +2,9 @@ import { ProductCardView } from '@/components/commerce/product-card';
 import { Breadcrumbs, EmptyState, SectionTitle } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
+import { freeOnly } from '@/lib/app-gate';
 import { ApiError } from '@/lib/errors';
+import { isInApp } from '@/lib/in-app';
 import { money } from '@/lib/format';
 import type { ProductCard } from '@/lib/types';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -14,7 +16,7 @@ type Data = { org: { name: string; slug: string }; products: ProductCard[]; serv
 /** What the organization's people sell: digital and physical products, and services. */
 export default async function OrgCatalog({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const [t, locale, inApp] = await Promise.all([getTranslations(), getLocale(), isInApp()]);
   let data: Data;
   try {
     data = await publicApi<Data>(`/directory/${encodeURIComponent(slug)}/catalog`, 60);
@@ -22,6 +24,7 @@ export default async function OrgCatalog({ params }: { params: Promise<{ slug: s
     if (err instanceof ApiError && err.status === 404) notFound();
     throw err;
   }
+  if (inApp) data = { ...data, products: freeOnly(data.products) };
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumbs label={t('campus.directoryTitle')} items={[{ label: t('campus.directoryTitle'), href: '/orgs' }, { label: data.org.name, href: `/orgs/${data.org.slug}` }, { label: t('campus.catalog') }]} />
@@ -44,7 +47,7 @@ export default async function OrgCatalog({ params }: { params: Promise<{ slug: s
                 <span className="line-clamp-2 text-sm text-muted">{s.summary}</span>
                 <span className="mt-auto flex items-center justify-between pt-2 text-xs text-subtle">
                   <span>{s.freelancer.profile?.displayName}</span>
-                  {s.packages[0] && <span className="text-sm text-ink">{t('services.from', { price: money(s.packages[0].priceMinor, s.currency, locale) })}</span>}
+                  {s.packages[0] && !inApp && <span className="text-sm text-ink">{t('services.from', { price: money(s.packages[0].priceMinor, s.currency, locale) })}</span>}
                 </span>
               </Link>
             ))}

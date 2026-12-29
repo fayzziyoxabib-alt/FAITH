@@ -7,9 +7,10 @@ import { Badge, Breadcrumbs, Card, LinkButton, SectionTitle, cx } from '@/compon
 import { api, getMe, mayCapture, publicApi } from '@/lib/api';
 import { ApiError } from '@/lib/errors';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { CheckCircle2, ClipboardCheck, Lock, PlayCircle } from 'lucide-react';
 import { OrgLogo } from '@/components/campus/cards';
-import { Link } from '@/i18n/navigation';
+import { Link, redirect } from '@/i18n/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
@@ -33,18 +34,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
-  const [{ slug }, t, locale, me] = await Promise.all([params, getTranslations(), getLocale(), getMe()]);
+  const [{ slug }, t, locale, me, inApp] = await Promise.all([params, getTranslations(), getLocale(), getMe(), isInApp()]);
   const c = await (me ? api<Course>(`/courses/${slug}`) : publicApi<Course>(`/courses/${slug}`, 30)).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  // Someone who already has the course studies it in the app as well; nobody is offered it there.
+  if (inApp && c.product && !c.access) return redirect({ href: '/in-app', locale });
   const lessons = c.sections.flatMap((s) => s.lessons);
   // The viewer's own address on the frame: a recording that leaks says who made it.
   const viewer = me ? `${me.email} · ${me.id.slice(-6)}` : t('courses.video.guest');
   const done = lessons.filter((l) => l.completed).length;
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <JsonLd data={courseFacts(locale, t('courses.title'), c)} />
+      {!inApp && <JsonLd data={courseFacts(locale, t('courses.title'), c)} />}
       <Breadcrumbs label={t('common.breadcrumbs')} items={[{ label: t('courses.title'), href: '/courses' }, { label: c.title }]} />
       <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
         {c.creator.profile?.displayName}

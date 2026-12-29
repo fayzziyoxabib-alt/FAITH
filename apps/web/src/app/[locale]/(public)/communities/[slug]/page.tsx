@@ -6,7 +6,9 @@ import { ActionButton, AutoForm } from '@/components/ui/client';
 import { Badge, Breadcrumbs, Card, EmptyState, LinkButton } from '@/components/ui/primitives';
 import { api, getMe, mayCapture, publicApi, tryPublicApi } from '@/lib/api';
 import { ApiError } from '@/lib/errors';
+import { redirect } from '@/i18n/navigation';
 import { date } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { Lock, MessagesSquare, Radio } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -33,6 +35,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  if (c.product && !c.canRead && await isInApp()) return redirect({ href: '/in-app', locale });
   const member = c.member?.status === 'ACTIVE';
   const viewer = me ? `${me.email} · ${me.id.slice(-6)}` : t('courses.video.guest');
   return (

@@ -96,8 +96,8 @@ export class VideoService {
   }
 
   /** The public feed: newest first, with search. */
-  async feed(page: number, pageSize: number, q?: string) {
-    const where: Prisma.VideoWhereInput = { visibility: 'PUBLIC', status: 'VISIBLE' };
+  async feed(page: number, pageSize: number, q?: string, freeOnly = false) {
+    const where: Prisma.VideoWhereInput = { visibility: 'PUBLIC', status: 'VISIBLE', ...(freeOnly ? { productId: null } : {}) };
     if (q) where.OR = this.matching(q);
     const [items, total] = await Promise.all([
       this.prisma.db.video.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize, select: card }),

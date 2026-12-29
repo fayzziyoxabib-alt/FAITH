@@ -5,7 +5,7 @@ import type { MetadataRoute } from 'next';
 
 export const revalidate = 3600;
 
-const PAGES = ['', '/marketplace', '/explore', '/courses', '/services', '/jobs', '/rewards', '/apps', '/communities', '/creators', '/orgs', '/news', '/videos', '/live', '/leaderboard', '/pricing', '/developers', '/download', '/about', '/help', '/terms', '/privacy'];
+const PAGES = ['', '/marketplace', '/explore', '/courses', '/services', '/jobs', '/rewards', '/apps', '/communities', '/creators', '/orgs', '/news', '/videos', '/live', '/leaderboard', '/pricing', '/developers', '/download', '/about', '/help', '/terms', '/privacy', '/delete-account'];
 
 type Rows = Record<string, unknown>[];
 const list = async (path: string): Promise<Rows> => {

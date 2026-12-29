@@ -1,5 +1,6 @@
-import { Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import {
   adBody, affiliateLinkBody, aiActionProposalBody, aiRequestBody, apiKeyBody, appBody, appInstallBody, appRatingBody,
   appVersionBody, automationBody, conversationBody, messageBody, pageQuery, payoutBody, ticketBody, webhookBody,
@@ -11,6 +12,7 @@ import { Auth, AuthContext, OptionalAuth, Public, RequirePermission, RequirePro 
 import { EntitlementsService } from '../auth/entitlements.service';
 import { DeveloperService } from '../developer/developer.service';
 import { forbidden, notFound } from '../core/errors';
+import { isAppView } from '../core/in-app';
 import { Prisma } from '@faith/database';
 import { PrismaService } from '../core/prisma.service';
 import { AppOnly } from '../auth/app-only';
@@ -37,8 +39,8 @@ export class CommunicationController {
   }
 
   @Public() @Get('search')
-  search(@QText('q') q = '') {
-    return this.comms.search(q);
+  search(@Req() req: Request, @QText('q') q = '') {
+    return this.comms.search(q, isAppView(req));
   }
 
   @Get('conversations')

@@ -52,6 +52,33 @@ describe('audit fixes', () => {
     await buyer.agent.get('/v1/me').set('user-agent', inApp).expect(200);
   });
 
+  it('offers nothing for sale inside the phone apps', async () => {
+    const seller = await t.signUp(['sell']);
+    const { product } = await createStoreWithProduct(t, seller);
+    const word = t.unique('findme');
+    await t.db.product.update({ where: { id: product.id }, data: { title: `${word} paid` } });
+    const video = (title: string, productId: string | null) => t.db.video.create({ data: { ownerId: seller.id, title, fileKey: t.unique('video'), mime: 'video/mp4', sizeBytes: 1, productId } });
+    await video(`${word} sold`, product.id);
+    await video(`${word} open`, null);
+    const inApp = 'Mozilla/5.0 (Linux; Android 15) FAITHApp/2.4.2 (Android) FAITHAppView';
+    const titles = (rows: { title: string }[]) => rows.map((r) => r.title).sort();
+
+    const web = await t.http.get(`/v1/search?q=${word}`).expect(200);
+    expect(titles(web.body.products)).toEqual([`${word} paid`]);
+    expect(titles(web.body.videos)).toEqual([`${word} open`, `${word} sold`]);
+    const app = await t.http.get(`/v1/search?q=${word}`).set('user-agent', inApp).expect(200);
+    expect(app.body.products).toEqual([]);
+    expect(titles(app.body.videos)).toEqual([`${word} open`]);
+
+    expect((await t.http.get(`/v1/videos?q=${word}`).expect(200)).body.total).toBe(2);
+    const free = await t.http.get(`/v1/videos?q=${word}&free=1`).expect(200);
+    expect(titles(free.body.items)).toEqual([`${word} open`]);
+    expect(free.body.total).toBe(1);
+    // The marketplace asks for products that cost nothing the same way.
+    const listed = await t.http.get(`/v1/marketplace/products?q=${word}&maxPrice=0`).expect(200);
+    expect(listed.body.total).toBe(0);
+  });
+
   it('closes a refunded paid community again', async () => {
     const seller = await t.signUp(['sell']);
     const buyer = await t.signUp();

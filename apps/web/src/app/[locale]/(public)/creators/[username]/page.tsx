@@ -1,7 +1,9 @@
 import { Badge, Card, SectionTitle } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi, tryPublicApi } from '@/lib/api';
+import { unsold } from '@/lib/app-gate';
 import { ApiError } from '@/lib/errors';
+import { isInApp } from '@/lib/in-app';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
@@ -9,8 +11,8 @@ import { recordMetadata } from '@/lib/meta';
 type View = {
   displayName: string; username: string; bio: string | null; country: string | null;
   creator: { headline: string; niches: string[] };
-  courses: { slug: string; title: string; summary: string }[];
-  communities: { slug: string; name: string; description: string }[];
+  courses: { slug: string; title: string; summary: string; product?: { slug: string } | null }[];
+  communities: { slug: string; name: string; description: string; product?: { slug: string } | null }[];
   stores: { slug: string; name: string; tagline: string | null }[];
 };
 type Trust = { verifiedSales: number; verifiedPurchases: number; reviewsReceived: number; averageRating: number | null; verifications: { kind: string }[]; confirmedViolations: number };
@@ -22,10 +24,11 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
 export default async function CreatorPage({ params }: { params: Promise<{ username: string }> }) {
   const [{ username }, t] = await Promise.all([params, getTranslations()]);
-  const c = await publicApi<View>(`/creators/${username}`).catch((e: unknown) => {
+  const all = await publicApi<View>(`/creators/${username}`).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  const c = await isInApp() ? { ...all, courses: unsold(all.courses), communities: unsold(all.communities) } : all;
   const trust = await tryPublicApi<Trust>(`/trust/${username}`);
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">

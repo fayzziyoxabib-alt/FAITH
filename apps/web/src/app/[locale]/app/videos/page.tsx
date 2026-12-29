@@ -1,9 +1,10 @@
 import { AppWall, needsApp } from '@/components/apps/app-wall';
 import { VideoTile } from '@/components/campus/cards';
 import { VideoUpload } from '@/components/campus/videos';
+import { ProGate } from '@/components/seller/shared';
 import { ActionButton, FormDialog } from '@/components/ui/client';
 import { toMajorString } from '@faith/money';
-import { Badge, Card, EmptyState, LinkButton, PageHeader, SectionTitle } from '@/components/ui/primitives';
+import { Badge, Card, EmptyState, PageHeader, SectionTitle } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
 import { ORG_EDITORS, type MyOrg, type VideoCard } from '@/lib/campus';
 import { pageContext } from '@/lib/page';
@@ -18,7 +19,7 @@ export async function generateMetadata() {
 
 /** A person's own videos: publishing a new one, and changing or removing what is there. */
 export default async function MyVideos() {
-  const { t, me } = await pageContext();
+  const { t, me, inApp } = await pageContext();
   const [videos, orgs, wall] = await Promise.all([api<Mine[]>('/me/videos'), api<MyOrg[]>('/orgs/mine'), needsApp(me)]);
   const maySell = me.permissions.includes('product.manage');
   const channels = orgs.filter((o) => o.status === 'VERIFIED' && ORG_EDITORS.includes(o.memberRole)).map((o) => ({ id: o.id, name: o.name }));
@@ -29,15 +30,12 @@ export default async function MyVideos() {
       <PageHeader title={t('campus.myVideos')} description={t('campus.myVideosBody')} />
       {!mayPublish ? (
         <div className="mb-10" data-testid="video-pro-gate">
-          <EmptyState
-            title={t('app.proGate.title', { role: t('campus.uploadVideo') })} description={t('app.proGate.body')}
-            action={<LinkButton href="/app/billing" variant="primary" size="md" arrow>{t('app.proGate.cta')}</LinkButton>}
-          />
+          <ProGate role={t('campus.uploadVideo')} />
         </div>
       ) : wall ? <AppWall next="/app/videos" className="mb-10" /> : (
         <Card className="mb-10 p-5 sm:p-6">
           <SectionTitle title={t('campus.uploadVideo')} />
-          <VideoUpload orgs={channels} maySell={maySell} />
+          <VideoUpload orgs={channels} maySell={maySell} upgrade={!inApp} />
         </Card>
       )}
       <SectionTitle title={t('campus.published')} />

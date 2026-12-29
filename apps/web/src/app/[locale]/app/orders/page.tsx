@@ -5,7 +5,7 @@ import { pageContext } from '@/lib/page';
 import type { Order } from '@/lib/types';
 
 export default async function OrdersPage() {
-  const { t, m, d, status } = await pageContext();
+  const { t, m, d, status, inApp } = await pageContext();
   const orders = await api<Order[]>('/orders');
   return (
     <>
@@ -20,7 +20,7 @@ export default async function OrdersPage() {
             { header: t('app.orders.items'), cell: (o) => <span className="block max-w-56 truncate">{o.items.map((i) => i.title).join(', ')}</span> },
             { header: t('app.orders.date'), cell: (o) => d(o.createdAt) },
             { header: t('app.orders.status'), cell: (o) => <StatusBadge status={o.status} label={status(o.status)} /> },
-            { header: t('app.orders.total'), align: 'end', cell: (o) => <span className="tabular-nums">{m(o.totalMinor, o.currency)}</span> },
+            ...(inApp ? [] : [{ header: t('app.orders.total'), align: 'end' as const, cell: (o: Order) => <span className="tabular-nums">{m(o.totalMinor, o.currency)}</span> }]),
           ]}
         />
       )}

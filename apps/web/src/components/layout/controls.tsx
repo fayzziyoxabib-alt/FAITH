@@ -94,7 +94,7 @@ export function NotificationLink({ count, label }: { count: number; label: strin
   );
 }
 
-export function UserAvatarMenu({ name, email, isStaff }: { name: string; email: string; isStaff: boolean }) {
+export function UserAvatarMenu({ name, email, isStaff, billing = true }: { name: string; email: string; isStaff: boolean; billing?: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const logout = async () => {
@@ -115,7 +115,7 @@ export function UserAvatarMenu({ name, email, isStaff }: { name: string; email: 
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item asChild className={itemClass}><Link href="/app"><User size={15} />{t('nav.dashboard')}</Link></DropdownMenu.Item>
           <DropdownMenu.Item asChild className={itemClass}><Link href="/app/settings">{t('nav.settings')}</Link></DropdownMenu.Item>
-          <DropdownMenu.Item asChild className={itemClass}><Link href="/app/billing">{t('nav.billing')}</Link></DropdownMenu.Item>
+          {billing && <DropdownMenu.Item asChild className={itemClass}><Link href="/app/billing">{t('nav.billing')}</Link></DropdownMenu.Item>}
           {isStaff && <DropdownMenu.Item asChild className={itemClass}><Link href="/admin">{t('nav.admin')}</Link></DropdownMenu.Item>}
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item onSelect={logout} className={itemClass}><LogOut size={15} />{t('nav.logout')}</DropdownMenu.Item>

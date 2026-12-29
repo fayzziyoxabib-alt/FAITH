@@ -4,6 +4,7 @@ import { Badge, Breadcrumbs, Card, LinkButton, SectionTitle, SimulatedNotice } f
 import { getMe, publicApi } from '@/lib/api';
 import { ApiError } from '@/lib/errors';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { recordMetadata } from '@/lib/meta';
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
-  const [{ slug }, t, locale, me] = await Promise.all([params, getTranslations(), getLocale(), getMe()]);
+  const [{ slug }, t, locale, me, inApp] = await Promise.all([params, getTranslations(), getLocale(), getMe(), isInApp()]);
   const s = await publicApi<Detail>(`/services/${slug}`).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
@@ -38,7 +39,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           {s.packages.map((p) => (
             <Card key={p.id} className="flex flex-col p-5">
               <p className="font-semibold">{p.name}</p>
-              <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{money(p.priceMinor, s.currency, locale)}</p>
+              {!inApp && <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{money(p.priceMinor, s.currency, locale)}</p>}
               <Approx minor={p.priceMinor} currency={s.currency} />
               <p className="mt-2 text-sm text-muted">{p.description}</p>
               <p className="mt-2 text-xs text-subtle">{t('services.delivery', { days: p.deliveryDays, revisions: p.revisions })}</p>

@@ -8,9 +8,11 @@ import { EmptyState, LinkButton } from '@/components/ui/primitives';
 import { FormDialog } from '@/components/ui/client';
 import { mayWork } from '@/lib/plan';
 import { VideoComments } from '@/components/video/comments';
-import { Link } from '@/i18n/navigation';
+import { Link, redirect } from '@/i18n/navigation';
 import { api, getMe } from '@/lib/api';
+import { unsold } from '@/lib/app-gate';
 import type { VideoCard } from '@/lib/campus';
+import { isInApp } from '@/lib/in-app';
 import { ApiError } from '@/lib/errors';
 import { date, fileUrl, money, numberCompact } from '@/lib/format';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 /** Watching a video. Members-only videos open for the organization's own people. */
 export default async function WatchVideo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [t, locale, me, v] = await Promise.all([getTranslations(), getLocale(), getMe(), load(id)]);
+  const [t, locale, me, v, appView] = await Promise.all([getTranslations(), getLocale(), getMe(), load(id), isInApp()]);
   if (!v) notFound();
   if (v === 'members') {
     return (
@@ -55,6 +57,9 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
       </div>
     );
   }
+  // The phone apps' web view offers nothing to buy: a paid video not bought yet leads to the note instead.
+  if (appView && v.locked) return redirect({ href: '/in-app', locale });
+  const more = appView ? unsold(v.more) : v.more;
   const inApp = await needsApp(me);
   const wall = !v.locked && inApp;
   const plan = v.locked ? v.product?.variants[0] : undefined;
@@ -84,7 +89,7 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
           </Link>
           <span className="flex items-center gap-1.5 text-muted"><Eye size={14} />{t('campus.views', { n: numberCompact(v.views, locale) })} · {date(v.createdAt, locale)}</span>
           {v.visibility !== 'PUBLIC' && <span className="rounded-md border border-line px-2 py-0.5 text-xs">{t(`campus.videos.vis.${v.visibility}`)}</span>}
-          {!v.mine && (
+          {!v.mine && !(appView && me && !mayWork(me)) && (
             <span className="ms-auto" data-testid="message-owner">
               {!me ? <LinkButton href={`/login?next=/videos/${v.id}`} variant="secondary" size="sm">{t('campus.videos.message')}</LinkButton>
                 : !mayWork(me) ? <LinkButton href="/app/billing" variant="secondary" size="sm" title={t('videoComments.proOnly')}>{t('campus.videos.message')}</LinkButton>
@@ -102,12 +107,12 @@ export default async function WatchVideo({ params }: { params: Promise<{ id: str
         </div>
         {v.description && <p className="card mt-4 p-4 text-sm leading-relaxed whitespace-pre-wrap">{v.description}</p>}
         <IntlScope ns={['videoComments', 'badges']}>
-          <VideoComments videoId={v.id} me={me ? { name: me.profile?.displayName ?? '' } : null} loginHref={`/login?next=${encodeURIComponent(`/videos/${v.id}#comments`)}`} />
+          <VideoComments videoId={v.id} me={me ? { name: me.profile?.displayName ?? '' } : null} loginHref={`/login?next=${encodeURIComponent(`/videos/${v.id}#comments`)}`} upgrade={!appView} />
         </IntlScope>
       </div>
       <aside className="space-y-4">
         <p className="eyebrow">{t('campus.moreVideos')}</p>
-        {v.more.length === 0 ? <p className="text-sm text-muted">{t('campus.noMore')}</p> : v.more.map((m) => <VideoTile key={m.id} video={m} sub={m.org?.name ?? m.owner.profile?.displayName} />)}
+        {more.length === 0 ? <p className="text-sm text-muted">{t('campus.noMore')}</p> : more.map((m) => <VideoTile key={m.id} video={m} sub={m.org?.name ?? m.owner.profile?.displayName} />)}
       </aside>
     </div>
   );

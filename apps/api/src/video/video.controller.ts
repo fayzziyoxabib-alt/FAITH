@@ -23,9 +23,10 @@ const moderateBody = z.object({ status: z.enum(['VISIBLE', 'HIDDEN', 'REMOVED'])
 export class VideoController {
   constructor(private readonly videos: VideoService, private readonly comments: VideoCommentsService, private readonly storage: StorageService) {}
 
+  /** `free=1` leaves out videos that are sold, as the phone apps must. */
   @Public() @Get('videos')
-  feed(@ZQuery(pageQuery) p: z.infer<typeof pageQuery>, @QText('q', 80) q?: string) {
-    return this.videos.feed(p.page, p.pageSize, q);
+  feed(@ZQuery(pageQuery) p: z.infer<typeof pageQuery>, @QText('q', 80) q?: string, @QText('free', 1) free?: string) {
+    return this.videos.feed(p.page, p.pageSize, q, free === '1');
   }
 
   @Get('me/videos')

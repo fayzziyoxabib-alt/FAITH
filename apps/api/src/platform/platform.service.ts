@@ -143,20 +143,21 @@ export class CommunicationService {
   }
 
   /** The shared search behind the command palette. Only public, published records. */
-  async search(q: string) {
+  /** `freeOnly` leaves out whatever is sold: the phone apps' web view offers nothing to buy. */
+  async search(q: string, freeOnly = false) {
     const term = q.trim();
     if (term.length < 2) return { videos: [], products: [], jobs: [], services: [], campaigns: [], apps: [] };
     const contains = { contains: term, mode: 'insensitive' as const };
     const [videos, products, jobs, services, campaigns, apps] = await Promise.all([
       this.prisma.db.video.findMany({
-        where: { visibility: 'PUBLIC', status: 'VISIBLE', OR: this.videos.matching(term) }, orderBy: { views: 'desc' }, take: 6,
+        where: { visibility: 'PUBLIC', status: 'VISIBLE', OR: this.videos.matching(term), ...(freeOnly ? { productId: null } : {}) }, orderBy: { views: 'desc' }, take: 6,
         select: { id: true, title: true, owner: { select: { profile: { select: { displayName: true } } } }, org: { select: { name: true } } },
       }),
-      this.prisma.db.product.findMany({ where: { status: 'PUBLISHED', title: contains }, take: 5, select: { slug: true, title: true } }),
+      this.prisma.db.product.findMany({ where: { status: 'PUBLISHED', title: contains, ...(freeOnly ? { priceFromMinor: 0n } : {}) }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.job.findMany({ where: { status: 'OPEN', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.serviceListing.findMany({ where: { status: 'PUBLISHED', title: contains }, take: 5, select: { slug: true, title: true } }),
       this.prisma.db.brandCampaign.findMany({ where: { status: 'ACTIVE', title: contains }, take: 5, select: { slug: true, title: true } }),
-      this.prisma.db.appListing.findMany({ where: { status: 'PUBLISHED', name: contains }, take: 5, select: { slug: true, name: true } }),
+      this.prisma.db.appListing.findMany({ where: { status: 'PUBLISHED', name: contains, ...(freeOnly ? { pricing: 'FREE' as const } : {}) }, take: 5, select: { slug: true, name: true } }),
     ]);
     return {
       videos: videos.map((v) => ({ id: v.id, title: v.title, channel: v.org?.name ?? v.owner.profile?.displayName ?? '' })),

@@ -7,6 +7,7 @@ import { LinkButton } from '@/components/ui/primitives';
 import { Link, redirect } from '@/i18n/navigation';
 import { getMe, tryPublicApi } from '@/lib/api';
 import { money, number, percent } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { pageMetadata } from '@/lib/meta';
 import { siteFacts } from '@/lib/structured';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -35,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [t, locale, me] = await Promise.all([getTranslations(), getLocale(), getMe().catch(() => null)]);
+  const [t, locale, me, inApp] = await Promise.all([getTranslations(), getLocale(), getMe().catch(() => null), isInApp()]);
   // Someone signed in opens straight into their account, the way an app does; the landing page is for visitors.
   if (me) return redirect({ href: '/app', locale });
   const [products, campaigns, jobs] = await Promise.all([
@@ -47,7 +48,7 @@ export default async function HomePage() {
   const fee = commissionFor(sale, DEFAULT_COMMISSION_BPS);
   // A zero says nothing to a visitor, so each number appears with its first product, campaign or job.
   const stats = [
-    { value: products?.total, label: t('home.statProducts') },
+    { value: inApp ? 0 : products?.total, label: t('home.statProducts') },
     { value: campaigns?.total, label: t('home.statCampaigns') },
     { value: jobs?.total, label: t('home.statJobs') },
   ].filter((s) => !!s.value);
@@ -170,7 +171,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section className="relative">
+          {!inApp && <section className="relative">
             <div className="mx-auto grid max-w-[92rem] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-32">
               <RevealOnScroll>
                 <p className="eyebrow">{t('home.feeEyebrow')}</p>
@@ -189,7 +190,7 @@ export default async function HomePage() {
                 </InteractiveSpotlight>
               </RevealOnScroll>
             </div>
-          </section>
+          </section>}
 
           <section className="relative">
             <div className="mx-auto grid max-w-[92rem] grid-cols-[minmax(0,1fr)] gap-12 px-4 pb-24 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:pb-32">
@@ -226,7 +227,7 @@ export default async function HomePage() {
               </h2>
               <div className="mt-10 flex flex-wrap justify-center gap-3">
                 <LinkButton href="/register" size="lg" arrow>{t('home.ctaStart')}</LinkButton>
-                <LinkButton href="/pricing" size="lg" variant="secondary">{t('nav.pricing')}</LinkButton>
+                {!inApp && <LinkButton href="/pricing" size="lg" variant="secondary">{t('nav.pricing')}</LinkButton>}
               </div>
             </RevealOnScroll>
           </section>

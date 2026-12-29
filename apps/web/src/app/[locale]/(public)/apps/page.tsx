@@ -4,6 +4,7 @@ import { Badge, EmptyState } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import type { AppCard, Paged } from '@/lib/types';
 import { BadgeCheck } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -14,8 +15,9 @@ export async function generateMetadata() {
 }
 
 export default async function AppsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const [t, locale, { category }] = await Promise.all([getTranslations(), getLocale(), searchParams]);
+  const [t, locale, { category }, inApp] = await Promise.all([getTranslations(), getLocale(), searchParams, isInApp()]);
   const apps = await publicApi<Paged<AppCard>>(`/apps?pageSize=48${category ? `&category=${category}` : ''}`);
+  const items = inApp ? apps.items.filter((a) => a.pricing === 'FREE') : apps.items;
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="tracking-display text-4xl font-semibold">{t('apps.title')}</h1>
@@ -26,9 +28,9 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
           <Link key={c} href={`/apps?category=${c}`} className={`rounded-md border px-2.5 py-1 ${category === c ? 'border-primary bg-primary text-on-primary' : 'border-line text-muted'}`}>{t(`apps.categories.${c}`)}</Link>
         ))}
       </nav>
-      {apps.items.length === 0 ? <EmptyState title={t('apps.empty')} /> : (
+      {items.length === 0 ? <EmptyState title={t('apps.empty')} /> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {apps.items.map((a) => (
+          {items.map((a) => (
             <Link key={a.id} href={`/apps/${a.slug}`} className="card hover-depth flex gap-3.5 p-5" data-testid="app-card">
               <AppIcon name={a.name} category={a.category} />
               <span className="min-w-0">

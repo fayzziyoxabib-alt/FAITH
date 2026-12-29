@@ -280,7 +280,8 @@ function Item({ c, actions, focus, onReply }: { c: Comment; actions: Actions; fo
  * The comments under a video: newest first with the uploader's pinned pick on top, one level
  * of replies, and a box to write in for a signed-in viewer while the uploader keeps comments on.
  */
-export function VideoComments({ videoId, me, loginHref }: { videoId: string; me: Me; loginHref: string }) {
+/** `upgrade` is off inside the phone apps, which may not point at a purchase. */
+export function VideoComments({ videoId, me, loginHref, upgrade = true }: { videoId: string; me: Me; loginHref: string; upgrade?: boolean }) {
   const t = useTranslations();
   const errorMessage = useErrorMessage();
   const base = `/videos/${encodeURIComponent(videoId)}/comments`;
@@ -373,7 +374,7 @@ export function VideoComments({ videoId, me, loginHref }: { videoId: string; me:
           <Composer me={me} placeholder={t('videoComments.placeholder')} onSubmit={post} testId="video-comment-input" />
         ) : viewer && !viewer.commentsOn ? (
           <p className="card p-4 text-sm text-muted">{t('videoComments.off')}</p>
-        ) : viewer?.signedIn ? (
+        ) : viewer?.signedIn ? upgrade && (
           <div className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm" data-testid="video-comment-pro">
             <span className="text-muted">{t('videoComments.proOnly')}</span>
             <LinkButton href="/app/billing" size="sm" variant="secondary">{t('videoComments.proCta')}</LinkButton>

@@ -4,7 +4,9 @@ import { Cover } from '@/components/ui/cover';
 import { Badge, EmptyState } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
+import { unsold } from '@/lib/app-gate';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 type Row = { slug: string; title: string; summary: string; level: string; creator: { profile: { displayName: string } | null }; product: { priceFromMinor: string; currency: string } | null; _count: { enrollments: number } };
@@ -15,7 +17,8 @@ export async function generateMetadata() {
 }
 
 export default async function CoursesPage() {
-  const [t, locale, rows] = await Promise.all([getTranslations(), getLocale(), publicApi<Row[]>('/courses')]);
+  const [t, locale, all, inApp] = await Promise.all([getTranslations(), getLocale(), publicApi<Row[]>('/courses'), isInApp()]);
+  const rows = inApp ? unsold(all) : all;
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="tracking-display text-4xl font-semibold">{t('courses.title')}</h1>

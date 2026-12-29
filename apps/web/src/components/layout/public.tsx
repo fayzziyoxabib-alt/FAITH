@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { getMe } from '@/lib/api';
+import { isInApp } from '@/lib/in-app';
 import { Download, Menu } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { FaithLockup, FaithLogo, FaithWordmark } from '../ui/logo';
@@ -11,13 +12,13 @@ import { CartLink, CommandPalette, LocaleSwitcher, MotionToggle, NotificationLin
 import { MessageAlerts } from '../live/alerts';
 
 export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean }) {
-  const [t, me] = await Promise.all([getTranslations(), getMe()]);
+  const [t, me, inApp] = await Promise.all([getTranslations(), getMe(), isInApp()]);
   const links = [
     // Courses and services lead: they are what FAITH is for. Products follow.
     { href: '/courses', label: t('nav.courses') }, { href: '/services', label: t('nav.services') }, { href: '/marketplace', label: t('nav.marketplace') },
     // Universities replace apps in the bar (apps stay in the footer and the command palette).
     { href: '/jobs', label: t('nav.jobs') }, { href: '/rewards', label: t('nav.rewards') }, { href: '/orgs', label: t('nav.orgs') },
-    { href: '/pricing', label: t('nav.pricing') },
+    ...(inApp ? [] : [{ href: '/pricing', label: t('nav.pricing') }]),
     // The narrowest bars have no room for an eighth link; the footer has it there.
     { href: '/about', label: t('nav.about'), wideOnly: true },
   ];
@@ -30,20 +31,20 @@ export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean
         {/* Narrower rows would squeeze the links: icon only from 1360px, with its label from 1600px.
             Kazakh and Spanish labels are longest, so there it waits for 1440px. Below xl it sits in the mobile menu;
             the footer links it everywhere. */}
-        <LinkButton href="/download" size="sm" variant="secondary" aria-label={t('nav.download')} title={t('nav.download')} className="hidden shrink-0 min-[1360px]:inline-flex max-[1439px]:[:lang(kk)_&]:hidden max-[1439px]:[:lang(es)_&]:hidden" data-testid="nav-download">
+        {!inApp && <LinkButton href="/download" size="sm" variant="secondary" aria-label={t('nav.download')} title={t('nav.download')} className="hidden shrink-0 min-[1360px]:inline-flex max-[1439px]:[:lang(kk)_&]:hidden max-[1439px]:[:lang(es)_&]:hidden" data-testid="nav-download">
           <Download aria-hidden size={15} strokeWidth={1.8} /><span className="hidden min-[1600px]:inline">{t('nav.downloadShort')}</span>
-        </LinkButton>
+        </LinkButton>}
         <div className="ms-auto flex items-center gap-1">
           <CommandPalette />
-          <CurrencySwitcher persist={!!me} />
+          {!inApp && <CurrencySwitcher persist={!!me} />}
           <LocaleSwitcher persist={!!me} />
           <MotionToggle className="hidden sm:grid" />
           <ThemeToggle className="hidden sm:grid" />
           {me ? (
             <>
-              <CartLink count={me.cartCount} label={t('nav.cart')} />
+              {!inApp && <CartLink count={me.cartCount} label={t('nav.cart')} />}
               <span className="hidden sm:block"><NotificationLink count={me.unreadNotifications} label={t('nav.notifications')} /></span>
-              <span className="ms-1.5"><UserAvatarMenu name={me.profile?.displayName ?? me.email} email={me.email} isStaff={me.permissions.includes('admin.access')} /></span>
+              <span className="ms-1.5"><UserAvatarMenu name={me.profile?.displayName ?? me.email} email={me.email} isStaff={me.permissions.includes('admin.access')} billing={!inApp} /></span>
               <MessageAlerts meId={me.id} callLabel={t('live.dm.call')} />
             </>
           ) : (
@@ -54,7 +55,7 @@ export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean
           )}
           <MobileNavigation
             label={t('nav.menu')} closeLabel={t('common.close')} icon={<Menu size={19} strokeWidth={1.7} />}
-            links={[...links, { href: '/news', label: t('nav.news') }, { href: '/videos', label: t('nav.videos') }, { href: '/download', label: t('nav.download') }, ...(me ? [{ href: '/app', label: t('nav.dashboard') }] : [{ href: '/login', label: t('nav.login') }, { href: '/register', label: t('nav.register') }])]}
+            links={[...links, { href: '/news', label: t('nav.news') }, { href: '/videos', label: t('nav.videos') }, ...(inApp ? [] : [{ href: '/download', label: t('nav.download') }]), ...(me ? [{ href: '/app', label: t('nav.dashboard') }] : [{ href: '/login', label: t('nav.login') }, { href: '/register', label: t('nav.register') }])]}
           />
         </div>
       </nav>
@@ -63,11 +64,11 @@ export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean
 }
 
 export async function Footer() {
-  const t = await getTranslations();
+  const [t, inApp] = await Promise.all([getTranslations(), isInApp()]);
   const columns = [
     { title: t('footer.platform'), links: [['/courses', t('nav.courses')], ['/orgs', t('nav.orgs')], ['/news', t('nav.news')], ['/videos', t('nav.videos')], ['/services', t('nav.services')], ['/marketplace', t('nav.marketplace')], ['/jobs', t('nav.jobs')], ['/rewards', t('nav.rewards')], ['/creators', t('nav.creators')], ['/leaderboard', t('nav.leaderboard')]] },
-    { title: t('footer.build'), links: [['/developers', t('nav.developers')], ['/apps', t('nav.apps')], ['/pricing', t('nav.pricing')], ['/explore', t('nav.explore')], ['/download', t('nav.download')]] },
-    { title: t('footer.company'), links: [['/about', t('nav.about')], ['/about#founder', t('nav.founder')], ['/help', t('nav.help')], ['/terms', t('nav.terms')], ['/privacy', t('nav.privacy')]] },
+    { title: t('footer.build'), links: [['/developers', t('nav.developers')], ['/apps', t('nav.apps')], ...(inApp ? [] : [['/pricing', t('nav.pricing')]]), ['/explore', t('nav.explore')], ...(inApp ? [] : [['/download', t('nav.download')]])] },
+    { title: t('footer.company'), links: [['/about', t('nav.about')], ['/about#founder', t('nav.founder')], ['/help', t('nav.help')], ['/terms', t('nav.terms')], ['/privacy', t('nav.privacy')], ['/delete-account', t('nav.deleteAccount')]] },
   ];
   return (
     <footer className="relative overflow-hidden">
@@ -76,7 +77,7 @@ export async function Footer() {
         <div>
           <FaithLockup height={44} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{t('brand.vision')}</p>
-          <PaymentMarks className="mt-6" size="sm" label={t('footer.payments')} />
+          {!inApp && <PaymentMarks className="mt-6" size="sm" label={t('footer.payments')} />}
         </div>
         {columns.map((c) => (
           <nav key={c.title} aria-label={c.title}>

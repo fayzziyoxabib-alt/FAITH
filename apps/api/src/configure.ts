@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { env } from './core/env';
+import { isAppView } from './core/in-app';
 
 /** JSON has no bigint. Money leaves the API as digit strings. */
 (BigInt.prototype as unknown as { toJSON(): string }).toJSON = function toJSON(this: bigint) {
@@ -32,7 +33,7 @@ function serverTiming(_req: IncomingMessage, res: ServerResponse, next: () => vo
  */
 const PURCHASES = /^\/v1\/(checkout|billing\/upgrade|cart\/items|payments\/[^/]+\/receipt|orgs\/[^/]+\/access\/checkout|ads\/[^/]+\/fund)$/;
 function noPurchaseInApp(req: IncomingMessage & { path?: string; method?: string }, res: ServerResponse, next: () => void) {
-  if (req.method === 'POST' && /FAITHAppView/.test(req.headers['user-agent'] ?? '') && PURCHASES.test(req.path ?? '')) {
+  if (req.method === 'POST' && isAppView(req) && PURCHASES.test(req.path ?? '')) {
     res.statusCode = 403;
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ error: { code: 'PURCHASE_NOT_IN_APP' } }));

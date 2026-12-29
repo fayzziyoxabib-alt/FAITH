@@ -15,7 +15,7 @@ const MAX = 300 * 1024 * 1024;
  * Publishing a video: the MP4 goes up first (it may be large), then a cover, a title and who may
  * watch it, and last whether it is free or paid, with its price. Members-only needs an organization the uploader teaches or works at.
  */
-export function VideoUpload({ orgs, maySell }: { orgs: { id: string; name: string }[]; maySell: boolean }) {
+export function VideoUpload({ orgs, maySell, upgrade = true }: { orgs: { id: string; name: string }[]; maySell: boolean; /** Off inside the phone apps, which may not lead to Pro. */ upgrade?: boolean }) {
   const t = useTranslations();
   const id = useId();
   const router = useRouter();
@@ -133,7 +133,7 @@ export function VideoUpload({ orgs, maySell }: { orgs: { id: string; name: strin
       <fieldset data-testid="video-price">
         <legend className={fieldClass.label}>{t('campus.videos.priceQuestion')}</legend>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
-          {([[false, Eye, 'free', 'freeHint'], [true, BadgeDollarSign, 'paid', 'paidHint']] as const).map(([value, Icon, name, hint]) => (
+          {([[false, Eye, 'free', 'freeHint'], [true, BadgeDollarSign, 'paid', 'paidHint']] as const).filter(([value]) => !value || maySell || upgrade).map(([value, Icon, name, hint]) => (
             <button
               key={name} type="button" role="radio" aria-checked={paid === value} onClick={() => setPaid(value)}
               className={cx('flex items-start gap-3 rounded-2xl border p-4 text-start transition-colors', paid === value ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}

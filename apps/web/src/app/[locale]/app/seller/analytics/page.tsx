@@ -7,7 +7,7 @@ import { date, number, percent } from '@/lib/format';
 import { activeStore, pageContext } from '@/lib/page';
 
 export default async function AnalyticsPage() {
-  const { t, m, me, locale } = await pageContext();
+  const { t, m, me, locale, inApp } = await pageContext();
   if (!me.permissions.includes('order.sell.read')) return <NoRole persona="sell" />;
   const { store } = await activeStore();
   if (!store) return <CreateStore />;
@@ -33,7 +33,7 @@ export default async function AnalyticsPage() {
           <BarList rows={a.products.map((p) => ({ label: p.title, value: p.salesCount, display: number(p.salesCount, locale) }))} />
         </Card>
       </div>
-      {!advanced && (
+      {!advanced && !inApp && (
         <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
           <p className="max-w-lg text-sm text-muted">{t('app.seller.advancedPitch')}</p>
           <LinkButton href="/app/billing" variant="secondary" size="sm">{t('app.billing.upgrade')}</LinkButton>

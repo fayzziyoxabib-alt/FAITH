@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
+import { isInApp } from '@/lib/in-app';
 import type { Me } from '@/lib/types';
 import {
   BarChart3, Bell, BookOpen, Bot, Briefcase, Code2, CreditCard, FileCheck2, FolderKanban, Heart, KeyRound, Layers, Library,
@@ -90,19 +91,20 @@ const ADMIN_ITEMS: (Item & { permission: string })[] = [
   { href: '/admin/audit', key: 'audit', icon: ScrollText, permission: 'admin.audit.read' },
 ];
 
-function Topbar({ me, cartLabel, notificationsLabel, drawer }: { me: Me; cartLabel: string; notificationsLabel: string; drawer: ReactNode }) {
+async function Topbar({ me, cartLabel, notificationsLabel, drawer }: { me: Me; cartLabel: string; notificationsLabel: string; drawer: ReactNode }) {
+  const inApp = await isInApp();
   return (
     <header className="vt-topbar lq sticky top-3 z-40 mx-3 flex h-14 items-center gap-2 rounded-full px-2.5 sm:px-3 lg:mx-0">
       {drawer}
       <div className="ms-auto flex items-center gap-1">
         <CommandPalette />
-        <CurrencySwitcher persist />
+        {!inApp && <CurrencySwitcher persist />}
         <LocaleSwitcher persist />
         <MotionToggle className="hidden sm:grid" />
         <ThemeToggle className="hidden sm:grid" />
-        <CartLink count={me.cartCount} label={cartLabel} />
+        {!inApp && <CartLink count={me.cartCount} label={cartLabel} />}
         <NotificationLink count={me.unreadNotifications} label={notificationsLabel} />
-        <span className="ms-1.5"><UserAvatarMenu name={me.profile?.displayName ?? me.email} email={me.email} isStaff={me.permissions.includes('admin.access')} /></span>
+        <span className="ms-1.5"><UserAvatarMenu name={me.profile?.displayName ?? me.email} email={me.email} isStaff={me.permissions.includes('admin.access')} billing={!inApp} /></span>
       </div>
     </header>
   );
@@ -141,7 +143,7 @@ function Frame({ sidebar, topbar, children }: { sidebar: ReactNode; topbar: Reac
 }
 
 export async function AppShell({ me, children }: { me: Me; children: ReactNode }) {
-  const t = await getTranslations();
+  const [t, inApp] = await Promise.all([getTranslations(), isInApp()]);
   const active = me.activeWorkspace === 'admin' ? 'buyer' : me.activeWorkspace;
   const items = WORKSPACE_ITEMS[active] ?? WORKSPACE_ITEMS.buyer!;
   const sidebar = (
@@ -154,10 +156,10 @@ export async function AppShell({ me, children }: { me: Me; children: ReactNode }
         </ul>
         <p className="eyebrow mt-5 mb-1.5 px-2.5">{t('nav.tools')}</p>
         <ul className="space-y-0.5">
-          {SHARED.filter((s) => !items.some((i) => i.href === s.href)).map((i) => <li key={i.href}><SidebarLink href={i.href} label={t(`nav.items.${i.key}`)} icon={<i.icon size={16} strokeWidth={1.6} />} /></li>)}
+          {SHARED.filter((s) => !items.some((i) => i.href === s.href) && !(inApp && s.href === '/app/billing')).map((i) => <li key={i.href}><SidebarLink href={i.href} label={t(`nav.items.${i.key}`)} icon={<i.icon size={16} strokeWidth={1.6} />} /></li>)}
         </ul>
       </nav>
-      {me.plan.key === 'free' && (
+      {me.plan.key === 'free' && !inApp && (
         <Link href="/app/billing" className="hover-depth flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--neon)_25%,transparent)] bg-[color-mix(in_srgb,var(--neon)_6%,transparent)] p-2.5 text-[0.8125rem] text-ink">
           <Bot size={15} strokeWidth={1.6} />{t('nav.upgrade')}
         </Link>

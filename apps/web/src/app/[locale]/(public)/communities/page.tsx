@@ -2,9 +2,11 @@ import { pageMetadata } from '@/lib/meta';
 import { Badge, EmptyState } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
+import { unsold } from '@/lib/app-gate';
+import { isInApp } from '@/lib/in-app';
 import { getTranslations } from 'next-intl/server';
 
-type Row = { slug: string; name: string; description: string; visibility: string; _count: { members: number } };
+type Row = { slug: string; name: string; description: string; visibility: string; product: { slug: string } | null; _count: { members: number } };
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -12,7 +14,8 @@ export async function generateMetadata() {
 }
 
 export default async function CommunitiesPage() {
-  const [t, rows] = await Promise.all([getTranslations(), publicApi<Row[]>('/communities')]);
+  const [t, all, inApp] = await Promise.all([getTranslations(), publicApi<Row[]>('/communities'), isInApp()]);
+  const rows = inApp ? unsold(all) : all;
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="tracking-display text-4xl font-semibold">{t('communities.title')}</h1>

@@ -5,6 +5,7 @@ import { Button, EmptyState, fieldClass } from '@/components/ui/primitives';
 import { Link } from '@/i18n/navigation';
 import { publicApi } from '@/lib/api';
 import { money } from '@/lib/format';
+import { isInApp } from '@/lib/in-app';
 import type { Paged, Service } from '@/lib/types';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -14,7 +15,7 @@ export async function generateMetadata() {
 }
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [t, locale, { q }] = await Promise.all([getTranslations(), getLocale(), searchParams]);
+  const [t, locale, { q }, inApp] = await Promise.all([getTranslations(), getLocale(), searchParams, isInApp()]);
   const results = await publicApi<Paged<Service>>(`/services?pageSize=24${q ? `&q=${encodeURIComponent(q)}` : ''}`);
   return (
     <div className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 lg:px-8">
@@ -33,7 +34,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                 <p className="text-xs text-subtle">{s.freelancer.profile?.displayName}</p>
                 <h2 className="mt-1 font-sans font-semibold">{s.title}</h2>
                 <p className="mt-1 line-clamp-2 text-sm text-muted">{s.summary}</p>
-                {s.packages[0] && <p className="mt-auto pt-3 text-sm">{t('services.from', { price: money(s.packages[0].priceMinor, s.currency, locale) })}<Approx minor={s.packages[0].priceMinor} currency={s.currency} /></p>}
+                {s.packages[0] && !inApp && <p className="mt-auto pt-3 text-sm">{t('services.from', { price: money(s.packages[0].priceMinor, s.currency, locale) })}<Approx minor={s.packages[0].priceMinor} currency={s.currency} /></p>}
               </div>
             </Link>
           ))}

@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
+import { isAppView } from './lib/app-gate';
 import { pickLocale } from './lib/visitor-locale';
 
 const intl = createMiddleware(routing);
@@ -24,7 +25,7 @@ export default function proxy(req: NextRequest) {
   const bare = prefix ? pathname.slice(prefix.length + 1) || '/' : pathname;
   // Someone in the app has it already, and Google Play allows no app to offer installers of its own.
   const instead = PURCHASE_PAGE.test(bare) ? '/in-app' : /^\/download\/?$/.test(bare) ? '/app' : null;
-  if (instead && /FAITHAppView/.test(req.headers.get('user-agent') ?? '')) {
+  if (instead && isAppView(req.headers.get('user-agent'))) {
     const to = req.nextUrl.clone();
     to.pathname = `${prefix ? `/${prefix}` : ''}${instead}`;
     to.search = '';

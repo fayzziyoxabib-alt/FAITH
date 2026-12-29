@@ -11,14 +11,15 @@ import { PERSONA_ROLE, PERSONAS, supportedCurrencies } from './personas';
 type SessionRow = { id: string; userAgent: string | null; ipAddress: string | null; lastSeenAt: string; current: boolean };
 
 export default async function SettingsPage() {
-  const { t, me, d, locale } = await pageContext();
+  const { t, me, d, locale, inApp } = await pageContext();
   const sessions = await api<SessionRow[]>('/auth/sessions');
   const currencyNames = new Intl.DisplayNames([localeTag(locale)], { type: 'currency' });
   const missing = PERSONAS.filter((p) => !me.roles.includes(PERSONA_ROLE[p]));
   return (
     <>
       <PageHeader title={t('nav.settings')} />
-      <Card className="mb-6 flex flex-wrap items-center gap-4 p-5" data-testid="badge-card">
+      {/* Without a badge this card is an offer of Pro, so the phone apps leave it out. */}
+      {!(inApp && !me.pro && me.badge?.status !== 'VERIFIED') && <Card className="mb-6 flex flex-wrap items-center gap-4 p-5" data-testid="badge-card">
         {me.badge && me.badge.status !== 'REJECTED' && me.badge.status !== 'REVOKED'
           ? <VerifiedBadge kind={me.badge.kind} label={t(`badges.kinds.${me.badge.kind}`)} size={64} className={me.badge.status === 'PENDING' ? 'opacity-45 grayscale' : undefined} />
           : <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-subtle"><UserRound size={26} strokeWidth={1.5} /></span>}
@@ -34,8 +35,8 @@ export default async function SettingsPage() {
               : t('app.badge.none')}
           </p>
         </div>
-        {!me.pro && <LinkButton href="/app/billing" variant="primary" size="sm" arrow>{t('app.badge.getPro')}</LinkButton>}
-      </Card>
+        {!me.pro && !inApp && <LinkButton href="/app/billing" variant="primary" size="sm" arrow>{t('app.badge.getPro')}</LinkButton>}
+      </Card>}
       <Card className="mb-6 flex flex-wrap items-center gap-4 p-5" data-testid="identity-card">
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-semibold">{t('campus.identity.title')}</p>
@@ -70,13 +71,13 @@ export default async function SettingsPage() {
               </>
             )}
           </Card>
-          <Card className="p-5">
+          {!inApp && <Card className="p-5">
             <SectionTitle title={t('app.settings.preferences')} />
             <AutoForm
               endpoint="/me/preferences" method="PATCH" submitLabel={t('common.save')} success={t('common.saved')}
               fields={[{ name: 'currency', label: t('app.settings.currency'), type: 'select', required: true, defaultValue: me.currency, options: supportedCurrencies().map((c) => ({ value: c, label: `${c} · ${currencyNames.of(c) ?? c}` })) }]}
             />
-          </Card>
+          </Card>}
           <Card className="p-5">
             <SectionTitle title={t('app.settings.security')} />
             <TwoFactorPanel enabled={me.twoFactor} />

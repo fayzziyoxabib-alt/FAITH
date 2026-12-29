@@ -14,7 +14,7 @@ type CheckoutLinkRow = { id: string; code: string; label: string; clicks: number
 const PLACEMENTS = ['MARKETPLACE_TOP', 'PROMOTED_LISTING', 'SPONSORED_COLLECTION'];
 
 export default async function GrowthPage() {
-  const { t, m, status, me } = await pageContext();
+  const { t, m, status, me, inApp } = await pageContext();
   if (!me.permissions.includes('store.manage')) return <NoRole persona="sell" />;
   const { store } = await activeStore();
   if (!store) return <CreateStore />;
@@ -52,7 +52,7 @@ export default async function GrowthPage() {
               { header: t('app.growth.budget'), align: 'end', cell: (a) => <span className="tabular-nums">{m(a.budgetMinor, a.currency)}</span> },
               { header: t('app.growth.impressions'), align: 'end', cell: (a) => a.impressions },
               { header: t('app.growth.clicks'), align: 'end', cell: (a) => a.clicks },
-              { header: '', align: 'end', cell: (a) => a.status === 'DRAFT' && <ActionButton endpoint={`/ads/${a.id}/fund`} idempotent followPayment label={t('app.growth.fund')} variant="primary" /> },
+              { header: '', align: 'end', cell: (a) => a.status === 'DRAFT' && !inApp && <ActionButton endpoint={`/ads/${a.id}/fund`} idempotent followPayment label={t('app.growth.fund')} variant="primary" /> },
             ]}
           />
         )}

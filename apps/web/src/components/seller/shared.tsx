@@ -12,18 +12,26 @@ export type Analytics = {
   products: { id: string; title: string; salesCount: number; viewCount: number; ratingCount: number; ratingSum: number }[];
 };
 
+/**
+ * What a Free account sees where a tool needs Pro. The phone apps may not lead to a purchase or
+ * advertise one, so there it only says that the tool is not available.
+ */
+export async function ProGate({ role }: { role: string }) {
+  const { t, inApp } = await pageContext();
+  if (inApp) return <EmptyState title={t('inApp.title')} description={t('inApp.body')} />;
+  return (
+    <EmptyState
+      title={t('app.proGate.title', { role })} description={t('app.proGate.body')}
+      action={<LinkButton href="/app/billing" variant="primary" size="md" arrow>{t('app.proGate.cta')}</LinkButton>}
+    />
+  );
+}
+
 /** Shown when someone opens a workspace they have no role for. Adding the role is one click. */
 export async function NoRole({ persona }: { persona: string }) {
   const { t, me } = await pageContext();
   // Free accounts browse and buy; every other role opens with Pro.
-  if (!me.pro && persona !== 'discover') {
-    return (
-      <EmptyState
-        title={t('app.proGate.title', { role: t(`onboarding.personas.${persona}.title`) })} description={t('app.proGate.body')}
-        action={<LinkButton href="/app/billing" variant="primary" size="md" arrow>{t('app.proGate.cta')}</LinkButton>}
-      />
-    );
-  }
+  if (!me.pro && persona !== 'discover') return <ProGate role={t(`onboarding.personas.${persona}.title`)} />;
   return (
     <EmptyState
       title={t('app.noRole.title', { role: t(`onboarding.personas.${persona}.title`) })} description={t('app.noRole.body')}
