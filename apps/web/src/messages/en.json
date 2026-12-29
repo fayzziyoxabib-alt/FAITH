@@ -490,7 +490,6 @@
     "feePlatform": "FAITH commission",
     "feeYou": "Before processing and tax",
     "feeNote": "Payment processing fees and tax obligations are separate.",
-    "marketTitle": "Popular on FAITH",
     "devEyebrow": "Developer platform",
     "devTitle": "Built to be built on.",
     "devBody": "Scoped API keys, signed webhooks and a typed SDK. Apps run on your infrastructure, so nothing untrusted ever executes inside FAITH.",

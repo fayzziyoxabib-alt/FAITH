@@ -490,7 +490,6 @@
     "feePlatform": "Comisión de FAITH",
     "feeYou": "Antes de costes de pago e impuestos",
     "feeNote": "Las tarifas de procesamiento de pagos y las obligaciones fiscales van aparte.",
-    "marketTitle": "Tendencias en FAITH",
     "devEyebrow": "Plataforma para desarrolladores",
     "devTitle": "Hecha para construir encima.",
     "devBody": "Claves API con permisos acotados, webhooks firmados y un SDK tipado. Las aplicaciones se ejecutan en tu infraestructura, por lo que dentro de FAITH nunca se ejecuta código ajeno.",

@@ -1,7 +1,6 @@
 import { InteractiveSpotlight, RevealOnScroll, StaggeredReveal } from '@/components/motion';
 import { AmbientBackground, RouteTransition } from '@/components/motion/fx';
 import { Footer, PrimaryNavigation } from '@/components/layout/public';
-import { ProductCardView } from '@/components/commerce/product-card';
 import { ThreeDEcosystem } from '@/components/three/ecosystem';
 import { ThreeDHero } from '@/components/three/hero';
 import { LinkButton } from '@/components/ui/primitives';
@@ -40,7 +39,7 @@ export default async function HomePage() {
   // Someone signed in opens straight into their account, the way an app does; the landing page is for visitors.
   if (me) return redirect({ href: '/app', locale });
   const [products, campaigns, jobs] = await Promise.all([
-    tryPublicApi<Paged<ProductCard>>('/marketplace/products?pageSize=4&sort=popular', 60),
+    tryPublicApi<Paged<ProductCard>>('/marketplace/products?pageSize=1', 60),
     tryPublicApi<Paged<Campaign>>('/rewards/campaigns?pageSize=3', 60),
     tryPublicApi<Paged<Job>>('/jobs?pageSize=1', 60),
   ]);
@@ -191,20 +190,6 @@ export default async function HomePage() {
               </RevealOnScroll>
             </div>
           </section>
-
-          {products && products.items.length > 0 && (
-            <section className="relative">
-              <div className="mx-auto max-w-[92rem] px-4 pb-24 sm:px-6 lg:px-8">
-                <div className="mb-8 flex items-end justify-between gap-4">
-                  <h2 className="tracking-display text-[length:var(--text-heading)] font-semibold">{t('home.marketTitle')}</h2>
-                  <LinkButton href="/marketplace" variant="ghost" size="sm" arrow className="shrink-0">{t('common.viewAll')}</LinkButton>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {products.items.map((p) => <ProductCardView key={p.id} product={p} />)}
-                </div>
-              </div>
-            </section>
-          )}
 
           <section className="relative">
             <div className="mx-auto grid max-w-[92rem] grid-cols-[minmax(0,1fr)] gap-12 px-4 pb-24 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:pb-32">
