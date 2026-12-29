@@ -6,18 +6,18 @@ import { Dialog } from 'radix-ui';
 import { ReactNode, useEffect, useState } from 'react';
 import { cx } from '../ui/primitives';
 
-/** Top-level links. The current section carries a neon underline that slides in. */
-export function NavLinks({ links }: { links: { href: string; label: string }[] }) {
+/** Top-level links. The current section carries a neon underline that slides in. `wideOnly` links wait for 1366px. */
+export function NavLinks({ links }: { links: { href: string; label: string; wideOnly?: boolean }[] }) {
   const pathname = usePathname();
   return (
     <ul className="hidden items-center gap-0.5 xl:flex">
       {links.map((l) => {
         const on = pathname === l.href || pathname.startsWith(`${l.href}/`);
         return (
-          <li key={l.href}>
-            <Link href={l.href} aria-current={on ? 'page' : undefined} className={cx('group relative block rounded-full px-2.5 py-1.5 text-[0.84rem] whitespace-nowrap transition-colors min-[1440px]:px-3', on ? 'text-ink' : 'text-muted hover:text-ink')}>
+          <li key={l.href} className={l.wideOnly ? 'hidden min-[1366px]:block' : undefined}>
+            <Link href={l.href} aria-current={on ? 'page' : undefined} className={cx('group relative block rounded-full px-2 py-1.5 text-[0.84rem] whitespace-nowrap transition-colors min-[1600px]:px-3', on ? 'text-ink' : 'text-muted hover:text-ink')}>
               {l.label}
-              <span aria-hidden className={cx('absolute inset-x-2.5 -bottom-0.5 min-[1440px]:inset-x-3 h-px origin-center bg-neon shadow-[0_0_10px_var(--neon)] transition-transform duration-500 ease-[var(--ease-out)]', on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-60')} />
+              <span aria-hidden className={cx('absolute inset-x-2 -bottom-0.5 min-[1600px]:inset-x-3 h-px origin-center bg-neon shadow-[0_0_10px_var(--neon)] transition-transform duration-500 ease-[var(--ease-out)]', on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-60')} />
             </Link>
           </li>
         );

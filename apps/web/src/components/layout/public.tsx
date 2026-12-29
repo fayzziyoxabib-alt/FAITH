@@ -18,18 +18,20 @@ export async function PrimaryNavigation({ overlay = false }: { overlay?: boolean
     // Universities replace apps in the bar (apps stay in the footer and the command palette).
     { href: '/jobs', label: t('nav.jobs') }, { href: '/rewards', label: t('nav.rewards') }, { href: '/orgs', label: t('nav.orgs') },
     { href: '/pricing', label: t('nav.pricing') },
+    // The narrowest bars have no room for an eighth link; the footer has it there.
+    { href: '/about', label: t('nav.about'), wideOnly: true },
   ];
   return (
     <NavScrollFrame overlay={overlay}>
-      <nav aria-label={t('nav.primary')} className="mx-auto flex h-15 max-w-[92rem] items-center gap-3 px-3 sm:gap-5 sm:px-6 lg:px-8">
+      <nav aria-label={t('nav.primary')} className="mx-auto flex h-15 max-w-[92rem] items-center gap-3 px-3 sm:gap-5 sm:px-6 lg:px-8 xl:gap-2 min-[100rem]:max-w-[100rem] min-[100rem]:gap-5">
         <Link href="/" aria-label={t('nav.home')} className="flex shrink-0"><FaithLogo compact /></Link>
         <NavLinks links={links} />
         {/* The Windows app, one click from every public page (same width rule as the links: wide screens only). */}
-        {/* Narrower rows would squeeze the links: icon only from 1360px, with its label from 1440px.
-            Kazakh labels are longest, so there it waits for 1440px. Below xl it sits in the mobile menu;
+        {/* Narrower rows would squeeze the links: icon only from 1360px, with its label from 1600px.
+            Kazakh and Spanish labels are longest, so there it waits for 1440px. Below xl it sits in the mobile menu;
             the footer links it everywhere. */}
-        <LinkButton href="/download" size="sm" variant="secondary" aria-label={t('nav.download')} title={t('nav.download')} className="hidden shrink-0 min-[1360px]:inline-flex max-[1439px]:[:lang(kk)_&]:hidden" data-testid="nav-download">
-          <Download aria-hidden size={15} strokeWidth={1.8} /><span className="hidden min-[1440px]:inline">{t('nav.downloadShort')}</span>
+        <LinkButton href="/download" size="sm" variant="secondary" aria-label={t('nav.download')} title={t('nav.download')} className="hidden shrink-0 min-[1360px]:inline-flex max-[1439px]:[:lang(kk)_&]:hidden max-[1439px]:[:lang(es)_&]:hidden" data-testid="nav-download">
+          <Download aria-hidden size={15} strokeWidth={1.8} /><span className="hidden min-[1600px]:inline">{t('nav.downloadShort')}</span>
         </LinkButton>
         <div className="ms-auto flex items-center gap-1">
           <CommandPalette />
